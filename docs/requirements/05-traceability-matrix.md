@@ -211,3 +211,42 @@ RG-01 ─► RG-02 ─► RG-04 ; RG-05 ; RG-06 ─► RG-07 ─► RG-08 ─►
 | Decisões relevantes com justificativa | 14 ADRs, todos "Proposto" |
 | Componentes sem finalidade | Nenhum (cada CMP cita requisito ou risco) |
 | Requisitos marcados como implementados/validados | **0** |
+
+## 5. Atualizações do Passo 4 (baseline)
+
+> Adicionado em 2026-12-01. Estado **observado** no commit `7868619` (código = upstream `e515681`), ambiente B de [baseline/02](../baseline/02-environment-inventory.md). Nenhum requisito passou a "Implementado": a baseline só registra o ponto de partida. Falhas em [baseline/09](../baseline/09-known-failures.md); evidências em [baseline/12](../baseline/12-baseline-evidence-index.md).
+
+| Requisito | Estado inicial | Evidência | Falha associada | Entrega futura | Status |
+|---|---|---|---|---|---|
+| RF-01 | Subida manual de 6 passos funciona; não há comando único | EVD-BASE-041..052 | — | P5 | Não atendido (comportamento original confirmado) |
+| RF-03, RO-06 | Segunda seed falha (P2002) | EVD-BASE-046 | BASE-FAIL-002 | P5 | Não atendido (confirmado) |
+| RF-04 | Encerramento só por Ctrl+C e `compose down` não documentado | EVD-BASE-081/082 | BASE-FAIL-013 | P5, P6 | Não atendido (confirmado) |
+| RF-07..RF-12 | Nenhum comando de gates; kit 0/19 barradas | EVD-BASE-070/071 | BASE-FAIL-003, 004 | P7, P8 | Não atendido (confirmado) |
+| RF-14..RF-16 | Sem hook | discovery/09 | BASE-FAIL-008 | P8.11, P9 | Não atendido |
+| RF-17 | CORS fixo em `localhost:5173` | FB-21, FB-22 | BASE-FAIL-009 | P6 | Não atendido (confirmado) |
+| RN-01 | Caixa-preta 51/51 | EVD-BASE-021 | — | preservar (P9, P17) | **Comportamento inicial confirmado** |
+| RN-02 | 3 contas logam com as senhas do README | FB-02a..c, EVD-BASE-047 | — | preservar | **Confirmado** |
+| RN-03 | `AI_MODE=fake` sem chave; triagem e sugestão funcionam | FB-07, FB-08, FB-15 | — | preservar | **Confirmado** |
+| RN-04 | Fluxos F-01..F-15 exercitados (27 cenários) | [baseline/05](../baseline/05-functional-baseline.md) | — | preservar | **Confirmado** (referência de regressão) |
+| RN-05 | Chamado de referência vira "Financeiro / prioridade Urgente" | FB-25, EVD-BASE-062 | — | preservar | **Confirmado** |
+| RN-06 | `tsc` da API sem erros (inclui o caminho `openai`) | EVD-BASE-030 | — | preservar | **Confirmado** (compila) |
+| RT-01 (G1) | Código conforme: 0 erros em `api` e `web` | EVD-BASE-030/031 | BASE-FAIL-004 (sem gate) | P8.1 | Código conforme; gate não implementado |
+| RT-02 (G2) | Sem linter; violações por leitura (VIO-031..034) | EVD-BASE-034 | BASE-FAIL-008 | P8.2, P9 | Não atendido; execução inconclusiva |
+| RT-03 (G3) | 33/33 unitários | EVD-BASE-020 | BASE-FAIL-004 (sem gate) | P8.3 | Código conforme; gate não implementado |
+| RA-01..RA-06, RT-04 (G4–G10) | Não conformes por leitura (VIO-001..030); nenhuma verificação executável | EVD-BASE-070 | BASE-FAIL-003, 008 | P8, P9 | Não atendido |
+| RA-07 | Pastas fixas existem | `ls -d` do `ENUNCIADO.md:256` no clone (todas presentes) | — | preservar | **Confirmado** |
+| RT-08 | Node 22.23.5 OK no Linux; CRLF quebra o kit no Bash; Windows não testado | EVD-BASE-006, 072 | BASE-FAIL-005, 010 | P5 (após Q-27, Q-41) | Bloqueado parcialmente |
+| RO-01..RO-05 | Portas, banco, anexos, CORS e projeto Compose fixos (comportamento original confirmado) | [baseline/04](../baseline/04-operational-baseline.md) | BASE-FAIL-009, 011, 012 | P6 | Não atendido |
+| RO-07, RNF-01 | 18 dependências de estado local | [baseline/10](../baseline/10-local-state-dependencies.md) | BASE-FAIL-001 | P5 | Não atendido |
+| RO-08 *(DER)* | `npm ci` preservou os 3 lockfiles (hashes iguais) | EVD-BASE-013 | — | P5 (manter `npm ci`) | Comportamento confirmado com `npm ci`; o README ainda manda `npm install` |
+| RO-11 *(DER)* | Instalação, subida, testes e kit deixaram `git status` limpo | EVD-BASE-013 | — | P5 | Confirmado no estado original |
+| RO-12 *(DER)* | Kit roda com dependências instaladas, mas sem comando de gates | EVD-BASE-070 | BASE-FAIL-003 | P7 | Não atendido |
+| RE-01 | Fork público "forked from devfullcycle/…" | EVD-BASE-002 | — | P20 | **Confirmado** |
+| RE-02 | `main` contém os Passos 1–3 | EVD-BASE-002 | — | P20 | Em andamento |
+| RE-09 | Integração 7/7 após preparo manual | EVD-BASE-022d | BASE-FAIL-001 | preservar | **Confirmado** |
+| RNF-02 | Triagem em 1,1 s (≤ 15 s) | FB-25 | — | preservar | **Confirmado** |
+| RG-04, RG-05 | `CLAUDE.md` com comandos inexistentes | EVD-BASE-090/091 | BASE-FAIL-007 | P12 | Não atendido (confirmado) |
+
+Demais requisitos (RF-02, RF-05, RF-06, RF-13, RF-18, RA-08, RT-05..RT-07, RT-09, RT-10, RO-09, RO-10, RG-01..RG-03, RG-06..RG-10, RE-03..RE-08, RNF-03): não analisados operacionalmente nesta etapa; status da §4 inalterado.
+
+Premissas: **PR-06 confirmada** (unitários e caixa-preta passam hoje). **PR-04** confirmada só no ambiente B (npm registry e Docker Hub acessíveis).

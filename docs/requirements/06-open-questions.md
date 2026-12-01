@@ -159,3 +159,26 @@ Status possíveis: **Aberta** · **Resolvida** · **Adiada (Passo n)**. Nenhuma 
 | <a id="q-38"></a>Q-38 | Erros reais de agentes ocorridos nos Passos 1–4 (antes de existir harness) podem entrar no registro de incidentes, desde que a prevenção seja um commit que mexe no harness? | RG-06..RG-08; [ADR-014](../architecture/adr/ADR-014-incidentes-e-evidencias.md) | Médio (R-36) | RG-06 | Sim, se o erro for real e a prevenção for um commit de harness | Não | Aberta |
 | <a id="q-39"></a>Q-39 | Os nomes `npm run up`, `down`, `status` e `gates` são aceitáveis? O brief não fixa nomes. | [architecture/06](../architecture/06-operational-contracts.md) | Baixo | RF-01, RF-04, RF-07 | Manter (convenção npm do repositório) | Não | Aberta |
 | <a id="q-40"></a>Q-40 | Um Postgres por cópia (mais memória e um container por cópia) é aceitável na máquina do avaliador? | ADR-004, T-02 | Médio | RO-02, RF-04 | Sim; é a opção que torna a derrubada independente | Não | Aberta |
+
+## 9. Atualizações do Passo 4 (baseline)
+
+> Adicionado em 2026-12-01.
+
+### 9.1 Premissas — situação
+
+| ID | Situação |
+|---|---|
+| PR-01 | Parcialmente confirmada: o upstream tem um único commit (`e515681`) e o código local é idêntico a ele; a suíte `blackbox/` local é, portanto, a do base nesta data |
+| PR-04 | Confirmada no ambiente B (npm registry e Docker Hub acessíveis) |
+| PR-06 | **Confirmada**: unitários 33/33 e caixa-preta 51/51 ([baseline/06](../baseline/06-build-and-test-baseline.md)) |
+
+### 9.2 Questões ainda abertas que afetam o Passo 5
+
+Q-01 ("nove passos" × 11), Q-27 (WSL ou Windows), Q-38..Q-40 e a aprovação dos derivados RO-08..RO-12 e RNF-03 continuam **sem resposta do Igor**. Nenhuma foi decidida nesta etapa. Q-27 passa a ter evidência: um `verificar.sh` em CRLF falha no Bash (EVD-BASE-072).
+
+### 9.3 Questões novas
+
+| ID | Questão | Origem | Impacto | Requisitos | Recomendação | Impeditiva? | Status |
+|---|---|---|---|---|---|---|---|
+| <a id="q-41"></a>Q-41 | Em qual ambiente o Igor vai rodar e validar o projeto (Windows nativo com Docker Desktop, WSL, outro Linux)? Quais versões de Node, npm e Docker estão instaladas lá? | [baseline/02](../baseline/02-environment-inventory.md) | Médio: a baseline rodou num Linux descartável | RT-08, RNF-01 | Responder junto com Q-27 e repetir `npm ci` + subida nesse ambiente no início do Passo 5 | Não para a baseline; sim para validar o P5 na máquina do Igor | Aberta |
+| <a id="q-42"></a>Q-42 | O Passo 5 deve trocar `npm install` por `npm ci` no README e no procedimento de subida? | [baseline/03](../baseline/03-dependency-installation.md), ADR-007 | Baixo | RO-08 | Sim (já é a proposta da ADR-007) | Não | Aberta |

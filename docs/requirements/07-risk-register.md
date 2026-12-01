@@ -62,3 +62,27 @@
 | R-46 | Leitura estrita de tipo diverge da do avaliador | Baixa | Estrita é superconjunto | ADR-010 | Aceito |
 
 Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
+
+## Atualizações do Passo 4 (baseline)
+
+> Adicionado em 2026-12-01. Evidências em [baseline/12](../baseline/12-baseline-evidence-index.md). Nenhum risco foi encerrado.
+
+### Riscos revisados
+
+| ID | Situação após a baseline | Evidência |
+|---|---|---|
+| R-02 (configuração local) | Confirmado: 18 dependências de estado local | [baseline/10](../baseline/10-local-state-dependencies.md) |
+| R-35 (`npm ci` apaga `node_modules`) | Mantido; `npm ci` foi seguro com tudo parado | EVD-BASE-010..012 |
+| Lockfile reescrito por `npm install` | Mitigado **na baseline** usando `npm ci` (hashes iguais); continua aberto enquanto o README mandar `npm install` | EVD-BASE-013 |
+
+### Riscos novos
+
+| ID | Descrição | Evidência | Prob. | Impacto | Severidade | Requisitos | Mitigação planejada | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| R-47 | Imagem `postgres:16` sem digest muda entre máquinas e datas | `docker pull` (digest `ce811508…`) | Média | Médio | Média | RNF-01, RT-08 | Decidir no P5 se fixa digest ou aceita a tag | P5 | Aberto |
+| R-48 | Baseline executada em Linux; comportamento no Windows do Igor desconhecido | BASE-FAIL-010 | Alta | Médio | Alta | RT-08, RNF-01 | Responder Q-27/Q-41 e repetir a instalação e a subida no ambiente escolhido | Igor, P5 | Aberto |
+| R-49 | Scripts em CRLF no working tree quebram Bash (kit e futuros scripts) | EVD-BASE-072 | Alta (no Windows) | Alto | Alta | RT-08, RO-12 | `.gitattributes` com `eol=lf` para `*.sh` (DP-09/Q-27) | P5 | Aberto |
+| R-50 | Vulnerabilidades relatadas pelo `npm audit` (14) levam a atualizar dependências e quebrar o contrato | BASE-FAIL-006 | Baixa | Alto | Média | RN-01, RO-08 | Não atualizar sem necessidade; qualquer atualização em commit próprio com caixa-preta 51/51 | P9+ | Aceito |
+| R-51 | Caixa-preta acumula dados e anexos; asserções de delta podem falhar com tráfego concorrente | BASE-FAIL-012 | Média | Médio | Média | RN-01, RO-05 | Rodar a suíte com uma cópia por vez e banco próprio | P6 | Aberto |
+| R-52 | `upstream` com URL de push ativa permite push acidental no repositório base | EVD-BASE-005 | Baixa | Alto | Média | RE-01 | `git remote set-url --push upstream no_push` (recomendado, não aplicado) | Igor | Aberto |
+| R-53 | Remote `upstream` nunca buscado (`fetch`) nesta máquina; divergência futura do base não seria vista | EVD-BASE-005 | Baixa | Médio | Baixa | RN-01, R-13 | `git fetch upstream` antes de P9 e P17 | P9, P17 | Aberto |

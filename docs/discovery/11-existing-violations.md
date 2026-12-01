@@ -89,3 +89,18 @@ Total geral: 30 + 4 + 7 + 5 + 1 + 2 = **49** registros.
 Por regra (VC): G2 2 · G4 5 · G5 9 · G6 4 · G7 1 · G8 2 · G9 1 · G10 6. G1 e G3: nenhuma identificada (não verificadas por execução).
 
 Por severidade (todos os registros): Crítica 3 (VIO-035, 036, 037) · Alta 25 · Média 12 · Baixa 9 — contagem a partir da coluna Severidade.
+
+## Atualizações do Passo 4 (baseline)
+
+> Adicionado em 2026-12-01. Nenhuma violação nova foi encontrada. Confirmações por **execução** (antes só por leitura):
+
+| Violação | Confirmação | Evidência |
+|---|---|---|
+| VIO-035 Seed não idempotente | 2ª `npm run seed` → código 1, `P2002` | BASE-FAIL-002, EVD-BASE-046 |
+| VIO-037 Origem CORS fixa | `Origin: http://127.0.0.1:5173` recebe `Access-Control-Allow-Origin: http://localhost:5173` | BASE-FAIL-009, FB-22 |
+| VIO-038 Pasta de anexos compartilhada | 5 arquivos em `/tmp/balcao/uploads` após o encerramento | BASE-FAIL-011, EVD-BASE-083 |
+| VIO-040 `CLAUDE.md` com comandos falsos | `npm run migrate` → script inexistente; `npm test` na raiz → sem `package.json` | BASE-FAIL-007, EVD-BASE-090/091 |
+| VIO-044 Sem encerramento gracioso | SIGINT encerra sem mensagem nem fechamento do Prisma (sem processos restantes) | BASE-FAIL-013, EVD-BASE-081 |
+| VIO-045 CRLF sem `.gitattributes` | Script CRLF falha no Bash | BASE-FAIL-005, EVD-BASE-072 |
+
+G1 e G3, que estavam "NÃO VERIFICADOS", foram verificados: **nenhuma violação** (tipos 0 erros, unitários 33/33). Ver [baseline/07](../baseline/07-quality-gates-baseline.md).
