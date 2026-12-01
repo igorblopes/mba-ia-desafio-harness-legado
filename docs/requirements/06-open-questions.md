@@ -120,3 +120,42 @@ Status possíveis: **Aberta** · **Resolvida** · **Adiada (Passo n)**. Nenhuma 
 | Requisitos derivados aguardando aprovação | 6 |
 | Questões que pedem esclarecimento do Igor | 3 (Q-01, Q-20, Q-27) + 2 desejáveis (Q-07, Q-08) |
 | Questões **impeditivas** para o Passo 2 | 0 |
+
+## 8. Atualizações do Passo 3 (arquitetura)
+
+> Adicionado em 2026-12-01. IDs anteriores preservados. As pendências do Igor continuam **abertas e não decididas**: Q-01 ("nove passos" × 11), aprovação dos 6 derivados (§2) e Q-27 (WSL ou Windows).
+
+### 8.1 Decisões pendentes — situação
+
+| ID | Situação após o Passo 3 | Referência |
+|---|---|---|
+| DP-01 | **Proposta**: um Postgres por cópia (aguarda validação e revisão do Igor) | [ADR-004](../architecture/adr/ADR-004-persistencia-e-recursos-por-copia.md) |
+| DP-02 | **Proposta**: porta livre na 1ª subida, persistida e revalidada | [ADR-003](../architecture/adr/ADR-003-gerenciamento-de-portas.md) |
+| DP-03 | **Proposta**: tsc, ESLint + typescript-eslint (+ regra local G5), Vitest, dependency-cruiser, knip | [ADR-010](../architecture/adr/ADR-010-selecao-de-ferramentas-de-gate.md) |
+| DP-04 | **Proposta**: processos no host, destacados, com PID e linha de comando | [ADR-005](../architecture/adr/ADR-005-gestao-de-processos.md) |
+| DP-05 | **Aberta** — decisão no Passo 10 | [architecture/09 §9](../architecture/09-gates-architecture.md) |
+| DP-06 | **Proposta**: hook com G1, G2 e G4–G9 | [ADR-011](../architecture/adr/ADR-011-hook-pre-commit.md) |
+| DP-07 | **Proposta**: `core.hooksPath=.githooks` configurado pela subida | [ADR-011](../architecture/adr/ADR-011-hook-pre-commit.md) |
+| DP-08 | **Proposta**: `docs/incidentes.md` (um arquivo) | [ADR-014](../architecture/adr/ADR-014-incidentes-e-evidencias.md) |
+| DP-09 | **Bloqueada por Q-27**; recomendação `.gitattributes` LF | [ADR-008](../architecture/adr/ADR-008-politica-de-fim-de-linha.md) |
+| DP-10 | **Aberta**; recomendação: preservar prompt e resposta atuais da rota, movidos para `integrations/` | [architecture/11](../architecture/11-violation-remediation-strategy.md) |
+
+### 8.2 Questões relacionadas — situação
+
+| ID | Situação |
+|---|---|
+| Q-02 | Respondida como proposta por ADR-004 (Postgres por cópia); confirmar com o Igor |
+| Q-03, Q-04 | Abertas; a arquitetura prevê um projeto `tsconfig.tools.json` e escopo de lint em `api/`/`web/` inteiros, ativados conforme a resposta |
+| Q-07, Q-08 | Abertas; adotada a leitura mais estrita (tipo conta em todas as regras de import, T-07) |
+| Q-16, Q-17 | Respondidas como proposta por ADR-011 |
+| Q-24, Q-25 | Abertas; proposta segue o exemplo do brief e proíbe reescrever histórico |
+| Q-35 | Aberta; o hook proposto verifica o working tree inteiro (tipos são globais), o que inclui o conteúdo *staged* |
+| Q-37 | Aberta; fato de ferramenta TV-03 a confirmar no Passo 8 |
+
+### 8.3 Questões novas
+
+| ID | Questão | Origem | Impacto | Requisitos | Recomendação | Impeditiva? | Status |
+|---|---|---|---|---|---|---|---|
+| <a id="q-38"></a>Q-38 | Erros reais de agentes ocorridos nos Passos 1–4 (antes de existir harness) podem entrar no registro de incidentes, desde que a prevenção seja um commit que mexe no harness? | RG-06..RG-08; [ADR-014](../architecture/adr/ADR-014-incidentes-e-evidencias.md) | Médio (R-36) | RG-06 | Sim, se o erro for real e a prevenção for um commit de harness | Não | Aberta |
+| <a id="q-39"></a>Q-39 | Os nomes `npm run up`, `down`, `status` e `gates` são aceitáveis? O brief não fixa nomes. | [architecture/06](../architecture/06-operational-contracts.md) | Baixo | RF-01, RF-04, RF-07 | Manter (convenção npm do repositório) | Não | Aberta |
+| <a id="q-40"></a>Q-40 | Um Postgres por cópia (mais memória e um container por cópia) é aceitável na máquina do avaliador? | ADR-004, T-02 | Médio | RO-02, RF-04 | Sim; é a opção que torna a derrubada independente | Não | Aberta |

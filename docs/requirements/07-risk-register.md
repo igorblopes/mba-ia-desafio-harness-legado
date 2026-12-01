@@ -39,3 +39,26 @@
 | Média | 7 | R-05, R-10, R-12, R-13, R-18, R-20, R-22 |
 | Baixa | 1 | R-23 |
 | **Total** | **23** | |
+
+## Atualizações do Passo 3 (arquitetura)
+
+> Adicionado em 2026-12-01. Os riscos R-24..R-32 foram registrados no Passo 2 em [discovery/15](../discovery/15-technical-risk-register.md). A avaliação completa (situação de R-01..R-32 e riscos novos R-33..R-46) está em [planning/06](../planning/06-architecture-risk-assessment.md). **Nenhum risco foi encerrado**: mitigação planejada não é mitigação comprovada.
+
+| ID | Risco novo | Severidade | Mitigação planejada | ADR | Status |
+|---|---|---|---|---|---|
+| R-33 | Pasta movida vira outra instância; antiga órfã | Baixa | Aviso com o ID antigo | ADR-002 | Aberto |
+| R-34 | Corrida na alocação de portas | Média | Detectar `EADDRINUSE` e realocar 1× | ADR-003 | Aberto |
+| R-35 | `npm ci` apaga `node_modules` com processos no ar | Média | Parar processos antes de reinstalar | ADR-007 | Aberto |
+| R-36 | Menos de três incidentes reais até a entrega | **Alta** | Registrar na hora; nunca fabricar; pendência ao Igor se faltar | ADR-014 | Aberto |
+| R-37 | PID reciclado sinalizado por engano | Média | Conferir linha de comando | ADR-005 | Aberto |
+| R-38 | Dependência excessiva de scripts próprios | Média | Camada fina + testes do executor | ADR-001, ADR-009 | Aberto |
+| R-39 | Colisão de ID de instância | Baixa | Conferência do ID salvo | ADR-002 | Aberto |
+| R-40 | Subida sobrescreve chaves do `.env` do usuário | Média | Merge só de chaves gerenciadas | ADR-006 | Aberto |
+| R-41 | Hook bloqueando commits nos Passos 8–9 | Média | Ativar só no P9 | ADR-011 | Aberto |
+| R-42 | Divergência instruções × enforcement | Média | IDs comuns; GOV-01/02 | ADR-013 | Aberto |
+| R-43 | Documentação excessiva para agentes | Média | `AGENTS.md` como índice ≤ 60 linhas | ADR-013 | Aberto |
+| R-44 | Incompatibilidade entre versões das ferramentas | Média | Fixar no lock da raiz após teste (P7) | ADR-010 | Aberto |
+| R-45 | Inicialização parcial deixa recursos | Média | Encerrar o que a execução iniciou | ADR-005 | Aberto |
+| R-46 | Leitura estrita de tipo diverge da do avaliador | Baixa | Estrita é superconjunto | ADR-010 | Aceito |
+
+Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.

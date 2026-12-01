@@ -117,3 +117,97 @@ RT-01 + RT-02 ─► RF-14 (hook) ─► RF-16
 DP-05 (regras próprias, após Passo 2) ─► RF-13 ─► RG-09, RG-10 ─► RE-05
 RG-01 ─► RG-02 ─► RG-04 ; RG-05 ; RG-06 ─► RG-07 ─► RG-08 ─► RE-07
 ```
+
+## 4. Atualizações do Passo 3 (arquitetura)
+
+> Adicionado em 2026-12-01. Colunas pedidas pelo roteiro do Passo 3. **Status "Planejado"**: há solução arquitetural e entrega responsável; **nada está implementado nem validado**. Componentes (CMP-*) em [architecture/03](../architecture/03-architecture-to-be.md); ADRs em [architecture/adr](../architecture/adr/README.md); entregas (P4–P20) em [planning/01](../planning/01-implementation-plan.md); cenários em [architecture/14](../architecture/14-test-and-validation-strategy.md), [07](../architecture/07-isolation-design.md) e [08](../architecture/08-reproducibility-strategy.md).
+
+| Requisito | Regra | Componente | ADR | Enforcement | Entrega | Validação | Status |
+|---|---|---|---|---|---|---|---|
+| RF-01 | — | CMP-20, CMP-21 | ADR-001, ADR-005, ADR-007 | Script `npm run up` | P5 | REP-01, OP-01, CA-V1.1 | Planejado |
+| RF-02 | — | CMP-21 (relatório) | ADR-001 | Relatório da subida ([06 §2]) | P5, P6 | CA-V1.2, CA-V2.2 | Planejado |
+| RF-03 | — | CMP-21, CMP-10 | ADR-005, ADR-007 | Reconciliação + seed idempotente | P5 | REP-02, OP-02, CA-V1.3 | Planejado |
+| RF-04 | — | CMP-21 | ADR-004, ADR-005 | `npm run down` (PIDs + projeto Compose) | P5, P6 | OP-04, CA-V9.3, CA-V9.4 | Planejado |
+| RF-05 | — | CMP-21, CMP-22, CMP-25 | ADR-002, ADR-004, ADR-005 | Recursos por ID | P6 | ISO-06, CA-V9.1 | Planejado |
+| RF-06 | — | CMP-21 | ADR-003 | Portas persistidas | P6 | ISO-07, CA-V9.2 | Planejado |
+| RF-07 | G1–G10 + B* | CMP-20, CMP-30 | ADR-009 | `npm run gates` | P7 | CA-V5.1 | Planejado |
+| RF-08 | G1–G10 | CMP-30 | ADR-009 | Executor roda todas as unidades | P7 | OP-08, ADV-MULTI, CA-V5.3 | Planejado |
+| RF-09 | G1–G10 | CMP-30, CMP-32 | ADR-009 | Lista final `G<n> arquivo` | P7, P8 | Kit, CA-V5.2 | Planejado |
+| RF-10 | G10 | CMP-32 (knip) | ADR-009, ADR-010 | Detalhe com a dependência | P8.10 | Kit G10-b | Planejado |
+| RF-11 | — | CMP-30 | ADR-009 | Códigos 0/1/2 | P7 | OP-06, OP-08 | Planejado |
+| RF-12 | G1–G10 | CMP-31, CMP-33 | ADR-010 | Uma unidade por ferramenta | P8 | Kit + bateria | Planejado |
+| RF-13 | B* | CMP-31, CMP-33, CMP-36 | ADR-012 (+ ADR do P10) | Regras próprias | P10, P11 | CA-V6.1 | Planejado (aguarda P10) |
+| RF-14 | G1, G2 (+G4–G9) | CMP-35 | ADR-011 | `.githooks/pre-commit` | P8.11, P9 | OP-09, CA-V7.1/7.2 | Planejado |
+| RF-15 | — | CMP-21, CMP-35 | ADR-011 | `core.hooksPath` pela subida | P9 | CA-V7.1, CA-V7.4 | Planejado |
+| RF-16 | — | CMP-35 | ADR-011 | Hook lista G1/G2 explicitamente | P8.11 | OP-10, CA-V7.3 | Planejado |
+| RF-17 | — | CMP-12, config da API | ADR-006 | `CORS_ORIGIN` + `VITE_API_URL` por cópia | P6 | ISO-05, CA-V2.3 | Planejado |
+| RF-18 | — | CMP-09 | ADR-004, ADR-005 | Worker por cópia no banco da cópia | P6 | ISO-03, CA-V3.4 | Planejado |
+| RN-01 | — | CMP-01..CMP-14 | — | Caixa-preta do repositório base | P9, P17 | REG-01/02, CA-V4.* | Planejado |
+| RN-02 | — | CMP-10 | — | Seed com as mesmas contas | P5 | CA-V1.4 | Planejado |
+| RN-03 | — | CMP-08 | ADR-006 | `AI_MODE=fake` padrão preservado | P5 | REG-02 | Planejado |
+| RN-04 | — | CMP-01..CMP-14 | — | Regressão | P9, P17 | REG-01..06 | Planejado |
+| RN-05 | — | CMP-08, CMP-09 | — | Triagem fake inalterada | P17 | REG-06, CA-V3.1 | Planejado |
+| RN-06 | G1, G7 | CMP-08 | ADR-010 | tsc + depcruise | P9 | G1/G7 verdes | Planejado |
+| RA-01 | G4 | CMP-02, CMP-06 | ADR-010 | dependency-cruiser | P8.4, P9 | Kit + ADV-G4 | Planejado |
+| RA-02 | G5 | CMP-03, CMP-12, CMP-34 | ADR-010 | Regra ESLint local | P8.5, P9 | Kit + ADV-G5 | Planejado |
+| RA-03 | G6 | CMP-04, CMP-07 | ADR-010 | dependency-cruiser | P8.6, P9 | Kit + ADV-G6 | Planejado |
+| RA-04 | G7 | CMP-08 | ADR-010 | dependency-cruiser | P8.7, P9 | Kit + ADV-G7 | Planejado |
+| RA-05 | G8 | CMP-11 | ADR-010 | dependency-cruiser | P8.8, P9 | Kit + ADV-G8 | Planejado |
+| RA-06 | G9 | CMP-04, CMP-06 | ADR-010 | dependency-cruiser `circular` | P8.9, P9 | Kit + ADV-G9 | Planejado |
+| RA-07 | — | estrutura | — | Pastas preservadas ([15]) | P9, P19 | CA-V11.1 | Planejado |
+| RA-08 | — | CMP-09, CMP-21 | ADR-005 | Processo separado | P5 | CA-V1.5 | Planejado |
+| RT-01 | G1 | CMP-33 (tsc) | ADR-010 | `tsc --noEmit` | P8.1 | Kit + ADV-G1 | Planejado |
+| RT-02 | G2 | CMP-33 (ESLint) | ADR-010 | ESLint `--max-warnings 0` | P8.2 | Kit + ADV-G2 | Planejado |
+| RT-03 | G3 | CMP-33 (Vitest) | ADR-010 | Vitest JSON | P8.3 | Kit + ADV-G3 | Planejado |
+| RT-04 | G10 | CMP-33 (knip) | ADR-010 | knip | P8.10 | Kit + ADV-G10 | Planejado |
+| RT-05 | G2 | CMP-33 | ADR-010 | `noInlineConfig`, `ban-ts-comment` | P8.2, P9 | CFG-01, CA-V8.1 | Planejado |
+| RT-06 | todas | CMP-33 | ADR-010 | Configs sem exclusões; CFG-02 | P8, P15 | CFG-02, CA-V8.2 | Planejado |
+| RT-07 | todas | CMP-36 | ADR-012 | Bateria adversarial | P8, P15 | ADV-G*, CA-V5.4 | Planejado |
+| RT-08 | — | CMP-20, CMP-21, CMP-52 | ADR-001, ADR-008 | Node puro; pré-requisitos; fim de linha (Q-27) | P4, P5, P19 | REP-01, REP-11/12 | Planejado |
+| RT-09 | — | — | — | Stack mantida | todos | Revisão | Planejado |
+| RT-10 | todas | CMP-30 | ADR-009 | Escopo explícito `api`/`web` | P8 | BND-11, kit presente | Planejado |
+| RO-01 | — | CMP-23 | ADR-003 | Portas dinâmicas | P6 | ISO-01, ISO-09 | Planejado |
+| RO-02 | — | CMP-25 | ADR-004 | Postgres por cópia | P6 | ISO-01, ISO-03 | Planejado |
+| RO-03 | — | CMP-21 | ADR-004 | `.balcao/uploads` | P6 | ISO-04 | Planejado |
+| RO-04 | — | CMP-09, CMP-21 | ADR-005 | Worker por cópia | P6 | ISO-03 | Planejado |
+| RO-05 | — | CMP-21..CMP-25 | ADR-002..ADR-006 | Isolamento completo | P6, P16 | ISO-01..14 | Planejado |
+| RO-06 | — | CMP-10 | — | `upsert` | P5 | REP-02, REP-06 | Planejado |
+| RO-07 | — | CMP-21 | ADR-007 | Clone limpo | P5, P19 | REP-01 | Planejado |
+| RO-08 | — | CMP-21 | ADR-007 | `npm ci` | P5 | REP-14 | Planejado (derivado — aguarda aprovação) |
+| RO-09 | — | CMP-21 | ADR-005 | Processos destacados | P5 | OP-01 | Planejado (derivado — aguarda aprovação) |
+| RO-10 | — | CMP-21 | ADR-006 | `.env` gerado | P5 | REP-01, REP-08 | Planejado (derivado — aguarda aprovação) |
+| RO-11 | — | CMP-24 | ADR-001, ADR-007 | `.balcao/` ignorado; nada no working tree | P5 | REP-13, OP-07 | Planejado (derivado — aguarda aprovação) |
+| RO-12 | — | CMP-21 | ADR-007 | `npm ci` na raiz, api, web | P5 | Kit após a subida | Planejado (derivado — aguarda aprovação) |
+| RG-01 | — | CMP-40 | ADR-013 | `AGENTS.md` ≤ 60 linhas | P12 | GOV-08, CA-V10.1 | Planejado |
+| RG-02 | — | CMP-40 | ADR-013 | Seções obrigatórias | P12 | CA-V10.1 | Planejado |
+| RG-03 | — | CMP-40, CMP-42 | ADR-013 | Índice + `docs/harness/` | P12 | Revisão | Planejado |
+| RG-04 | — | CMP-40 | ADR-013 | Teste de comandos/caminhos | P12 | GOV-01/02, CA-V10.3 | Planejado |
+| RG-05 | — | CMP-41 | ADR-013 | `CLAUDE.md` aponta | P12 | CA-V10.2 | Planejado |
+| RG-06 | — | CMP-50 | ADR-014 | `docs/incidentes.md` | P13 | CA-V10.4 | Planejado |
+| RG-07 | — | CMP-50 | ADR-014 | Estrutura do registro | P13 | CA-V10.4 | Planejado |
+| RG-08 | — | CMP-50 | ADR-014 | Hash do commit de prevenção; sem reescrever histórico | P13, P20 | CA-V10.4 | Planejado |
+| RG-09 | B* | especificações B* | ADR do P10 | Motivação documentada | P10 | CA-V6.1 | Planejado (aguarda P10) |
+| RG-10 | B* | CMP-36 | ADR-012 | Exemplo `.modelo` fora de `src` | P11 | CA-V6.1/6.2 | Planejado (aguarda P10) |
+| RE-01 | — | — | — | Fork público | P4, P20 | CA-X-09 | Planejado |
+| RE-02 | — | — | — | `main` | P20 | CA-X-09 | Planejado |
+| RE-03 | — | CMP-43 | — | README | P18 | CA-V10.5 | Planejado |
+| RE-04 | — | CMP-43 | — | README | P18 | CA-V10.5 | Planejado |
+| RE-05 | — | CMP-43 | — | README | P18 | CA-V10.5 | Planejado |
+| RE-06 | — | CMP-43 | — | README | P18 | CA-V10.5 | Planejado |
+| RE-07 | — | CMP-43, CMP-50 | ADR-014 | README | P18 | CA-V10.5 | Planejado |
+| RE-08 | G1–G10 | CMP-01..CMP-14 | — | Correção real + CFG-01/02 | P9 | CA-V5.1, CA-V8.* | Planejado |
+| RE-09 | — | CMP-14 | ADR-004 | Integração preservada (banco `_test`) | P9, P17 | REG-04 | Planejado |
+| RNF-01 | — | CMP-21 | ADR-007 | Reprodutibilidade | P5, P19 | REP-* | Planejado |
+| RNF-02 | — | CMP-09 | — | Intervalo atual | P17 | REG-06 | Planejado |
+| RNF-03 | G1–G10 | CMP-30 | ADR-009 | Saída ordenada e determinística | P7, P15 | Execuções repetidas | Planejado (derivado — aguarda aprovação) |
+
+### 4.1 Verificações do Passo 3
+
+| Verificação | Resultado |
+|---|---|
+| Requisitos obrigatórios com solução planejada | 76/76 (3 dependem da escolha das regras próprias no P10; 6 derivados aguardam aprovação) |
+| Regras G1–G10 com enforcement definido | 10/10 ([specifications/gates](../specifications/gates/README.md)) |
+| Critérios oficiais (17) com estratégia de validação | 17/17 ([planning/05](../planning/05-final-acceptance-plan.md)) |
+| Decisões relevantes com justificativa | 14 ADRs, todos "Proposto" |
+| Componentes sem finalidade | Nenhum (cada CMP cita requisito ou risco) |
+| Requisitos marcados como implementados/validados | **0** |

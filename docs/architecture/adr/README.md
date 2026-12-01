@@ -1,0 +1,25 @@
+# Architecture Decision Records
+
+> Formato: o modelo do roteiro do Passo 3 (Status, Contexto, Requisitos, Forças, Alternativas, Decisão, Justificativa, Consequências, Riscos, Validação, Referências).
+> **Todas as decisões estão com status "Proposto".** Nenhuma foi aceita: dependem de validação técnica (Passos 4–8) e, quando indicado, de resposta do Igor.
+
+| ADR | Título | Status |
+|---|---|---|
+| [ADR-001](ADR-001-arquitetura-geral-do-harness.md) | Arquitetura geral do harness | Proposto (2026-12-01) |
+| [ADR-002](ADR-002-identificacao-das-instancias.md) | Identificação das instâncias | Proposto (2026-12-01) |
+| [ADR-003](ADR-003-gerenciamento-de-portas.md) | Gerenciamento de portas | Proposto (2026-12-01) |
+| [ADR-004](ADR-004-persistencia-e-recursos-por-copia.md) | Persistência e recursos por cópia | Proposto (2026-12-01) |
+| [ADR-005](ADR-005-gestao-de-processos.md) | Gestão de processos | Proposto (2026-12-01) |
+| [ADR-006](ADR-006-configuracao-gerada-e-ligacao-front-api.md) | Configuração gerada e ligação front–API | Proposto (2026-12-01) |
+| [ADR-007](ADR-007-instalacao-reproduzivel-e-lockfiles.md) | Instalação reproduzível e lockfiles | Proposto (2026-12-01) |
+| [ADR-008](ADR-008-politica-de-fim-de-linha.md) | Política de fim de linha | **Proposto — bloqueado por Q-27** (WSL ou Windows) |
+| [ADR-009](ADR-009-executor-de-gates.md) | Executor de gates | Proposto (2026-12-01) |
+| [ADR-010](ADR-010-selecao-de-ferramentas-de-gate.md) | Seleção de ferramentas de gate | Proposto (2026-12-01) |
+| [ADR-011](ADR-011-hook-pre-commit.md) | Hook de pre-commit | Proposto (2026-12-01) |
+| [ADR-012](ADR-012-validacao-dos-gates.md) | Validação dos gates (kit e bateria adversarial) | Proposto (2026-12-01) |
+| [ADR-013](ADR-013-governanca-e-documentacao-para-agentes.md) | Governança e documentação para agentes | Proposto (2026-12-01) |
+| [ADR-014](ADR-014-incidentes-e-evidencias.md) | Incidentes e evidências | Proposto (2026-12-01) |
+
+Ciclo de vida: Proposto → Aceito (após validação registrada em `docs/evidence/`) → Substituído (por ADR novo que o referencia). Um ADR aceito não é editado; muda-se com um novo.
+
+Decisões **não** tomadas nesta etapa: regras próprias (DP-05, Passo 10); prompt da sugestão de resposta (DP-10, Passo 9); fim de linha (aguarda Q-27); aprovação dos requisitos derivados e "nove passos" × 11 (Q-01).
