@@ -1,5 +1,7 @@
 # Especificações dos Gates
 
+> **Para agentes:** em cada especificação, vale a seção "Implementação efetiva" (G1–G10) ou §0 e §7 (B1–B3). As colunas "Violações atuais" abaixo e as seções "Planejamento original", "planejado" e de sondagem são histórico: hoje `npm run gates` não acusa nenhuma violação. Resumo preventivo de todas as regras: [docs/context/gates.md](../../context/gates.md).
+
 > Uma especificação por regra obrigatória. **Passo 8: as dez estão implementadas e validadas**; cada arquivo começa pela "Implementação efetiva" e preserva abaixo o planejamento do Passo 3. Contrato comum e formato de saída: [architecture/09](../../architecture/09-gates-architecture.md). Regras próprias (`B<n>`): B1, B2, B3, implementadas no Passo 11 (seção no fim).
 
 | Gate | Regra | Ferramenta | Subentrega | Violações atuais |

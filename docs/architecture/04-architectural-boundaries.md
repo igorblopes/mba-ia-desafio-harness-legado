@@ -1,5 +1,7 @@
 # 04 — Fronteiras Arquiteturais
 
+> **Plano do Passo 3 (histórico).** A matriz de fronteiras **vigente**, conferida com o código no Passo 12, está em [docs/context/arquitetura.md §3](../context/arquitetura.md#3-fronteiras-quem-pode-importar-quem). Diferenças conhecidas deste plano: a composição é o arquivo `api/src/composition.ts` (não a pasta `composition/`), o dependency-cruiser usa `tsPreCompilationDeps: 'specify'` (Passo 11) e as regras próprias B1–B3 não aparecem aqui.
+
 > Base: [discovery/04 §8](../discovery/04-architecture-as-is.md), [discovery/06](../discovery/06-dependency-analysis.md). Regras oficiais: G1–G10 ([requirements/03](../requirements/03-mandatory-gates.md)).
 > "Enforcement planejado" diferencia **obrigatório** (G1–G10) de **candidato a regra própria** (decisão no Passo 10) e de **convenção documentada** (sem gate). Nenhuma fronteira nova contraria o comportamento exigido.
 

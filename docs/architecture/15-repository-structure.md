@@ -1,5 +1,7 @@
 # 15 — Estrutura Futura do Repositório
 
+> **Plano do Passo 3 (histórico).** A estrutura **implementada** está em [docs/context/arquitetura.md §2](../context/arquitetura.md#2-mapa-do-repositório). Itens planejados que não existem: `api/src/composition/` (é `composition.ts`), `.gitattributes` (Q-27), `web/src/api/types.ts`, `docs/harness/` (virou `docs/context/`), `api/tsconfig.tools.json`.
+
 > Ponto de partida: estrutura atual ([discovery/01](../discovery/01-repository-assessment.md)). Pastas e entradas fixas (RA-07, CA-V11.1) **não mudam de lugar**. Legenda: **E** existente sem mudança · **M** existente modificado · **N** novo.
 
 ## 1. Árvore proposta

@@ -92,10 +92,10 @@ npm test
 npm run test:integration
 ```
 
-**Caixa-preta**, com o ambiente no ar, a partir da raiz:
+**Caixa-preta**, com o ambiente no ar, a partir da raiz. A suíte usa `http://localhost:4000` se `API_URL` não for informado, e essa não é a porta da sua cópia: passe o endereço da API que `npm run up` (ou `npm run status`) imprime:
 
 ```bash
-cd blackbox && npm ci && npm test
+cd blackbox && npm ci && API_URL=http://localhost:<porta da API> npm test
 ```
 
 ## Gates
@@ -151,6 +151,16 @@ Cada arquivo novo também gera uma linha `G10` (arquivo sem uso); a linha da reg
 ### Hook de pre-commit
 
 `npm run up` ativa o hook (`git config core.hooksPath .githooks`; vale para o clone e para todas as worktrees). A cada `git commit`, [`.githooks/pre-commit`](.githooks/pre-commit) roda `node harness/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,B1,B2,B3` — inclui **G1 (tipo)** e **G2 (lint, que pega variável sem uso)** — e bloqueia o commit se algo falhar. Testes (G3) e código sem uso (G10) ficam para `npm run gates` antes de publicar. O hook analisa a árvore de trabalho inteira. Ele precisa estar versionado como executável: se for adicionado a partir do Windows, rode `git update-index --chmod=+x .githooks/pre-commit`.
+
+## Documentação para agentes
+
+O `CLAUDE.md` original mandava rodar comandos que não existem (`npm run migrate`), usar `any`, matar processos pela porta, rodar `npm install` sempre e fixar as portas 4000/5173/5432. Ele foi substituído (Passo 12):
+
+- [`AGENTS.md`](AGENTS.md) (até 60 linhas) é a porta de entrada de qualquer agente: comandos, contas, regras de camada com o ID de cada gate, proibições e como concluir uma tarefa. O [`CLAUDE.md`](CLAUDE.md) só o importa (`@AGENTS.md`).
+- [`docs/context/`](docs/context/README.md) tem o detalhe por assunto (arquitetura, API, front, operação, gates, padrões, governança), aberto só quando a tarefa pede.
+- `node harness/validation/check-docs.mjs` confere se os caminhos, links e scripts citados nessas instruções existem.
+
+Diagnóstico, decisões e o que mudou instrução por instrução: [`docs/context-engineering/`](docs/context-engineering/README.md) e [ADR-017](docs/architecture/adr/ADR-017-arquitetura-de-contexto-para-agentes.md). Depois de mudar as instruções, abra uma sessão nova do agente: a sessão aberta continua com a versão antiga.
 
 ## Problemas comuns
 

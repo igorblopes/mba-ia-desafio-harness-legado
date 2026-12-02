@@ -303,3 +303,16 @@ Questões novas:
 |---|---|---|---|---|---|---|
 | <a id="q-p11-01"></a>Q-P11-01 | Aprova DEC-P11-01 (regra sem achados numa unidade compartilhada que reprovou aparece `PASS`; erro operacional continua propagando), antecipada do Passo 15? | OC-P11-01, R-77 | Baixo | Aprovar | Não | Aberta |
 | <a id="q-p11-02"></a>Q-P11-02 | O hook de pre-commit deve rodar também G3 (testes unitários) ou continuar com G1, G2, G4–G9 e B1–B3? (o custo de G3 não foi medido à parte) | ADR-011 | Baixo | Manter sem G3/G10 | Não | Aberta |
+
+## Atualização do Passo 12 (2026-12-02)
+
+Continuam abertas e sem efeito sobre a documentação deste passo além do que está indicado: Q-27 e Q-41 (Windows/WSL: o `AGENTS.md` e o README indicam Linux, macOS ou WSL 2; nada foi validado no Windows), Q-P10-01 (B1–B3 aparecem no `AGENTS.md` e em `docs/context/` como regras exigidas; se alguma for recusada, retirar também dessas instruções), Q-P10-02 (G3 continua sem barrar `skip`/`todo`; `gates.md` diz para não afrouxar testes), Q-P10-03 (`'specify'` citado em `arquitetura.md` e `gates.md`), Q-P11-01 (DEC-P11-01 explicada em `gates.md §2`), Q-P11-02 (hook sem G3/G10, como em `gates.md §1`) e DEC-P9-01..06 (o código atual, que as segue, é a referência dos padrões em `padroes.md`; se alguma for revertida, revisar os padrões).
+
+Questões novas:
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p12-01"></a>Q-P12-01 | Aprova a arquitetura de contexto do ADR-017 (`AGENTS.md` como nível 0, `CLAUDE.md` só com `@AGENTS.md`, detalhe em `docs/context/`, sem instruções por pasta)? | ADR-017 | Médio | Aprovar | Não | Aberta |
+| <a id="q-p12-02"></a>Q-P12-02 | O registro de incidentes fica em `docs/incidentes.md` (exemplo do brief) ou em `docs/incidents/` (architecture/12)? | DOC-018 | Baixo | `docs/incidentes.md` (o avaliador procura o exemplo do brief) | Não (decidir no início do P13) | Aberta |
+| <a id="q-p12-03"></a>Q-P12-03 | Os ADRs implementados (009–012, 015–017) passam de "Proposto" para "Aceito"? O ciclo de vida cita `docs/evidence/`, que não existe | DOC-025 | Baixo | Marcar "Aceito" após a aprovação do Igor, citando o documento de validação de cada passo; corrigir o ciclo de vida no P18 | Não | Aberta |
+| <a id="q-p12-04"></a>Q-P12-04 | Criar um script npm (ex.: `docs:check`) para `harness/validation/check-docs.mjs`? Exigiria mudar o `package.json` da raiz | ADR-017 | Baixo | Não agora; reavaliar no P17 (regressão) | Não | Aberta |

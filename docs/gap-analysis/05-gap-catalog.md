@@ -76,3 +76,19 @@
 | GAP-027 | Integridade das regras novas (canários, opções exatas) | **Tratado** |
 
 Demais gaps sem mudança. Limitações remanescentes das regras: [gates/custom/07](../gates/custom/07-known-limitations.md).
+
+## Atualização do Passo 12 (2026-12-02)
+
+Gaps documentais e de governança. Classificação do roteiro do Passo 12; nenhum gap comportamental é encerrado só por uma instrução nova.
+
+| Gap | Tratamento | Evidência | Classificação |
+|---|---|---|---|
+| GAP-020 (instruções mentem; sem `AGENTS.md`) | `AGENTS.md`, `CLAUDE.md` com `@AGENTS.md`, `docs/context/`; 26 problemas documentais tratados | [context-engineering/01](../context-engineering/01-documentation-assessment.md), [05](../context-engineering/05-documentation-validation.md) | **TRATADO E ESTRUTURALMENTE VALIDADO**; AGUARDANDO VALIDAÇÃO COMPORTAMENTAL (P14) |
+| GAP-022 (export sem consumidor) | Instrução em `gates.md` (G10) e AP-07 | — | TRATADO DOCUMENTALMENTE (a G10 continua barrando) |
+| GAP-023 (editar a cópia durante o kit) | `operacao.md §5`, AP-17 | — | TRATADO DOCUMENTALMENTE |
+| GAP-016 (lockfile reescrito) | `AGENTS.md` §Proibido, `operacao.md §4`, AP-13 (a subida já recusa lock alterado) | Passo 5 | TRATADO E ESTRUTURALMENTE VALIDADO (subida) |
+| GAP-012 (rota nova sem autenticação) | `operacao.md §7` (não enfraquecer auth), receita de endpoint em `api.md` | — | PARCIALMENTE TRATADO (sem gate; revisão humana) |
+| GAP-013 (segredo literal fora de `config/`) | `operacao.md §7`; B1 cobre URL de banco | — | PARCIALMENTE TRATADO |
+| GAP-014, GAP-015 (`jobs/` e `domain/` sem regra) | Marcados como **convenção** em `arquitetura.md §3` | — | PARCIALMENTE TRATADO (documental; regra adiada) |
+| GAP-005 (G3 não barra `skip`/`todo`) | `gates.md` G3: não afrouxar teste | — | NÃO TRATADO no enforcement (Q-P10-02) |
+| GAP-025 (Windows/WSL) | Pré-requisitos em `operacao.md` | — | BLOQUEADO (Q-27, Q-41) |

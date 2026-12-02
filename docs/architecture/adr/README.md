@@ -32,3 +32,11 @@ Decisões **não** tomadas nesta etapa: regras próprias (DP-05, Passo 10); prom
 | [ADR-016](ADR-016-regras-proprias-do-harness.md) | Regras próprias do harness (B1, B2, B3) | Proposto (2026-12-02); especificadas, não implementadas — Passo 11 |
 
 DP-05 deixa de estar "não tomada": está **proposta** no ADR-016, aguardando aprovação do Igor (Q-P10-01).
+
+## Atualização do Passo 12 (2026-12-02)
+
+| ADR | Título | Status |
+|---|---|---|
+| [ADR-017](ADR-017-arquitetura-de-contexto-para-agentes.md) | Arquitetura de contexto para agentes (`AGENTS.md` como nível 0, `CLAUDE.md` com `@AGENTS.md`, `docs/context/`) | Proposto (2026-12-02); implementado e validado estruturalmente no Passo 12; validação comportamental no Passo 14 |
+
+ADR-013 recebeu nota de implementação. Observação: a pasta `docs/evidence/` citada no ciclo de vida acima não existe; as evidências de cada passo ficam fora do repositório e nos documentos de validação de cada pasta (Q-P12-03).

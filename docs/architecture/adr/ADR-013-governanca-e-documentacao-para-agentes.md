@@ -4,6 +4,8 @@
 
 Proposto (2026-12-01). Implementação no Passo 12; validação no Passo 14.
 
+**Passo 12 (2026-12-02):** implementado com os ajustes do [ADR-017](ADR-017-arquitetura-de-contexto-para-agentes.md) (`CLAUDE.md` com `@AGENTS.md`; detalhe em `docs/context/`; conferência por `harness/validation/check-docs.mjs`).
+
 ## Contexto
 
 O `CLAUDE.md` atual tem comandos e caminhos falsos e regras nocivas (VIO-040). O brief exige `AGENTS.md` ≤ 60 linhas e `CLAUDE.md` apontando para ele.

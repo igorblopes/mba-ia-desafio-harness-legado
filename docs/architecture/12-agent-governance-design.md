@@ -1,5 +1,7 @@
 # 12 — Arquitetura de Governança dos Agentes
 
+> **Implementado no Passo 12 com ajustes** ([ADR-017](adr/ADR-017-arquitetura-de-contexto-para-agentes.md)): o `CLAUDE.md` importa o `AGENTS.md` com `@AGENTS.md` (um ponteiro sem import não faria o Claude Code carregar o conteúdo); o detalhe para agentes está em [docs/context/](../context/README.md); a conferência de comandos e caminhos (GOV-01/02) é `harness/validation/check-docs.mjs`. O local do registro de incidentes (`docs/incidents/` aqui × `docs/incidentes.md` no brief) fica para o Passo 13 (Q-P12-02). O fluxo e a matriz vigentes estão em [docs/context/governanca.md](../context/governanca.md).
+
 > Diagnóstico: [discovery/12](../discovery/12-agent-governance-assessment.md) (o `CLAUDE.md` atual tem comandos e caminhos falsos e regras nocivas, VIO-040). Requisitos: RG-01..RG-05 e pistas de governança em [requirements/02](../requirements/02-requirements-catalog.md). Decisão: [ADR-013](adr/ADR-013-governanca-e-documentacao-para-agentes.md). Incidentes: [13](13-incident-management-design.md).
 > **Nenhum arquivo de instruções foi alterado nesta etapa.** A reescrita acontece no Passo 12; a validação prática, no Passo 14.
 

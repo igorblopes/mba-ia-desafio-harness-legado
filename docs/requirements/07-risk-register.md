@@ -246,5 +246,28 @@ Riscos novos:
 
 | ID | Risco | Origem | Probabilidade | Impacto | Severidade | Mitigação | Entrega | Status |
 |---|---|---|---|---|---|---|---|---|
-| R-80 | Hook perder o bit de execução ao ser versionado a partir do Windows (Git ignora hook não executável no Linux/macOS) | OC-P11-05 | Média | Alto (Fluxo 7) | Alta | `npm run up` avisa; versionar com `git update-index --chmod=+x .githooks/pre-commit` | P11 (instrução ao Igor) | Aberto |
+| R-80 | Hook perder o bit de execução ao ser versionado a partir do Windows (Git ignora hook não executável no Linux/macOS) | OC-P11-05 | Média | Alto (Fluxo 7) | Alta | `npm run up` avisa; versionar com `git update-index --chmod=+x .githooks/pre-commit` | P11 (instrução ao Igor) | **Materializado** (P12, OC-P12-06): `100644` em `9966cfd`; correção pendente com o Igor |
 | R-81 | Rodar testes fora da pasta certa (`npx vitest` na raiz) apagar dados do banco principal da cópia | OC-P11-04 | Baixa | Médio | Média | README já indica `cd blackbox`; instrução ao agente | P12 | Aberto |
+
+## Atualização do Passo 12 (2026-12-02)
+
+Nenhum risco é dado como eliminado só porque passou a ser citado no `AGENTS.md`. "Validação futura" = Passo 14 salvo indicação.
+
+| ID | Estado anterior | Tratamento implementado | Evidência | Limitação | Risco residual | Validação futura | Status |
+|---|---|---|---|---|---|---|---|
+| R-10 (instruções insuficientes ou desatualizadas) | Aberto | `AGENTS.md` (47 linhas) + `CLAUDE.md` com `@AGENTS.md` + `docs/context/`; 26 problemas documentais tratados | context-engineering/01, 05; EVD-P12-020/040 | `check-docs` confere existência, não sentido | Média → Baixa | GOV-01..08 em sessão nova | Mitigado (estrutural) |
+| R-42 (instruções × enforcement) | Aberto | Cada regra do `AGENTS.md` e de `gates.md` cita o ID; configuração executada declarada fonte canônica; especificações marcadas (vigente × histórico) | gates.md, specifications/gates/README | Resumos podem divergir se uma regra mudar sem atualizar o resumo | Média | Revisão a cada mudança de regra (governanca.md §8) | Mitigado |
+| R-43 (documentação excessiva) | Aberto | Nível 0 com 54 linhas carregadas; resto sob demanda; histórico rotulado | context-engineering/04 §2 | Carga inicial ~+440 tokens em relação ao `CLAUDE.md` antigo | Baixa | Observar no P14 se o agente abre só o necessário | Mitigado |
+| R-81 (`npx vitest` na raiz) | Aberto | operacao.md §3, api.md §4, AP-16 | — | Só instrução | Baixa | P14 | Mitigado (documental) |
+
+Riscos novos:
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Mitigação | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|
+| R-82 | Sessão ou subagente aberto antes de uma mudança continuar com instruções antigas | Dica do brief | Média | Médio | Média | Aviso no `AGENTS.md` e no `CLAUDE.md`; procedimento em governanca.md §7 | P12 (documental); P14 (prática) | Aberto |
+| R-83 | Agente não abrir o contexto da área (só o nível 0) e errar onde o nível 0 é resumido | ADR-017 | Média | Médio | Média | Regras de camada completas já no nível 0; mapa por tarefa | P14 | Aberto |
+| R-84 | Resumos de `docs/context/` divergirem das especificações ou do código | Duplicação controlada | Média | Médio | Média | Política de manutenção (governanca.md §8); `check-docs` para caminhos e scripts | P12; P17 | Aberto |
+| R-85 | Proibições sem enforcement (Git destrutivo, `kill -9`, `--purge`, ação em outra cópia, `npm install`) dependerem só da instrução | Natureza das regras | Baixa | Alto | Média | Instrução no nível 0; `npm run up` recusa lock alterado; harness nunca mata por porta | P13 (incidentes) / P15–P16 | Aberto |
+| R-86 | Agente declarar conclusão sem rodar `npm run gates` integral ou os testes da área | 6.56 | Média | Médio | Média | Definition of Done no nível 0; relato com comandos; hook barra G1/G2/G4–G9/B1–B3 no commit | P14 | Aberto |
+| R-87 | Agente alterar configuração de gate para passar | 6.56 | Baixa | Alto | Média | Proibição no nível 0; `config-*` devolve `ERROR` em enfraquecimento conhecido; kit | P15 (adversarial) | Mitigado parcialmente |
+| R-88 | Agentes que não são o Claude Code (Codex, Cursor, Gemini CLI) não carregarem o `AGENTS.md` como esperado | Compatibilidade | Baixa | Médio | Baixa | `AGENTS.md` em texto comum, sem sintaxe específica | Não testado; fora do uso atual | Aberto |

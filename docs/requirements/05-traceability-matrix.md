@@ -419,3 +419,26 @@ O harness completo **não** está homologado: falta a conformidade (Passo 9) e a
 | CA-GAT-02 (violação plantada barra) | G1–G10 | — | — | — | kit oficial | EVD-P11-202 | ATENDIDO (19/19, linha de base verde) |
 | Exemplo versionado por regra própria (brief) | — | — | B1–B3 | `harness/violacoes/` (6), `harness/validation/run-suite.mjs` | `npm run gates:exemplos` | EVD-P11-203, EVD-P11-205 | ATENDIDO (6/6 barrados) |
 | RT-03 (G3, `skip`/`todo`) | INV-013 | GAP-005 | — | — | — | — | NÃO IMPLEMENTADO (Q-P10-02) |
+
+## 13. Atualizações do Passo 12 (documentação e instruções para agentes)
+
+> 2026-12-02. Detalhe: [context-engineering/](../context-engineering/README.md). Seções anteriores preservadas. Nenhuma linha marca a governança **comportamental** como validada: isso é do Passo 14.
+
+| Requisito | Regra | Contexto | Instrução | Fonte canônica | Validação | Status |
+|---|---|---|---|---|---|---|
+| RG-01 (`AGENTS.md` ≤ 60 linhas) | — | CTX-001..007 | `AGENTS.md` (47 linhas) | `AGENTS.md` | `wc -l`; `check-docs` (EVD-P12-040) | ATENDIDO (estrutural) |
+| RG-02 (subir, derrubar, gates, contas, regras de camada, onde está o detalhe) | G4–G9, B1–B3 | CTX-002..004, CTX-008 | `AGENTS.md` §Comandos, §Regras de camada | `package.json`; configuração dos gates; especificações | Comandos executados (EVD-P12-001, 010..013, 050); regras conferidas com `.dependency-cruiser.cjs`/`eslint.config.mjs` | ATENDIDO (estrutural) |
+| RG-03 (índice, progressive disclosure) | — | CTX-008..022 | `AGENTS.md` → `docs/context/README.md` | `docs/context/README.md` | Descoberta por tarefa ([context-engineering/04](../context-engineering/04-context-discovery-and-efficiency.md)) | ATENDIDO (estrutural); comportamento no P14 |
+| RG-04 (comandos e caminhos existem e funcionam) | — | CTX-002 | `AGENTS.md` | — | `check-docs` 0 problemas + execução de 7/7 comandos + teste de mutação do `check-docs` | ATENDIDO |
+| RG-05 (`CLAUDE.md` aponta para o `AGENTS.md`) | — | — | `CLAUDE.md` (`@AGENTS.md`) | `AGENTS.md` | Leitura; sessão nova do Claude Code carregou os dois (EVD-P12-020) | ATENDIDO |
+| RE-06 (README: o que mudou na documentação para agentes) | — | — | README §Documentação para agentes | context-engineering/06 | Leitura | ATENDIDO (consolidação final no P18) |
+| Dica do brief: sessão nova após trocar instruções | — | CTX-021 | `AGENTS.md` (última linha), `CLAUDE.md`, governanca.md §7 | governanca.md §7 | Procedimento documentado; sessão nova usada na validação | DOCUMENTADO; comportamento no P14 |
+| Dica do brief: `npm ci` × `npm install` | — | CTX-012 | `AGENTS.md` §Proibido, operacao.md §4 | ADR-007, operacao.md | `npm run up` falha se o lock mudar (Passo 5) | DOCUMENTADO E ENFORÇADO NA SUBIDA |
+| Dica do brief: kit após mudar configuração de gate | — | CTX-013 | `AGENTS.md`, gates.md §5 | gates.md §5 | Kit 19/19 (EVD-P12-030) | DOCUMENTADO |
+| G1–G10, B1–B3 (orientação preventiva) | G1–G10, B1–B3 | CTX-016, CTX-017 | gates.md §1–§4 | `docs/specifications/gates/<ID>.md` + configuração | Revisão contra especificações e configuração; `npm run gates` 13/13 | DOCUMENTADO |
+| GAP-020 (instruções mentem; sem `AGENTS.md`) | — | todos | `AGENTS.md`, `CLAUDE.md`, `docs/context/` | — | [context-engineering/01](../context-engineering/01-documentation-assessment.md) | TRATADO E ESTRUTURALMENTE VALIDADO; aguarda P14 |
+| GAP-022 (export sem consumidor) | G10 | CTX-016, CTX-019 | gates.md G10, AP-07 | G10.md | — | TRATADO DOCUMENTALMENTE |
+| GAP-023 (editar durante o kit) | — | CTX-013 | operacao.md §5, AP-17 | `kit-gates/README.md` | — | TRATADO DOCUMENTALMENTE |
+| GAP-016 (lockfile reescrito) | — | CTX-012 | `AGENTS.md`, operacao.md §4, AP-13 | ADR-007 | Subida recusa lock alterado | TRATADO (subida) + DOCUMENTADO |
+| R-81 / OC-P11-04 (`npx vitest` na raiz) | — | CTX-011 | operacao.md §3, api.md §4, AP-16 | operacao.md | — | TRATADO DOCUMENTALMENTE |
+| Incidentes (RG-06..08) | — | — | — | — | — | NÃO TRATADO (Passo 13) |
