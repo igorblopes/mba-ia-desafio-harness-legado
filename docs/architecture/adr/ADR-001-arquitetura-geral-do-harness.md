@@ -56,3 +56,7 @@ OP-01..OP-10; REP-01 em clone limpo (Passos 5 e 19).
 ## Referências
 
 [03](../03-architecture-to-be.md), [06](../06-operational-contracts.md), [15](../15-repository-structure.md), T-01.
+
+## Atualização do Passo 5 (2026-12-02)
+
+Status mantido **Proposto**; implementação parcial. `package.json` da raiz criado com `up`, `down`, `status` e `test:env` (Node, sem dependências, portanto ainda sem lockfile na raiz). `npm run gates` e `harness/gates` ficam para o Passo 7. Hipótese confirmada: `npm run up` funciona num clone sem `node_modules` (OP-01). Evidências: [infrastructure/01](../../infrastructure/01-infrastructure-implementation.md), [04](../../infrastructure/04-operational-validation.md).

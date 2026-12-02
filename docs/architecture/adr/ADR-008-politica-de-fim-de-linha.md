@@ -47,3 +47,7 @@ REP-01 em clone Linux e (se aplicável) checkout Windows/WSL.
 ## Referências
 
 [08](../08-reproducibility-strategy.md), T-12.
+
+## Atualização do Passo 5 (2026-12-02)
+
+Continua **Proposto / Bloqueado por Q-27**. Nenhum `.gitattributes` foi criado. Os scripts novos do harness são `.mjs` (indiferentes a CRLF).

@@ -48,3 +48,7 @@ ISO-01, ISO-02, ISO-14; teste unitário do cálculo do ID.
 ## Referências
 
 [07](../07-isolation-design.md), T-11.
+
+## Atualização do Passo 5 (2026-12-02)
+
+Ainda **não implementado** (Passo 6). Ajuste provisório registrado: no Passo 5 o projeto Compose é o nome da pasta normalizado (igual ao padrão do Compose, preservando o volume `<pasta>_pgdata` da baseline), sempre passado com `-p`, e sobrescrevível por `BALCAO_COMPOSE_PROJECT`. `.balcao/instance.json` já existe e já é a fonte de `down`/`status`; o Passo 6 acrescenta `id`/`slug`. Decisão original preservada; nada validado. Ver [infrastructure/07](../../infrastructure/07-isolation-readiness.md).

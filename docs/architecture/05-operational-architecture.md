@@ -138,3 +138,7 @@ Timeouts são **decisões propostas** (Q-23), configuráveis por variável `BALC
 | Exposição de rede | Postgres publicado só em `127.0.0.1`; Vite no padrão (localhost) |
 | Desabilitar verificações | `noInlineConfig` no ESLint; proibição de supressões; `git commit --no-verify` documentado como proibido para agentes (sem enforcement local possível — limitação) |
 | Dependências não controladas | `npm ci` com lockfiles; ferramentas de gate fixadas no lockfile raiz |
+
+## Atualização do Passo 5 (2026-12-02)
+
+A implementação segue este documento com as diferenças listadas em [infrastructure/03 §8](../infrastructure/03-operational-lifecycle.md) (sem `gates` nem hook; portas e projeto Compose ainda padrão; banco de testes criado pela subida; estados STARTING/RUNNING no `status`; `down --purge` remove só o volume). O texto acima é preservado como especificação original; o comportamento efetivo e validado está em [infrastructure/03](../infrastructure/03-operational-lifecycle.md) e [04](../infrastructure/04-operational-validation.md).

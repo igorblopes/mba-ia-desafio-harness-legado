@@ -250,3 +250,32 @@ RG-01 ─► RG-02 ─► RG-04 ; RG-05 ; RG-06 ─► RG-07 ─► RG-08 ─►
 Demais requisitos (RF-02, RF-05, RF-06, RF-13, RF-18, RA-08, RT-05..RT-07, RT-09, RT-10, RO-09, RO-10, RG-01..RG-03, RG-06..RG-10, RE-03..RE-08, RNF-03): não analisados operacionalmente nesta etapa; status da §4 inalterado.
 
 Premissas: **PR-06 confirmada** (unitários e caixa-preta passam hoje). **PR-04** confirmada só no ambiente B (npm registry e Docker Hub acessíveis).
+
+## 6. Atualizações do Passo 5 (infraestrutura reproduzível)
+
+> 2026-12-02. Detalhe e evidências: [infrastructure/08 §2](../infrastructure/08-infrastructure-summary.md). Os status anteriores das §4–§5 são preservados como histórico. Estados: PLANEJADO · IMPLEMENTADO · VALIDADO · PARCIALMENTE VALIDADO · BLOQUEADO · NÃO ATENDIDO.
+
+| Requisito | Componente implementado | Arquivo | Validação | Evidência | Status |
+|---|---|---|---|---|---|
+| RF-01 | `npm run up` | `harness/env/up.mjs` | OP-01; clone limpo `c3` | EVD-P5-101 | VALIDADO (Linux) |
+| RF-02 | relatório da subida | `harness/env/up.mjs` | OP-01; inspeção | EVD-P5-104 | VALIDADO (pasta de anexos ainda compartilhada) |
+| RF-03 | reconciliação de processos + seed idempotente | `up.mjs`, `lib/processes.mjs`, `api/prisma/seed.ts` | OP-04, OP-07 | EVD-P5-104, 112 | VALIDADO |
+| RF-04 | `npm run down` | `harness/env/down.mjs` | OP-11, OP-12 | EVD-P5-131, 132 | VALIDADO (uma cópia) |
+| RF-05 | escopo por projeto Compose e PID validado | `down.mjs`, `lib/processes.mjs` | OP-19, OP-23 | EVD-P5-141 | PARCIALMENTE VALIDADO (duas cópias no P6) |
+| RF-06 | — | — | OP-22 | EVD-P5-136 | VALIDADO |
+| RF-07, RF-15 | — | — | — | — | PLANEJADO (P7, P8.11/9) |
+| RN-01..RN-05 | código de aplicação preservado | — | caixa-preta 51/51; funcional 10/10 | EVD-P5-110, 122 | VALIDADO (sem regressão) |
+| RA-08 | processo próprio do worker | `lib/processes.mjs` | `ps` | EVD-P5-130 | VALIDADO |
+| RT-08 | verificador de pré-requisitos | `lib/preflight.mjs` | OP-14..OP-16 (Linux) | EVD-P5-141 | PARCIALMENTE VALIDADO (macOS/WSL/Windows: Q-27, Q-41) |
+| RO-01..RO-05 | parametrização (`BALCAO_*`) | `lib/context.mjs`, `docker-compose.yml` | — | — | PLANEJADO (P6) |
+| RO-06 | seed idempotente | `api/prisma/seed.ts` | OP-04, OP-27 | EVD-P5-111 | VALIDADO |
+| RO-07 | subida de clone limpo | `up.mjs` | OP-01 | EVD-P5-100/101 | VALIDADO (Linux) |
+| RO-08* | `npm ci` + verificação do lock | `lib/install.mjs` | OP-02, OP-10, OP-29 | EVD-P5-102, 132 | VALIDADO |
+| RO-09* | processos destacados | `lib/processes.mjs` | OP-01 | EVD-P5-101 | VALIDADO (derivado aguarda aprovação) |
+| RO-10* | `api/.env` gerado/mesclado | `lib/envfile.mjs` | OP-01, OP-08 | EVD-P5-141 | VALIDADO |
+| RO-11* | `.balcao/` ignorado | `.gitignore` | OP-02, OP-29 | EVD-P5-132 | VALIDADO (gates: P7) |
+| RO-12* | dependências de api/web instaladas pela subida | `lib/install.mjs` | kit executa após a subida | EVD-P5-050 | PARCIALMENTE VALIDADO (sem comando de gates) |
+| RNF-01 | conjunto acima | — | [infrastructure/05](../infrastructure/05-reproducibility-evidence.md) | EVD-P5-100..141 | PARCIALMENTE VALIDADO (só Linux) |
+| RE-09 | banco de testes criado pela subida | `lib/database.mjs` | integração 7/7 sem passo manual | EVD-P5-121 | VALIDADO |
+
+Nenhum requisito de isolamento completo foi marcado como atendido.

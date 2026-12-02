@@ -53,3 +53,7 @@ REP-01, REP-04, REP-05, REP-14.
 ## Referências
 
 [08](../08-reproducibility-strategy.md), T-06.
+
+## Atualização do Passo 5 (2026-12-02)
+
+Implementado e **validado em Linux** (status mantido Proposto até o Passo 19). Ajustes: o carimbo também guarda o hash do `package.json`, a versão do npm e a plataforma; a validade exige `node_modules/.package-lock.json` (escrito pelo npm ao fim de uma instalação completa), não só a pasta; o SHA-256 do lockfile é comparado antes e depois de cada `npm ci`. A raiz só é instalada quando tiver lockfile (Passo 7). Validação: OP-01, OP-02, OP-10, OP-29; hashes iguais em todo o ciclo ([infrastructure/05 §5](../../infrastructure/05-reproducibility-evidence.md)).

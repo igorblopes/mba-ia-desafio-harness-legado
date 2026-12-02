@@ -100,3 +100,7 @@ Valores ilustrativos. A senha do Postgres e as contas da seed são credenciais *
 | `JWT_SECRET`, `TRIAGE_INTERVAL_MS`, `OPENAI_API_KEY` | Preservados se existirem; senão os do `.env.example` | idem |
 
 O `api/.env.example` continua sendo o modelo (atualizado com `CORS_ORIGIN`). O caminho manual do README antigo continua funcionando para quem quiser (com os padrões atuais).
+
+## Atualização do Passo 5 (2026-12-02)
+
+A implementação segue este documento com as diferenças listadas em [infrastructure/03 §8](../infrastructure/03-operational-lifecycle.md) (sem `gates` nem hook; portas e projeto Compose ainda padrão; banco de testes criado pela subida; estados STARTING/RUNNING no `status`; `down --purge` remove só o volume). O texto acima é preservado como especificação original; o comportamento efetivo e validado está em [infrastructure/03](../infrastructure/03-operational-lifecycle.md) e [04](../infrastructure/04-operational-validation.md).

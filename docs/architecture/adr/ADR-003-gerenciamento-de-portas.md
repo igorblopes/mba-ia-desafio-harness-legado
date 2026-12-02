@@ -52,3 +52,7 @@ ISO-01, ISO-07, ISO-08, ISO-09.
 ## Referências
 
 [07](../07-isolation-design.md), [05 §7](../05-operational-architecture.md), T-04.
+
+## Atualização do Passo 5 (2026-12-02)
+
+Ainda **não implementado** (Passo 6). As três portas estão centralizadas em `harness/env/lib/context.mjs` e são parametrizáveis por `BALCAO_API_PORT`, `BALCAO_WEB_PORT`, `BALCAO_DB_PORT` (padrões 4000/5173/5432). Porta ocupada por terceiros hoje gera falha com mensagem (OP-19), sem realocação. O Vite já roda com `--strictPort`.

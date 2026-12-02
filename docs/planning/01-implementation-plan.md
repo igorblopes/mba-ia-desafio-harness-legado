@@ -401,3 +401,11 @@ O hook é criado em 8.11 mas **ativado só no P9** (`core.hooksPath` pela subida
 | Riscos | R-11. |
 | Definition of Ready | — |
 | Definition of Done | Entrega aceita para avaliação. |
+
+## Estado de execução
+
+| Passo | Estado | Referência |
+|---|---|---|
+| P4 | Concluído (commit `978dda6`) | [baseline/13](../baseline/13-baseline-summary.md) |
+| P5 | Parcialmente concluído em 2026-12-02: implementado e validado em Linux; validação na máquina do Igor bloqueada (Q-27, Q-41); não commitado | [infrastructure/08](../infrastructure/08-infrastructure-summary.md) |
+| P6–P20 | Não iniciados | — |

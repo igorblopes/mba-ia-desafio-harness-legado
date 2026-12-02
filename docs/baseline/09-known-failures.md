@@ -88,3 +88,19 @@ Totais: PREEXISTENTE 7 · AMBIENTE 2 · PRÉ-REQUISITO 1 · NÃO IMPLEMENTADO 3 
 ## 3. Falhas não encontradas
 
 Nenhuma falha de instalação, build, tipos, testes unitários, caixa-preta, migrations ou subida no ambiente B. Nenhum problema foi introduzido por esta etapa.
+
+## 4. Situação após o Passo 5
+
+> Acréscimo de 2026-12-02. A tabela da §1 é o registro histórico da baseline e não foi alterada. Detalhe: [infrastructure/08 §3](../infrastructure/08-infrastructure-summary.md).
+
+| ID | Situação | Evidência |
+|---|---|---|
+| BASE-FAIL-001 | Resolvida: a subida cria e migra `balcao_test`; integração 7/7 sem passo manual | EVD-P5-121 |
+| BASE-FAIL-002 | Resolvida: seed idempotente | OP-04, EVD-P5-111 |
+| BASE-FAIL-005 | Aberta (Q-27) | — |
+| BASE-FAIL-010 | Aberta (Q-41) | — |
+| BASE-FAIL-011 | Parcial: estado e logs em `.balcao/`; anexos ainda em `/tmp/balcao/uploads` (P6) | EVD-P5-132 |
+| BASE-FAIL-013 | Resolvida: `npm run down` + encerramento gracioso de API e worker | EVD-P5-133 |
+| Demais | Inalteradas | — |
+
+Nenhuma falha nova foi introduzida (regressão em [infrastructure/04](../infrastructure/04-operational-validation.md) e [05](../infrastructure/05-reproducibility-evidence.md)).

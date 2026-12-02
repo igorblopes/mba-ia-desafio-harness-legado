@@ -1,0 +1,15 @@
+{
+  "name": "balcao-harness",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Harness de engenharia do Balcão: comandos operacionais da cópia (subida, derrubada, estado).",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "up": "node harness/env/up.mjs",
+    "down": "node harness/env/down.mjs",
+    "status": "node harness/env/status.mjs",
+    "test:env": "node harness/env/tests/lifecycle.mjs"
+  }
+}

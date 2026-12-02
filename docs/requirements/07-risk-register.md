@@ -86,3 +86,29 @@ Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
 | R-51 | Caixa-preta acumula dados e anexos; asserções de delta podem falhar com tráfego concorrente | BASE-FAIL-012 | Média | Médio | Média | RN-01, RO-05 | Rodar a suíte com uma cópia por vez e banco próprio | P6 | Aberto |
 | R-52 | `upstream` com URL de push ativa permite push acidental no repositório base | EVD-BASE-005 | Baixa | Alto | Média | RE-01 | `git remote set-url --push upstream no_push` (recomendado, não aplicado) | Igor | Aberto |
 | R-53 | Remote `upstream` nunca buscado (`fetch`) nesta máquina; divergência futura do base não seria vista | EVD-BASE-005 | Baixa | Médio | Baixa | RN-01, R-13 | `git fetch upstream` antes de P9 e P17 | P9, P17 | Aberto |
+
+## Atualizações do Passo 5 (infraestrutura)
+
+> 2026-12-02. Avaliação completa com evidências em [infrastructure/08 §4](../infrastructure/08-infrastructure-summary.md). Os registros anteriores ficam como histórico.
+
+| ID | Status anterior | Mitigação implementada | Validação | Risco residual | Entrega para o restante | Status atualizado |
+|---|---|---|---|---|---|---|
+| R-02 | Aberto | `.env` gerado, `npm ci`, banco/migrations/seed/banco de testes automáticos | OP-01, EVD-P5-100/101 | anexos em `/tmp`, pré-requisitos de máquina | P6 | Mitigado parcialmente |
+| R-14 | Aberto | seed idempotente | OP-04, OP-27, EVD-P5-111 | baixo | — | Mitigado |
+| R-17 | Aberto | só `npm ci`; hash do lock antes/depois | OP-02, OP-10, OP-29 | npm de outra major não testado | P19 | Mitigado (Linux) |
+| R-18 | Aberto | `.balcao/` ignorado | OP-29 | — | P7 (gates) | Mitigado |
+| R-21 | Aberto | grupos de processos, registro validado, reconciliação | OP-04, OP-07, OP-11 | processos manuais só avisados | P16 | Mitigado (uma cópia) |
+| R-22 | Aberto | falha antecipada, sem matar o dono | OP-19 | portas fixas | P6 | Mitigado parcialmente |
+| R-31 | Aberto | verificação Node ≥ 22.12 | OP-14 | — | — | Mitigado |
+| R-35 | Aberto | processos parados antes do `npm ci` | OP-10 | — | — | Mitigado |
+| R-37 | Aberto | grupo + linha de comando | OP-23 | — | P16 | Mitigado (adversarial no P16) |
+| R-40 | Aberto | só 3 chaves gerenciadas; demais preservadas | OP-08 | — | — | Mitigado |
+| R-45 | Aberto | rollback dos iniciados; `status`; recuperação | OP-20, OP-21, OP-24 | container do banco mantido por desenho | — | Mitigado |
+| R-47 | Aberto | digest observado registrado | — | tag móvel | P19 | Aberto |
+| R-48 | Aberto | aviso no Windows; documentação | — | alto até Q-27/Q-41 | Igor | Aberto |
+| R-49 | Aberto | scripts novos em `.mjs` | — | kit continua em Bash | P5→ após Q-27 | Aberto |
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Requisitos | Mitigação | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| R-54 | Processo de dev iniciado à mão na mesma cópia bloqueia a subida | Passo 5 | Média | Baixo | Baixa | RF-01, RF-03 | Mensagem com os PIDs; instruções para agentes no P12 | P12 | Aberto |
+| R-55 | Credenciais públicas de dev no relatório confundidas com segredos | Passo 5 | Baixa | Baixo | Baixa | RF-02 | Rotuladas como públicas; segredos mascarados | — | Aceito |

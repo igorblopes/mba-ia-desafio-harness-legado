@@ -53,3 +53,7 @@ ISO-06, ISO-10, ISO-11, OP-04, CA-V9.4.
 ## Referências
 
 [05](../05-operational-architecture.md), T-03, T-05.
+
+## Atualização do Passo 5 (2026-12-02)
+
+Implementado e **validado para uma cópia** (status mantido Proposto até a validação adversarial do Passo 16). Ajustes: (1) a propriedade é validada por PID vivo + líder do próprio grupo + linha de comando registrada contendo o caminho da cópia; (2) processos da cópia sem registro são reportados e bloqueiam a subida, nunca são sinalizados; (3) a readiness do worker passou de "vivo após 3 s" para "linha de início + 2 intervalos de triagem sem erro"; (4) API/worker são reiniciados quando `api/.env` muda. API e worker ganharam tratamento de `SIGTERM`/`SIGINT`. Validação: OP-04, OP-07, OP-11, OP-23, OP-24 ([infrastructure/04](../../infrastructure/04-operational-validation.md)).

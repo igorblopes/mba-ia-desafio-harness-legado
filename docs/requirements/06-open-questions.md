@@ -182,3 +182,24 @@ Q-01 ("nove passos" × 11), Q-27 (WSL ou Windows), Q-38..Q-40 e a aprovação do
 |---|---|---|---|---|---|---|---|
 | <a id="q-41"></a>Q-41 | Em qual ambiente o Igor vai rodar e validar o projeto (Windows nativo com Docker Desktop, WSL, outro Linux)? Quais versões de Node, npm e Docker estão instaladas lá? | [baseline/02](../baseline/02-environment-inventory.md) | Médio: a baseline rodou num Linux descartável | RT-08, RNF-01 | Responder junto com Q-27 e repetir `npm ci` + subida nesse ambiente no início do Passo 5 | Não para a baseline; sim para validar o P5 na máquina do Igor | Aberta |
 | <a id="q-42"></a>Q-42 | O Passo 5 deve trocar `npm install` por `npm ci` no README e no procedimento de subida? | [baseline/03](../baseline/03-dependency-installation.md), ADR-007 | Baixo | RO-08 | Sim (já é a proposta da ADR-007) | Não | Aberta |
+
+## 10. Atualizações do Passo 5 (infraestrutura)
+
+> 2026-12-02. Nenhuma questão pendente do Igor foi decidida nesta etapa; as implementações seguem as recomendações já registradas e podem ser ajustadas.
+
+| Questão | Situação após o Passo 5 |
+|---|---|
+| Q-19 (re-subida com processos ativos) | Implementado conforme a recomendação: serviços saudáveis são mantidos, caídos ou com configuração antiga são reiniciados, sem duplicação (OP-04, OP-07). Continua "Aberta" formalmente |
+| Q-20 / RO-09 (devolver o terminal) | Implementado (processos destacados). Aguarda aprovação do derivado |
+| Q-23 (limites de tempo) | Timeouts padrão 90/60/60/30/10 s, configuráveis por `BALCAO_TIMEOUT_*_MS` ([infrastructure/02](../infrastructure/02-environment-configuration.md)) |
+| Q-27 (WSL ou Windows) | **Sem resposta**. O verificador só avisa no Windows nativo; a gestão de processos depende de `ps` e grupos POSIX. ADR-008 continua bloqueado |
+| Q-39 (nomes `up/down/status/gates`) | `up`, `down`, `status` implementados com esses nomes; renomear é barato se o Igor preferir outros |
+| Q-41 (ambiente e versões do Igor) | **Sem resposta**; validação na máquina do Igor bloqueada (a VM da pasta não tem rede nem Docker) |
+| Q-42 (`npm ci` no README) | O README passou a orientar `npm ci` (recomendação da ADR-007); aguarda confirmação |
+| Q-01, Q-38, Q-40, derivados RO-08..RO-12/RNF-03 | Sem mudança; continuam aguardando o Igor |
+
+Nova questão:
+
+| ID | Pergunta | Origem | Impacto | Requisitos | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|---|
+| <a id="q-43"></a>Q-43 | O banco de testes `balcao_test` pode ser criado e migrado automaticamente pela subida (decisão tomada no Passo 5 para eliminar BASE-FAIL-001)? | [infrastructure/08 §5](../infrastructure/08-infrastructure-summary.md) | Baixo | RE-09 | Sim; custo de ~1 s por subida | Não | Aberta |
