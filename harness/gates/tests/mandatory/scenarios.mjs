@@ -145,8 +145,9 @@ export const scenarios = [
     kind: 'pos',
     title: 'front: import type usado só em tipo, catch sem variável e Record<string, unknown>',
     files: {
+      // Passo 9: o axios saiu do front (VIO-028); o import de tipo passou a vir do próprio front.
       'web/src/utils/leitura.ts':
-        "import type { AxiosError } from 'axios'\n\nexport function mensagem(erro: AxiosError<Record<string, unknown>>): string {\n  try {\n    return String(erro.response?.data?.message ?? erro.message)\n  } catch {\n    return 'erro'\n  }\n}\n",
+        "import type { Ticket } from '../api/tickets'\n\nexport function mensagem(chamado: Ticket, dados: Record<string, unknown>): string {\n  try {\n    return String(dados.message ?? chamado.title)\n  } catch {\n    return 'erro'\n  }\n}\n",
     },
     absent: ['web/src/utils/leitura.ts'],
   },
@@ -940,7 +941,12 @@ export const scenarios = [
     rules: ['G8'],
     kind: 'neg',
     title: 'front importa VALOR de um utilitário da API',
-    files: { 'web/src/utils/reaproveita.ts': "import * as util from '../../../api/src/utils/legacy-sla'\n\nexport const u = util\n" },
+    // Passo 9: api/src/utils/legacy-sla.ts era código morto e foi removido (VIO-023); o cenário
+    // planta o próprio utilitário da API, como o kit faz com os alvos das violações dele.
+    files: {
+      'api/src/utils/prazo-util.ts': "export const HORAS_URGENTE = 4\n",
+      'web/src/utils/reaproveita.ts': "import * as util from '../../../api/src/utils/prazo-util'\n\nexport const u = util\n",
+    },
     expect: ['G8 web/src/utils/reaproveita.ts'],
   },
   {

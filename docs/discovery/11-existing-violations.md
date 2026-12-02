@@ -122,3 +122,11 @@ G1 e G3, que estavam "NÃO VERIFICADOS", foram verificados: **nenhuma violação
 | **VIO-051 (nova)** | G10: tipo exportado `NewAttachment` sem uso em `api/src/repositories/attachment-repository.ts:4` — Baixa |
 
 G1 e G3 seguem sem violação (tipos sem erro; 33/33).
+
+## Atualizações do Passo 9 (correção das violações)
+
+> 2026-12-02. As linhas acima ficam como registro histórico. Estado atual e unidade de cada correção em [remediation/02](../remediation/02-violations-backlog.md).
+
+- **Resolvidas** (correção + gate + testes + efetividade): VIO-001..033, VIO-042, VIO-043, VIO-050, VIO-051.
+- **Mantidas** (fora de G1–G10): VIO-034 (potencial), VIO-040 (Passo 12), VIO-041 (oportunidade de regra própria), VIO-045 (Q-27), VIO-046 (não corrigir), VIO-047 (só a parte G5 foi corrigida), VIO-048, VIO-049.
+- Nenhum ID novo de violação.

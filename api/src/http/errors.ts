@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express'
+import { DomainError, DomainErrorCode } from '../domain/errors'
 
 export class HttpError extends Error {
   constructor(
@@ -10,7 +11,18 @@ export class HttpError extends Error {
   }
 }
 
-export function asyncHandler(fn: (req: any, res: Response, next: NextFunction) => Promise<any>) {
+// Tradução dos erros de negócio para HTTP: mesmos status que os serviços usavam antes do
+// Passo 9, quando lançavam HttpError diretamente (G6).
+const DOMAIN_ERROR_STATUS: Record<DomainErrorCode, number> = {
+  forbidden: 403,
+  not_found: 404,
+  validation_error: 422,
+  invalid_transition: 409,
+  file_too_large: 413,
+  unsupported_type: 415,
+}
+
+export function asyncHandler(fn: (req: Request, res: Response, next: NextFunction) => Promise<unknown>) {
   return (req: Request, res: Response, next: NextFunction) => {
     fn(req, res, next).catch(next)
   }
@@ -20,14 +32,28 @@ export function notFoundHandler(_req: Request, res: Response) {
   res.status(404).json({ error: 'not_found', message: 'Rota não encontrada' })
 }
 
-export function errorHandler(err: any, _req: Request, res: Response, _next: NextFunction) {
+// Erro do body-parser para JSON malformado (express.json()).
+function isJsonParseError(err: unknown) {
+  return typeof err === 'object' && err !== null && 'type' in err && err.type === 'entity.parse.failed'
+}
+
+// O Express reconhece o tratador de erro pelos quatro parâmetros.
+export function errorHandler(err: unknown, _req: Request, res: Response, next: NextFunction) {
+  // Resposta já começou (ex.: falha no meio do sendFile): não há como trocar o status; quem
+  // encerra a conexão é o tratador final do Express.
+  if (res.headersSent) {
+    return next(err)
+  }
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: err.code, message: err.message })
   }
-  if (err.name === 'MulterError') {
+  if (err instanceof DomainError) {
+    return res.status(DOMAIN_ERROR_STATUS[err.code]).json({ error: err.code, message: err.message })
+  }
+  if (err instanceof Error && err.name === 'MulterError') {
     return res.status(422).json({ error: 'validation_error', message: err.message })
   }
-  if (err.type === 'entity.parse.failed') {
+  if (isJsonParseError(err)) {
     return res.status(400).json({ error: 'bad_request', message: 'JSON inválido' })
   }
   console.log('erro inesperado', err)

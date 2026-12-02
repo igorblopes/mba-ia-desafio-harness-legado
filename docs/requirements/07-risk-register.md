@@ -185,3 +185,22 @@ Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
 | R-66 | Opção "inofensiva" de ferramenta apaga achados (ex.: `exclude` no dependency-cruiser removendo arestas para pacotes — OC-P8-04) | Passo 8 | Média | Alto | Alta | RT-06 | Lista de opções proibidas + canário por regra a cada execução | — | Mitigado (G4-ERR-002) |
 | R-67 | Cenário de teste inócuo (edição que não casa) passa a "provar" algo que não testou (OC-P8-06) | Passo 8 | Média | Médio | Média | RT-07 | `apply()` falha se a edição não muda o arquivo | — | Mitigado |
 | R-68 | Testes pulados (`it.skip`) escondem falha sem reprovar a G3 | Passo 8 | Média | Médio | Média | RT-03 | Documentado (L-G3-01, Q-P8-01) | P10 | Aberto |
+
+## Atualizações do Passo 9 (correção das violações)
+
+> 2026-12-02. Evidências em [remediation/05](../remediation/05-remediation-evidence.md).
+
+| ID | Status anterior | Correção ou mitigação | Evidência | Risco residual | Entrega futura | Status atualizado |
+|---|---|---|---|---|---|---|
+| R-08 (regressão funcional) | Aberto | Caixa-preta a cada unidade crítica e no fim; comparação de 69 requisições antigo × novo; front no navegador; 19 testes unitários novos | `R2-final/blackbox.log`, `contrato/`, `front/` | Modo `openai` não exercitado (R-70) | P17 | Mitigado |
+| R-05 (falsos positivos) | Mitigado | Nenhum falso positivo no código real | backlog §1 | — | — | Mitigado |
+| R-17, R-27 (lockfiles) | Mitigado | Só remoções; `lodash` removido cirurgicamente | EVD-P9-000, EVD-P9-030 | Atualização futura do npm | — | Mitigado |
+| R-03 (só detecta o kit) | Mitigado | 10 variações novas pós-correção, todas barradas e restauradas | `efetividade/` | — | P16 | Mitigado |
+| R-41 (hook) | Aberto | — | — | — | P11 | Aberto |
+| R-68 (`it.skip`) | Aberto | — | — | — | P10 | Aberto |
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Mitigação | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|
+| R-69 | Testes do harness acoplados a caminho/texto do código quebram em refatoração legítima (OC-P9-02) | Passo 9 | Média | Médio | Média | Ajustados; preferir verificações comportamentais | P15 | Aberto |
+| R-70 | Modo `openai` da sugestão e da triagem sem teste automático | Passo 9 | Baixa | Médio | Baixa | Prompt preservado por revisão; Q-P9-02 | P10 | Aberto |
+| R-71 | Novo serviço lançar `Error` genérico (vira 500) em vez de `DomainError` | Passo 9 | Média | Médio | Média | Oportunidade de regra própria | P10 | Aberto |

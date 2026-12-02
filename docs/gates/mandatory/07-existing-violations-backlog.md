@@ -74,3 +74,7 @@ Condição objetiva de conclusão de cada item: a linha correspondente some de `
 ## 4. Comportamentos que precisam ser preservados
 
 Contratos C-01..C-14 da baseline (corpo e status das rotas), modo fake da IA como padrão (RN-03), formato de erro `{"error","message"}`, exposição atual de `storedName`/`uploaderId` (VIO-046, não corrigir), e as suítes do harness (`test:env`, `test:isolation`, `test:gates`, `test:mandatory`).
+
+## 5. Estado após o Passo 9
+
+> 2026-12-02. Todas as 55 linhas acima foram corrigidas no código (nenhuma configuração de gate alterada). `npm run gates` → APROVADO, código 0. Detalhe, unidades e evidências em [remediation/02](../../remediation/02-violations-backlog.md) e [remediation/05](../../remediation/05-remediation-evidence.md).

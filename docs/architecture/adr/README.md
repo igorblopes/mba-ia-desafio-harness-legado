@@ -19,7 +19,8 @@
 | [ADR-012](ADR-012-validacao-dos-gates.md) | Validação dos gates (kit e bateria adversarial) | Proposto (2026-12-01) |
 | [ADR-013](ADR-013-governanca-e-documentacao-para-agentes.md) | Governança e documentação para agentes | Proposto (2026-12-01) |
 | [ADR-014](ADR-014-incidentes-e-evidencias.md) | Incidentes e evidências | Proposto (2026-12-01) |
+| [ADR-015](ADR-015-camadas-da-api-composicao-e-erros-de-dominio.md) | Camadas da API: raiz de composição, erros de domínio e configuração | Proposto (2026-12-02); implementado e validado no Passo 9 |
 
 Ciclo de vida: Proposto → Aceito (após validação registrada em `docs/evidence/`) → Substituído (por ADR novo que o referencia). Um ADR aceito não é editado; muda-se com um novo.
 
-Decisões **não** tomadas nesta etapa: regras próprias (DP-05, Passo 10); prompt da sugestão de resposta (DP-10, Passo 9); fim de linha (aguarda Q-27); aprovação dos requisitos derivados e "nove passos" × 11 (Q-01).
+Decisões **não** tomadas nesta etapa: regras próprias (DP-05, Passo 10); prompt da sugestão de resposta (DP-10: decidido provisoriamente no Passo 9, DEC-P9-03); fim de linha (aguarda Q-27); aprovação dos requisitos derivados e "nove passos" × 11 (Q-01).

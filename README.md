@@ -127,7 +127,7 @@ Códigos: `0` aprovado, `1` violações, `2` incompleto ou erro operacional (fer
 
 As ferramentas novas são devDependencies da raiz e entram com `npm run up` (ou `npm ci` na raiz). Comentários `eslint-disable` e `@ts-ignore` não têm efeito, e a cada execução o comando confere que nenhuma configuração foi desligada ou enfraquecida: se foi, o resultado é erro (código 2), nunca aprovação.
 
-**Estado atual:** as dez regras estão implementadas e validadas, mas o código ainda tem violações antigas (lint, camadas, ambiente, ciclo, código morto), que serão corrigidas no próximo passo. Por isso `npm run gates` termina `REPROVADO`, com código 1, e lista cada uma. Detalhes em [`docs/gates/mandatory/`](docs/gates/mandatory/01-mandatory-gates-overview.md) e o backlog em [`07`](docs/gates/mandatory/07-existing-violations-backlog.md).
+**Estado atual:** as dez regras estão implementadas e validadas, e o código as respeita: `npm run gates` termina `APROVADO`, com código 0, e o `kit-gates/` barra as 19 violações com a linha de base verde. As violações antigas foram corrigidas no código, sem mexer nas regras; o que mudou e por quê está em [`docs/remediation/`](docs/remediation/12-remediation-summary.md). Detalhes dos gates em [`docs/gates/mandatory/`](docs/gates/mandatory/01-mandatory-gates-overview.md).
 
 ## Problemas comuns
 

@@ -253,3 +253,19 @@ Nova questão:
 | <a id="q-p8-02"></a>Q-P8-02 | Export usado **só** dentro do próprio arquivo conta como "export sem uso" (G10)? O knip acusa por padrão (`toTicketJson`, `PAGE_SIZE`, `Prisma*Repository`, `Role`, `ApiError`). | Execução integral | Baixo (correção mecânica no Passo 9) | RT-04 | Sim, manter estrito (não usar `ignoreExportsUsedInFile`) | Não | Aberta |
 | <a id="q-p8-03"></a>Q-P8-03 | A G6 deve barrar também `express-serve-static-core` (tipos internos do express), além de `express`, `multer` e `@types/*`? | Revisão da G6 | Baixo (hoje sem uso) | RA-03 | Acrescentar se aparecer uso; hoje fora da letra da regra | Não | Aberta |
 | <a id="q-p8-04"></a>Q-P8-04 | As ferramentas novas (ESLint, typescript-eslint, dependency-cruiser, knip, typescript) podem ficar como devDependencies da **raiz**, com `package-lock.json` próprio? | [mandatory/02](../gates/mandatory/02-tooling-and-configuration.md) | Médio (mudança de manifesto) | RO-08, RO-12 | Sim: uma configuração para `api/` e `web/`; lockfiles das apps intactos | Não | Aberta |
+
+## 14. Atualizações do Passo 9 (correção das violações)
+
+> 2026-12-02. Decisões tomadas sem determinação direta (DEC-P9-01..06, [remediation/04 §3](../remediation/04-remediation-decisions.md)), para aprovação do Igor. Nenhuma bloqueia.
+
+| Questão | Situação |
+|---|---|
+| DP-10 (prompt da sugestão) | **Decidida provisoriamente** (DEC-P9-03): prompt e retorno da rota, agora dentro de `integrations/ai-client.ts` — é o que a API responde hoje |
+| Q-P8-02 (export usado só no arquivo) | Aplicada a leitura estrita: `export` retirado de `toTicketJson`, `PAGE_SIZE`, `Prisma*Repository`, `Role`, `ApiError`, `NewAttachment`, `TriageStatus` |
+| Q-P8-03 (`express-serve-static-core`) | Continua sem uso no código (o `req.user` foi resolvido com `currentUser(req)`, sem aumento de módulo) |
+| Q-P8-01, Q-P8-04, Q-27, Q-41, Q-44..Q-47 | Sem resposta; não afetaram as correções |
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p9-01"></a>Q-P9-01 | Aprova as decisões DEC-P9-01..06 (config separada, `DomainError`, prompt da rota, `next(err)` com resposta iniciada, edição cirúrgica do lock, 4 testes do harness ajustados)? | Passo 9 | Médio | Aprovar | Não | Aberta |
+| <a id="q-p9-02"></a>Q-P9-02 | O modo `openai` (sugestão e triagem) não tem teste automático: aceitar como está ou criar teste com cliente falso no Passo 10? | R-70 | Baixo | Teste com cliente injetado no Passo 10 | Não | Aberta |

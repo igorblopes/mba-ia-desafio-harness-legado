@@ -1,6 +1,9 @@
-import { app } from './http/app'
+import { createApp } from './http/app'
+import { createServices } from './composition'
+import { serverConfig } from './config/runtime'
 
-const port = process.env.PORT || 4000
+const port = serverConfig.port
+const app = createApp(createServices())
 
 const server = app.listen(port, () => {
   console.log(`API rodando em http://localhost:${port}`)

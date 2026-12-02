@@ -1,10 +1,14 @@
+import { Prisma } from '@prisma/client'
 import { prisma } from './prisma'
 
+// Resposta com o autor resumido, como as rotas devolvem.
+export type ReplyWithAuthor = Prisma.ReplyGetPayload<{ include: { author: { select: { id: true; name: true; role: true } } } }>
+
 export interface ReplyRepository {
-  create(data: { ticketId: string; authorId: string; body: string }): Promise<any>
+  create(data: { ticketId: string; authorId: string; body: string }): Promise<ReplyWithAuthor>
 }
 
-export class PrismaReplyRepository implements ReplyRepository {
+class PrismaReplyRepository implements ReplyRepository {
   create(data: { ticketId: string; authorId: string; body: string }) {
     return prisma.reply.create({
       data,

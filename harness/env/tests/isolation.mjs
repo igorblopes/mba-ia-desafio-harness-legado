@@ -359,7 +359,9 @@ try {
     const names = deps.flatMap((p) => Object.keys({ ...p.dependencies, ...p.devDependencies }))
     const brokers = names.filter((n) => /amqp|kafka|bull|redis|rabbit|nats|sqs|pubsub|mqtt|zeromq/i.test(n))
     const worker = fs.readFileSync(path.join(A, 'api', 'src', 'jobs', 'triage-worker.ts'), 'utf8')
-    const polls = worker.includes("triageStatus: 'pending'") && worker.includes('DATABASE_URL')
+    // Passo 9 (G5): o worker lê DATABASE_URL pelo módulo de configuração (workerConfig).
+    const runtime = fs.readFileSync(path.join(A, 'api', 'src', 'config', 'runtime.ts'), 'utf8')
+    const polls = worker.includes("triageStatus: 'pending'") && worker.includes('workerConfig.databaseUrl') && runtime.includes('process.env.DATABASE_URL')
     return { na: brokers.length === 0 && polls, ok: brokers.length === 0 && polls, observed: `bibliotecas de mensageria=${JSON.stringify(brokers)}; worker consulta Ticket(triageStatus=pending) via DATABASE_URL=${polls}`, note: 'isolamento da fila = isolamento do banco (ISO-007/ISO-010)' }
   })
 
@@ -421,7 +423,8 @@ try {
   // ======================= Front e sessões =======================
   await scenario('ISO-011', 'RF-17 CA-V2.3 ADR-006', 'Front→API: cada front embute a URL da própria API; CORS só aceita o próprio front', async () => {
     const ia = inst(A), ib = inst(B)
-    const client = async (c) => (await fetch(`http://localhost:${inst(c).ports.web}/src/api/client.ts`)).text()
+    // Passo 9 (G5): a URL da API do front fica em web/src/config/env.ts (importada pelo cliente).
+    const client = async (c) => (await fetch(`http://localhost:${inst(c).ports.web}/src/config/env.ts`)).text()
     const sa = await client(A), sb = await client(B)
     const preflight = async (apiCopy, origin) => {
       const r = await fetch(`${apiUrl(apiCopy)}/api/tickets`, { method: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'GET', 'Access-Control-Request-Headers': 'authorization' } })

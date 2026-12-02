@@ -365,3 +365,26 @@ O harness completo **não** está validado.
 | CA-GAT-05, CA-GAT-06 | — | — | — | — | — | — | — | PLANEJADO (Passos 10–11 e hook) |
 
 O harness completo **não** está homologado: falta a conformidade (Passo 9) e a aprovação oficial do kit.
+
+## 10. Atualizações do Passo 9 (correção das violações)
+
+> 2026-12-02. Detalhe: [remediation](../remediation/12-remediation-summary.md). Seções anteriores preservadas como histórico. Unidades REM-01..REM-08 em [remediation/01](../remediation/01-remediation-plan.md); evidências em [remediation/05](../remediation/05-remediation-evidence.md).
+
+| Requisito | Gate | Violação | Correção | Teste | Evidência | Status |
+|---|---|---|---|---|---|---|
+| RT-01 | G1 | — (nenhuma) | — | `tsc` api e web | gates final | ATENDIDO (conforme) |
+| RT-02 | G2 | VIO-031..033, VIO-050 | REM-04, REM-05, REM-08 | lint; unitários; front no navegador | `REM-08-gates.log`; efetividade G2 | ATENDIDO (conforme) |
+| RT-03 | G3 | — | 19 testes unitários novos (33 → 52) | Vitest | gates final | ATENDIDO (limite L-G3-01 segue) |
+| RA-01 | G4 | VIO-001..005 | REM-05 (composição, serviços novos) | caixa-preta 51/51; contrato 69/69 | `REM-05-gates-b.log`; efetividade G4 | ATENDIDO (conforme) |
+| RA-02 | G5 | VIO-006..014 | REM-01, REM-02, REM-05 | unitários; `test:env`; `test:isolation` | `REM-01-02-gates.log`; efetividade G5 | ATENDIDO (conforme) |
+| RA-03 | G6 | VIO-015..018 | REM-04 | `http/errors.test.ts`; caracterização EVD-P9-005 | `REM-04-gates.log`; efetividade G6 | ATENDIDO (conforme) |
+| RA-04 | G7 | VIO-019 (+042, 025) | REM-05 | `reply-suggestion-service.test.ts`; contrato | efetividade G7 | ATENDIDO (conforme; modo `openai` não exercitado) |
+| RA-05 | G8 | VIO-020, 021 | REM-06 | `tsc` web; build | efetividade G8 | ATENDIDO (conforme) |
+| RA-06 | G9 | VIO-022 | REM-03 | teste de `formatTicketRef` | efetividade G9 | ATENDIDO (conforme) |
+| RT-04 | G10 | VIO-023..030, 043, 051 | REM-07 | `npm ci` sem diff; caixa-preta | efetividade G10; EVD-P9-030 | ATENDIDO (conforme) |
+| RO-08 (lockfiles) | — | VIO-027, 028 | remoções apenas | `npm ci` nas cópias | EVD-P9-000 | ATENDIDO |
+| CA-GAT-01 (gates passam na `main`) | G1–G10 | — | REM-01..08 | `npm run gates` | `R2-final/gates.log` (código 0) | ATENDIDO na revisão candidata (falta o commit do Igor na `main` e a validação em Windows/WSL) |
+| CA-GAT-02 (violação plantada barra) | G1–G10 | — | — | kit oficial | `R2-final/kit.log` | ATENDIDO (19/19, linha de base verde) |
+| CA-GAT-04 (nada escondido) | G2 + integridade | — | nenhuma supressão, nenhuma exclusão | `config-*` | configs sem diff contra `282a4bf` | ATENDIDO |
+| CA-X-01 (API não muda) | — | — | — | caixa-preta + comparação antigo × novo | `contrato/` | ATENDIDO |
+| CA-GAT-05, CA-GAT-06, hook | — | — | — | — | — | PLANEJADO (Passos 10–11) |

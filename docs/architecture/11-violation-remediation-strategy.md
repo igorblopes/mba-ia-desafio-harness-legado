@@ -90,3 +90,7 @@ Registro: cada falha observada é anotada em `docs/evidence/` com a referência 
 | DP-10 decidir manter outro prompt | Bloco 6 isolado; reversível |
 | Remoção de dependências mudar lockfile além do previsto | R-27; revisão do diff |
 | Corrigir por supressão | Proibido (T3); `noInlineConfig`; revisão |
+
+## 6. Execução no Passo 9
+
+> 2026-12-02. Estratégias executadas, ajustadas e descartadas: [remediation/04 §2](../remediation/04-remediation-decisions.md#2-execução--planejamento-do-passo-3). Arquitetura resultante: [remediation/06](../remediation/06-architecture-after-remediation.md). Decisão: [ADR-015](adr/ADR-015-camadas-da-api-composicao-e-erros-de-dominio.md).
