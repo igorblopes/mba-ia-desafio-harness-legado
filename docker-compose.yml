@@ -1,10 +1,13 @@
 # Postgres da cópia. Os comandos do harness sempre chamam
-#   docker compose -p <projeto> -f docker-compose.yml ...
-# e definem BALCAO_DB_PORT/BALCAO_DB_NAME (ver docs/infrastructure/02-environment-configuration.md).
+#   docker compose -p balcao-<id da cópia> -f docker-compose.yml ...
+# e definem BALCAO_DB_PORT/BALCAO_DB_NAME/BALCAO_INSTANCE_ID (docs/isolation/03-resource-isolation-matrix.md).
 # Sem essas variáveis, os padrões são os da versão original (porta 5432, banco balcao).
+# Nenhum nome global fixo: container, rede e volume são nomeados pelo projeto (-p).
 services:
   db:
     image: postgres:16
+    labels:
+      dev.balcao.instance: ${BALCAO_INSTANCE_ID:-manual}
     environment:
       POSTGRES_USER: balcao
       POSTGRES_PASSWORD: balcao
@@ -22,3 +25,5 @@ services:
 
 volumes:
   pgdata:
+    labels:
+      dev.balcao.instance: ${BALCAO_INSTANCE_ID:-manual}

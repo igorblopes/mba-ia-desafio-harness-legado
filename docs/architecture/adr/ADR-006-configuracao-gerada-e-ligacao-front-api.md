@@ -53,3 +53,14 @@ ISO-05, REP-08, CA-V2.3.
 ## Referências
 
 [06 §3](../06-operational-contracts.md), [07](../07-isolation-design.md).
+
+## Atualização do Passo 6 (2026-12-02) — implementado, com uma decisão nova
+
+Status: **Implementado e validado** (ISO-005, ISO-011, ISO-012, ISO-019).
+
+- `CORS_ORIGIN` criada em `api/src/config/env.ts` (padrão `http://localhost:5173`, o valor fixo histórico) e usada em `api/src/http/app.ts`; `api/.env.example` atualizado. Contrato HTTP inalterado (caixa-preta 51/51 nas duas cópias).
+- A subida só declara READY depois de conferir que a API responde `Access-Control-Allow-Origin` igual à origem do front da cópia.
+- `UPLOAD_DIR` virou chave gerenciada com política (derivada se ausente, igual ao modelo ou de qualquer `…/.balcao/uploads`; caminho do usuário preservado com aviso).
+- **Nova decisão (sem determinação direta no brief)**: `JWT_SECRET` por cópia (`dev-secret-<id>`), com a mesma política de preservação do valor do usuário. Evidência: `requireAuth` só verifica a assinatura e usa `sub`/`role` do token sem consultar o banco; com o segredo comum, um token de admin emitido por A era aceito pela API de B. Alternativas: manter compartilhado e documentar (descartada: interferência real entre cópias), conferir o usuário no middleware (descartada: muda código de negócio/comportamento HTTP, fora do escopo). Consequência: tokens emitidos antes da 1ª subida do Passo 6 deixam de valer (8 h de validade, basta entrar de novo).
+- Política de `.env` copiado de outra cópia: chaves gerenciadas regravadas, `UPLOAD_DIR`/`JWT_SECRET` no formato gerado de outra cópia regenerados (ISO-019b).
+- Detalhes: [docs/isolation/01 §4](../../isolation/01-isolation-implementation.md).

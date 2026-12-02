@@ -57,3 +57,11 @@ ISO-06, ISO-10, ISO-11, OP-04, CA-V9.4.
 ## Atualização do Passo 5 (2026-12-02)
 
 Implementado e **validado para uma cópia** (status mantido Proposto até a validação adversarial do Passo 16). Ajustes: (1) a propriedade é validada por PID vivo + líder do próprio grupo + linha de comando registrada contendo o caminho da cópia; (2) processos da cópia sem registro são reportados e bloqueiam a subida, nunca são sinalizados; (3) a readiness do worker passou de "vivo após 3 s" para "linha de início + 2 intervalos de triagem sem erro"; (4) API/worker são reiniciados quando `api/.env` muda. API e worker ganharam tratamento de `SIGTERM`/`SIGINT`. Validação: OP-04, OP-07, OP-11, OP-23, OP-24 ([infrastructure/04](../../infrastructure/04-operational-validation.md)).
+
+## Atualização do Passo 6 (2026-12-02)
+
+Status: **Implementado e validado com duas e três cópias** (ISO-010, ISO-015, ISO-016, ISO-019, ISO-020).
+
+- Ajuste: a propriedade de um processo exige que o binário registrado esteja **dentro** de `<raiz>/` (com separador). Antes bastava a linha de comando conter o texto da raiz — `/x/copia` aceitaria processos de `/x/copia-2` (prefixo comum). Encontrado na revisão do Passo 6, antes de causar dano.
+- Trava local `.balcao/lock` (O_EXCL) impede `up`/`up` e `up`/`down` simultâneos na mesma cópia; dono morto ou PID reutilizado → trava abandonada. Sem trava global.
+- Registros de PID vindos de outra cópia (diretório copiado) são classificados como "não pertence a esta cópia" e descartados sem sinal (ISO-019b).

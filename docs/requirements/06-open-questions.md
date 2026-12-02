@@ -203,3 +203,18 @@ Nova questão:
 | ID | Pergunta | Origem | Impacto | Requisitos | Recomendação | Bloqueia? | Status |
 |---|---|---|---|---|---|---|---|
 | <a id="q-43"></a>Q-43 | O banco de testes `balcao_test` pode ser criado e migrado automaticamente pela subida (decisão tomada no Passo 5 para eliminar BASE-FAIL-001)? | [infrastructure/08 §5](../infrastructure/08-infrastructure-summary.md) | Baixo | RE-09 | Sim; custo de ~1 s por subida | Não | Aberta |
+
+## 11. Atualizações do Passo 6 (isolamento)
+
+> 2026-12-02. Nenhuma questão do Igor foi decidida; decisões tomadas sem determinação direta no brief estão listadas abaixo para aprovação.
+
+| Questão | Situação |
+|---|---|
+| Q-02 / DP-01 (Postgres compartilhado × por cópia) | Implementado "um Postgres por cópia" (ADR-004), aceito pelo brief ("outro Postgres, como preferir") |
+| Q-21 (pasta de anexos visível no host) | `<raiz>/.balcao/uploads`, caminho absoluto impresso pela subida |
+| Q-27, Q-41 | **Sem resposta**; isolamento validado só em Linux |
+
+| ID | Pergunta | Origem | Impacto | Requisitos | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|---|
+| <a id="q-44"></a>Q-44 | O `JWT_SECRET` pode ser gerado por cópia (`dev-secret-<id>`), preservando o valor que o usuário definir? | [isolation/05 §5](../isolation/05-data-and-worker-isolation.md) | Baixo | RF-17, RO-05 | Sim (impede token de uma cópia valer na outra) | Não | Aberta |
+| <a id="q-45"></a>Q-45 | A faixa 20000–32767 para portas automáticas é aceitável (no lugar de 4000/5173/5432 na primeira cópia)? | [isolation/04](../isolation/04-network-and-port-management.md) | Baixo | RO-01 | Sim; o avaliador usa os endereços impressos | Não | Aberta |

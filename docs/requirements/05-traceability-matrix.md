@@ -279,3 +279,29 @@ Premissas: **PR-06 confirmada** (unitários e caixa-preta passam hoje). **PR-04*
 | RE-09 | banco de testes criado pela subida | `lib/database.mjs` | integração 7/7 sem passo manual | EVD-P5-121 | VALIDADO |
 
 Nenhum requisito de isolamento completo foi marcado como atendido.
+
+## 7. Atualizações do Passo 6 (isolamento entre cópias)
+
+> 2026-12-02. Detalhe: [isolation/07](../isolation/07-isolation-validation.md) e [isolation/10](../isolation/10-isolation-summary.md). Status das seções anteriores preservados como histórico. Validação em Linux (container); Windows/WSL do Igor pendente (Q-27, Q-41).
+
+| Requisito | Recurso protegido | Mecanismo implementado | Cenário | Evidência | Status |
+|---|---|---|---|---|---|
+| RO-01 | Portas da API, front e Postgres | Sequência determinística por id, gravada; realocação ≤ 3; `127.0.0.1` para o banco | ISO-004, 005, 018, 022 | EVD-P6-ISO-004/005/018/022 | VALIDADO (Linux) |
+| RO-02 | Banco | Um Postgres por cópia (`balcao-<id>`), banco `balcao_<slug>_<hash>` + `_test` | ISO-006, 007, 008 | EVD-P6-ISO-006/007/008 | VALIDADO (Linux) |
+| RO-03 | Pasta de anexos | `UPLOAD_DIR=<raiz>/.balcao/uploads` gerenciada | ISO-013 | EVD-P6-ISO-013 | VALIDADO (Linux) |
+| RO-04 | Worker | Processo por cópia, `.env` da cópia; prova com worker de B parado | ISO-009, 010 | EVD-P6-ISO-010 | VALIDADO (Linux) |
+| RO-05 | Cópias simultâneas (worktree) | Identidade por caminho; nada global | ISO-001..004, 022 | EVD-P6-ISO-001..004 | VALIDADO (Linux) |
+| RF-02 | Saída da subida | Instância, URLs, banco, anexos, recursos Docker | ISO-003 (saídas) | logs de subida | VALIDADO |
+| RF-04, RF-05 | Derrubada isolada | Processos validados + projeto com `working_dir` da raiz | ISO-015, 016, 021 | EVD-P6-ISO-015/016/021 | VALIDADO (Linux) |
+| RF-06 | Re-subida | Portas gravadas, dados preservados | ISO-017, 016 | EVD-P6-ISO-017 | VALIDADO |
+| RF-17 | Front → API da cópia | `VITE_API_URL` + `CORS_ORIGIN` por cópia; verificação na subida | ISO-011, 012 | EVD-P6-ISO-011/012 | VALIDADO (Chromium headless) |
+| RF-03, RO-06 | Re-subida/seed | inalterado; agora por cópia | ISO-008 | EVD-P6-ISO-008 | VALIDADO |
+| RO-08*, RO-11* | Lockfiles / git status | inalterado | ISO-023 | EVD-P6-ISO-023 | VALIDADO |
+| RO-10* | `api/.env` | + CORS_ORIGIN, UPLOAD_DIR, JWT_SECRET; `.env` copiado regenerado | ISO-005, 019 | EVD-P6-ISO-019 | VALIDADO |
+| RN-01..RN-05 | Comportamento da API | só `CORS_ORIGIN` configurável (padrão histórico) | ISO-024 (51/51 em A e B), regressão | EVD-P6-ISO-024, EVD-P6-REG-* | VALIDADO |
+| CA-AMB-03 | Duas worktrees | conjunto acima | ISO-003..013 | — | VALIDADO (Linux; navegador headless) |
+| CA-AMB-04 | Derrubada sem afetar a outra | idem | ISO-015, 016 | — | VALIDADO (Linux) |
+| CA-AMB-05 | Caixa-preta nas duas | — | ISO-024 | EVD-P6-ISO-024 | VALIDADO (suíte do repositório, idêntica à base) |
+| RF-07..RF-15, gates | Execução por cópia dos gates | contrato definido ([isolation/10 §5](../isolation/10-isolation-summary.md)) | ISO-014 (só tsc) | EVD-P6-ISO-014 | PLANEJADO (P7/P8) |
+
+Nenhum critério de gate foi marcado como atendido.

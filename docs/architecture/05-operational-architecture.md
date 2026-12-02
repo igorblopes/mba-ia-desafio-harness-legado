@@ -142,3 +142,7 @@ Timeouts são **decisões propostas** (Q-23), configuráveis por variável `BALC
 ## Atualização do Passo 5 (2026-12-02)
 
 A implementação segue este documento com as diferenças listadas em [infrastructure/03 §8](../infrastructure/03-operational-lifecycle.md) (sem `gates` nem hook; portas e projeto Compose ainda padrão; banco de testes criado pela subida; estados STARTING/RUNNING no `status`; `down --purge` remove só o volume). O texto acima é preservado como especificação original; o comportamento efetivo e validado está em [infrastructure/03](../infrastructure/03-operational-lifecycle.md) e [04](../infrastructure/04-operational-validation.md).
+
+## Atualização do Passo 6 (2026-12-02)
+
+§7, linha "Porta escolhida ocupada entre a verificação e o uso": a realocação passou a ter **até 3 tentativas por serviço** (não 1), sempre limitadas, e a porta inicial vem da sequência determinística da cópia (ADR-003 ajustado). Porta definida por variável nunca é realocada. Detalhes: [isolation/04 §3](../isolation/04-network-and-port-management.md) e [isolation/08](../isolation/08-concurrency-and-recovery.md).

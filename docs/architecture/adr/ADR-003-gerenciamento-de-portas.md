@@ -56,3 +56,17 @@ ISO-01, ISO-07, ISO-08, ISO-09.
 ## Atualização do Passo 5 (2026-12-02)
 
 Ainda **não implementado** (Passo 6). As três portas estão centralizadas em `harness/env/lib/context.mjs` e são parametrizáveis por `BALCAO_API_PORT`, `BALCAO_WEB_PORT`, `BALCAO_DB_PORT` (padrões 4000/5173/5432). Porta ocupada por terceiros hoje gera falha com mensagem (OP-19), sem realocação. O Vite já roda com `--strictPort`.
+
+## Atualização do Passo 6 (2026-12-02) — decisão ajustada
+
+Status: **Implementado com ajuste e validado** (ISO-004, ISO-005, ISO-018, ISO-022). Implementação: `harness/env/lib/ports.mjs` + `up.mjs`.
+
+**O que mudou**: em vez de pedir a porta 0 ao sistema operacional, cada serviço usa a primeira porta livre de uma **sequência determinística por cópia** na faixa 20000–32767: `20000 + (sha256("<id>:<serviço>:<i>") mod 12768)`, i = 0..63. Precedência mantida: `BALCAO_*_PORT` > porta gravada (livre ou da própria cópia) > sequência.
+
+**Evidência que motivou**: a porta 0 entrega portas da faixa efêmera (Linux 32768–60999, Windows 49152–65535). Persistir uma porta efêmera para reuso a faz competir depois com conexões de saída e, no Windows/WSL, com faixas reservadas pelo Hyper-V/Docker Desktop. A faixa escolhida está fora das duas.
+
+**Alternativas reavaliadas**: porta 0 (descartada pelo motivo acima); faixas fixas por índice (descartada no Passo 3: lista fixa, colisões); sequência por id (escolhida: determinística, diferente entre cópias, sem lista fixa).
+
+**Corrida**: a verificação (conexão + bind em 127.0.0.1 e ::) não reserva; a colisão no uso (`EADDRINUSE`, Vite `--strictPort`, "port is already allocated" do Compose) dispara realocação, **até 3 tentativas por serviço**. Porta explícita ocupada nunca é realocada (código 1). Nenhum processo externo é encerrado. Validado com janela de corrida injetada (`BALCAO_TEST_RACE`, só testes) — ISO-018c.
+
+**Consequências**: mesmas URLs entre subidas; primeira subida não usa mais 4000/5173/5432 (o uso manual sem harness continua com esses padrões). Contratos afetados: [architecture/05 §7](../05-operational-architecture.md) (tratamento de corrida: agora ≤ 3 realocações, não 1), [infrastructure/02](../../infrastructure/02-environment-configuration.md). Detalhes: [docs/isolation/04](../../isolation/04-network-and-port-management.md).

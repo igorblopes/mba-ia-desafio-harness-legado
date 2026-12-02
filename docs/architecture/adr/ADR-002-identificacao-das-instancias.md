@@ -52,3 +52,15 @@ ISO-01, ISO-02, ISO-14; teste unitário do cálculo do ID.
 ## Atualização do Passo 5 (2026-12-02)
 
 Ainda **não implementado** (Passo 6). Ajuste provisório registrado: no Passo 5 o projeto Compose é o nome da pasta normalizado (igual ao padrão do Compose, preservando o volume `<pasta>_pgdata` da baseline), sempre passado com `-p`, e sobrescrevível por `BALCAO_COMPOSE_PROJECT`. `.balcao/instance.json` já existe e já é a fonte de `down`/`status`; o Passo 6 acrescenta `id`/`slug`. Decisão original preservada; nada validado. Ver [infrastructure/07](../../infrastructure/07-isolation-readiness.md).
+
+## Atualização do Passo 6 (2026-12-02) — implementado conforme planejado
+
+Status: **Implementado e validado** (ISO-001, ISO-002, ISO-019, ISO-022). Implementação: `harness/env/lib/instance.mjs`, único ponto de resolução, usado por `up`, `down`, `status` e testes.
+
+- Decisão mantida: `id = <slug>-<sha256(realpath)[0..8]>`, projeto `balcao-<id>`, banco `balcao_<slug>_<hash>`, `BALCAO_INSTANCE` como escape.
+- Detalhes acrescentados: chave do caminho sem caixa no Windows nativo; slug sem acentos, ≤ 20 caracteres; banco ≤ 58.
+- Hipótese confirmada: worktrees nascem sem `.balcao/` e recebem identidade própria.
+- Colisão (hash ou `BALCAO_INSTANCE` repetido) **detectada** pelo rótulo `com.docker.compose.project.working_dir` dos containers do projeto: subida recusa com código 2; derrubada não toca.
+- Estado gravado conferido pela raiz: estado copiado (`cp -r`) ou de pasta movida é descartado e regenerado; estado do Passo 5 (sem `id`) é migrado (container antigo desta raiz encerrado, volume mantido).
+- Consequência negativa confirmada (R-33): mover a pasta com a cópia no ar deixa a instância antiga órfã; agora ela é **listada** por `up`/`status` das outras cópias com o comando de remoção.
+- Detalhes: [docs/isolation/02](../../isolation/02-instance-identity.md).

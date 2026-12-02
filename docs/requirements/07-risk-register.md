@@ -112,3 +112,28 @@ Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
 |---|---|---|---|---|---|---|---|---|---|
 | R-54 | Processo de dev iniciado à mão na mesma cópia bloqueia a subida | Passo 5 | Média | Baixo | Baixa | RF-01, RF-03 | Mensagem com os PIDs; instruções para agentes no P12 | P12 | Aberto |
 | R-55 | Credenciais públicas de dev no relatório confundidas com segredos | Passo 5 | Baixa | Baixo | Baixa | RF-02 | Rotuladas como públicas; segredos mascarados | — | Aceito |
+
+## Atualizações do Passo 6 (isolamento)
+
+> 2026-12-02. Evidências em [isolation/07](../isolation/07-isolation-validation.md). Registros anteriores ficam como histórico.
+
+| ID | Status anterior | Proteção implementada | Validação | Risco residual | Limitações | Entrega complementar | Status atualizado |
+|---|---|---|---|---|---|---|---|
+| R-01 | Aberto | Identidade por caminho; portas, banco, anexos, worker, CORS, JWT por cópia | ISO-001..024 | Windows/WSL não validado | Linux apenas | P16 (adversarial), Igor (Q-27) | Mitigado (Linux) |
+| R-16 | Aberto | Projeto por id + checagem de `working_dir` antes de derrubar | ISO-015, 016, 021 | baixo | — | P16 | Mitigado |
+| R-21 | Mitigado (uma cópia) | Propriedade "dentro de `<raiz>/`" | ISO-010, 019 | processos manuais só avisados | — | P16 | Mitigado (várias cópias) |
+| R-22 | Mitigado parcialmente | Portas fora das padrão; realocação | ISO-018 | serviço externo na faixa 20000–32767 só provoca realocação | — | — | Mitigado |
+| R-33 | Aberto | Estado de outra raiz descartado; órfãos listados com comando | ISO-019 | pasta movida com a cópia no ar deixa container órfão (listado, não removido) | por desenho | P16 | Mitigado parcialmente |
+| R-34 | Aberto | Sequências por cópia + bind test + detecção no uso, ≤ 3 tentativas | ISO-004, 018c | três colisões seguidas = código 1 | — | P16 | Mitigado |
+| R-37 | Mitigado | + binário dentro de `<raiz>/` | ISO-019 | — | — | P16 | Mitigado |
+| R-39 | Aberto | Colisão detectada pelo `working_dir` (código 2) | estrutural + ISO-002 | colisão de 32 bits desprezível | não reproduzida (exigiria colisão de hash; coberta por `BALCAO_INSTANCE` igual no P16) | P16 | Mitigado |
+| R-40 | Mitigado | Política de preservação para UPLOAD_DIR/JWT_SECRET do usuário | ISO-019 | — | — | — | Mitigado |
+| R-45 | Mitigado | + trava local; falhas de B não afetam A | ISO-020, 004c | — | — | — | Mitigado |
+| R-48 | Aberto | Mensagens de conflito do Docker Desktop tratadas | — | alto até Q-27/Q-41 | não executado no Windows | Igor | Aberto |
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Requisitos | Mitigação | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| R-56 | Token de uma cópia aceito por outra (segredo JWT comum + middleware sem consulta ao usuário) | Passo 6 (análise de sessões) | Média | Médio | Média | RF-17, RO-05 | `JWT_SECRET` por cópia; segredo do usuário preservado com aviso | — | Mitigado (ISO-012) |
+| R-57 | Consumo de recursos com várias cópias (um Postgres + 3 processos Node por cópia) | Passo 6 | Média | Baixo | Baixa | RO-05 | Medido: 3 cópias simultâneas sem falha no container de validação; `down` libera tudo | — | Aceito |
+| R-58 | Porta definida por variável ficar gravada e reaparecer sem a variável | Passo 6 (OC-P6-01) | — | Baixo | Baixa | RO-01 | Corrigido: porta de origem "variável" não é reutilizada | — | Fechado (corrigido) |
+| R-59 | Docker Desktop (WSL) publica portas no Windows: teste de porta no Linux não vê processos do Windows | Passo 6 | Média | Baixo | Baixa | RO-01, RT-08 | Colisão tratada no `compose up` ("Ports are not available") com realocação | Igor (Q-27) | Aberto |

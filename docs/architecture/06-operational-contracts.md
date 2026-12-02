@@ -104,3 +104,7 @@ O `api/.env.example` continua sendo o modelo (atualizado com `CORS_ORIGIN`). O c
 ## Atualização do Passo 5 (2026-12-02)
 
 A implementação segue este documento com as diferenças listadas em [infrastructure/03 §8](../infrastructure/03-operational-lifecycle.md) (sem `gates` nem hook; portas e projeto Compose ainda padrão; banco de testes criado pela subida; estados STARTING/RUNNING no `status`; `down --purge` remove só o volume). O texto acima é preservado como especificação original; o comportamento efetivo e validado está em [infrastructure/03](../infrastructure/03-operational-lifecycle.md) e [04](../infrastructure/04-operational-validation.md).
+
+## Atualização do Passo 6 (2026-12-02)
+
+§3 implementado: `UPLOAD_DIR` e `CORS_ORIGIN` são chaves gerenciadas; **acréscimo**: `JWT_SECRET` também passa a ser por cópia (`dev-secret-<id>`), com preservação do valor definido pelo usuário (ADR-006, atualização do Passo 6). `UPLOAD_DIR` definido pelo usuário fora de `…/.balcao/uploads` é preservado com aviso. `api/.env.example` ganhou `CORS_ORIGIN`. O código 2 de `up`/`down` cobre também a trava da cópia. Contrato efetivo: [isolation/06](../isolation/06-instance-lifecycle.md).

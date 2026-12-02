@@ -123,3 +123,7 @@ flowchart LR
 - Um Postgres por cópia consome mais memória (~dezenas de MB por cópia) — aceito (T-02).
 - Corrida de alocação de portas entre duas subidas simultâneas é tratada por detecção e realocação, não por trava global (R-34).
 - O Vite é acessado por `localhost`; abrir o front por `127.0.0.1` falha no CORS, como hoje (comportamento preservado; documentado).
+
+## Atualização do Passo 6 (2026-12-02)
+
+Implementado e validado. Diferenças em relação a este projeto: portas por sequência determinística na faixa 20000–32767 (não porta 0); `JWT_SECRET` deixou de ser compartilhado (I-17); realocação até 3 vezes (não 1); registro de PID em `run/<svc>.json` (não `.pid`). Os cenários ISO-01..ISO-14 deste documento foram cobertos e ampliados pelos cenários ISO-001..ISO-024 de [isolation/07](../isolation/07-isolation-validation.md) (a homologação integrada continua no Passo 16). Inventário definitivo: [isolation/03](../isolation/03-resource-isolation-matrix.md).

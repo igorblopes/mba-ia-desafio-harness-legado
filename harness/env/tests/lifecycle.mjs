@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // npm run test:env — testes operacionais do ciclo de vida (docs/infrastructure/04).
-// Roda TODOS os cenários numa cópia descartável (git clone do HEAD desta cópia em
-// os.tmpdir()), nunca na cópia de trabalho: falhas são simuladas só ali.
-// Usa as portas padrão: o ambiente desta cópia (e de outras) precisa estar parado.
+// Roda TODOS os cenários numa cópia descartável (clone da revisão candidata — HEAD + alterações
+// não commitadas — em os.tmpdir()), nunca na cópia de trabalho: falhas são simuladas só ali.
+// Passo 6: as portas são as alocadas para a cópia descartável (instance.json); outras cópias
+// do Balcão podem continuar no ar durante o teste.
 // Saída: uma linha por cenário + relatório JSON (caminho impresso no fim).
 // Código: 0 todos aprovados · 1 algum reprovado · 2 pré-condição não atendida.
 // Uso: npm run test:env [-- --keep] [-- --only OP-01,OP-02]
@@ -12,6 +13,7 @@ import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { makeCandidate } from './candidate.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const source = fs.realpathSync(path.resolve(here, '..', '..', '..'))
@@ -19,7 +21,6 @@ const argv = process.argv.slice(2)
 const keep = argv.includes('--keep')
 const onlyIdx = argv.indexOf('--only')
 const only = onlyIdx >= 0 ? new Set(argv[onlyIdx + 1].split(',')) : null
-const PORTS = [4000, 5173, 5432]
 
 const sh = (cmd, args, opts = {}) => {
   const r = spawnSync(cmd, args, { encoding: 'utf8', ...opts })
@@ -37,24 +38,23 @@ function portOpen(port) {
   })
 }
 
-for (const p of PORTS) {
-  if (await portOpen(p)) {
-    console.error(`Pré-condição: a porta ${p} está ocupada. Derrube os ambientes (npm run down) antes de rodar os testes.`)
-    process.exit(2)
-  }
-}
-
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'balcao-envtest-'))
 const copy = path.join(work, 'copia')
 const reportDir = path.join(work, 'evidencias')
 fs.mkdirSync(reportDir)
-const clone = sh('git', ['clone', '-q', '--no-hardlinks', source, copy])
-if (clone.code !== 0) {
-  console.error(`não foi possível clonar ${source}: ${clone.out}`)
+let cand
+try {
+  cand = makeCandidate(source, copy)
+} catch (err) {
+  console.error(`não foi possível preparar a cópia descartável a partir de ${source}: ${err.message}`)
   process.exit(2)
 }
-const head = sh('git', ['rev-parse', '--short', 'HEAD'], { cwd: copy }).out.trim()
-console.log(`Cópia descartável: ${copy} (HEAD ${head}; alterações não commitadas da origem NÃO são incluídas)`)
+const head = cand.head
+console.log(`Cópia descartável: ${copy} (HEAD ${cand.baseHead} + ${cand.overlaid} alteração(ões) não commitada(s) da origem)`)
+const { computeIdentity } = await import(path.join(copy, 'harness', 'env', 'lib', 'instance.mjs'))
+const ident = computeIdentity(fs.realpathSync(copy))
+const inst = () => JSON.parse(fs.readFileSync(path.join(copy, '.balcao', 'instance.json'), 'utf8'))
+const portsNow = () => Object.values(inst().ports)
 
 const results = []
 let seq = 0
@@ -71,12 +71,12 @@ const record = (name) => { try { return JSON.parse(fs.readFileSync(path.join(cop
 const alive = (pid) => { try { process.kill(pid, 0); return true } catch { return false } }
 const lockHashes = () => sh('git', ['hash-object', 'api/package-lock.json', 'web/package-lock.json', 'blackbox/package-lock.json'], { cwd: copy }).out.trim()
 const porcelain = () => sh('git', ['status', '--porcelain'], { cwd: copy }).out.trim()
-const project = path.basename(copy).toLowerCase()
-const psql = (sql) => sh('docker', ['compose', '-p', project, '-f', path.join(copy, 'docker-compose.yml'), 'exec', '-T', 'db', 'psql', '-U', 'balcao', '-d', 'balcao', '-tAc', sql]).out.trim()
+const project = ident.composeProject
+const psql = (sql) => sh('docker', ['exec', `${project}-db-1`, 'psql', '-U', 'balcao', '-d', ident.dbName, '-tAc', sql]).out.trim()
 const volumes = () => sh('docker', ['volume', 'ls', '-q', '--filter', `label=com.docker.compose.project=${project}`]).out.trim()
 const containers = () => sh('docker', ['ps', '-aq', '--filter', `label=com.docker.compose.project=${project}`]).out.trim()
 async function api(p, opts = {}) {
-  const r = await fetch(`http://localhost:4000${p}`, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } })
+  const r = await fetch(`http://localhost:${inst().ports.api}${p}`, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } })
   return { status: r.status, body: await r.json().catch(() => null) }
 }
 async function login(email, password) {
@@ -110,7 +110,7 @@ try {
   await scenario('OP-01', 'RF-01 RF-02 RO-07 RO-10', 'Clone limpo (sem node_modules/.env): up', async () => {
     const pre = ['api/node_modules', 'web/node_modules', 'api/.env', '.balcao'].filter((f) => fs.existsSync(path.join(copy, f)))
     const r = harness('up')
-    const ok = r.code === 0 && pre.length === 0 && r.out.includes('Status: READY') && r.out.includes('Anexos') && r.out.includes('http://localhost:5173')
+    const ok = r.code === 0 && pre.length === 0 && r.out.includes('Status: READY') && r.out.includes(`Anexos ..... ${path.join(fs.realpathSync(copy), '.balcao', 'uploads')}`) && r.out.includes(`Front ...... http://localhost:${inst().ports.web}`)
     return { ok, exit: r.code, log: r.log, observed: `pré-existentes=${pre.length}; READY=${r.out.includes('Status: READY')}` }
   })
   await scenario('OP-02', 'RO-08 RO-11', 'Lockfiles e git status após up', async () => {
@@ -157,7 +157,7 @@ try {
     const apiPid = record('api').pid
     const r = harness('up')
     const after = fs.readFileSync(f, 'utf8')
-    const ok = r.code === 0 && after.includes('TRIAGE_INTERVAL_MS=1500') && after.includes('DATABASE_URL=postgresql://balcao:balcao@127.0.0.1:5432/balcao') && record('api').pid !== apiPid && !r.out.includes('outro:x')
+    const ok = r.code === 0 && after.includes('TRIAGE_INTERVAL_MS=1500') && after.includes(`DATABASE_URL=postgresql://balcao:balcao@127.0.0.1:${inst().ports.db}/${ident.dbName}\n`) && record('api').pid !== apiPid && !r.out.includes('outro:x')
     fs.writeFileSync(f, after.replace('TRIAGE_INTERVAL_MS=1500', 'TRIAGE_INTERVAL_MS=2000'))
     const r2 = harness('up')
     return { ok: ok && r2.code === 0, exit: `${r.code}/${r2.code}`, log: `${r.log},${r2.log}`, observed: `intervalo preservado; DATABASE_URL corrigida; senha mascarada=${!r.out.includes('outro:x')}; API reiniciada` }
@@ -176,10 +176,11 @@ try {
   })
   await scenario('OP-11', 'RF-04 RF-06', 'Derrubada: processos e container encerrados, volume mantido', async () => {
     const before = ['api', 'worker', 'web'].map((s) => record(s)?.pid)
+    const used = portsNow()
     const r = harness('down')
     await sleep(300)
     const anyAlive = before.some((p) => p && alive(p))
-    const ports = await Promise.all(PORTS.map(portOpen))
+    const ports = await Promise.all(used.map(portOpen))
     const ok = r.code === 0 && !anyAlive && containers() === '' && volumes() !== '' && !ports.some(Boolean)
     return { ok, exit: r.code, log: r.log, observed: `vivos=${anyAlive}; containers="${containers()}"; volume=${volumes()}; portas abertas=${ports.filter(Boolean).length}` }
   })
@@ -223,14 +224,15 @@ try {
     const r = harness('up', { env: { BALCAO_API_PORT: 'abc' } })
     return { ok: r.code === 2, exit: r.code, log: r.log, observed: r.out.split('\n').find((l) => l.startsWith('ERRO')) }
   })
-  await scenario('OP-19', 'Segurança (porta)', 'Porta 4000 ocupada por processo externo: falha, externo intacto', async () => {
-    const srv = net.createServer().listen(4000, '127.0.0.1')
+  await scenario('OP-19', 'Segurança (porta)', 'Porta explícita (BALCAO_API_PORT) ocupada por processo externo: falha, externo intacto', async () => {
+    const srv = net.createServer().listen(0, '127.0.0.1')
     await new Promise((r) => srv.once('listening', r))
-    const r = harness('up')
+    const busy = srv.address().port
+    const r = harness('up', { env: { BALCAO_API_PORT: String(busy) } })
     const stillListening = srv.listening
     srv.close()
     const apiRec = record('api')
-    return { ok: r.code === 1 && r.out.includes('porta 4000 ocupada') && stillListening && !apiRec, exit: r.code, log: r.log, observed: `externo intacto=${stillListening}; API registrada=${!!apiRec}` }
+    return { ok: r.code === 1 && r.out.includes(`porta ${busy} (definida em BALCAO_API_PORT) ocupada`) && stillListening && !apiRec, exit: r.code, log: r.log, observed: `porta ${busy}; externo intacto=${stillListening}; API registrada=${!!apiRec}` }
   })
   await scenario('OP-20', 'Readiness/timeout', 'Timeout de readiness da API: código 1, rollback, estado FAILED', async () => {
     const r = harness('up', { env: { BALCAO_TIMEOUT_API_MS: '1' } })

@@ -133,3 +133,7 @@ API e worker registram `API recebeu SIGTERM, encerrando` / `API encerrada` e `wo
 | Realocar porta uma vez em corrida | Falha com mensagem | Portas fixas no P5; realocação é do Passo 6 |
 | `down --purge` remove `.balcao/uploads` | Remove só o volume | Anexos ainda em `/tmp/balcao/uploads`, compartilhado |
 | Estados do `status` | Acrescentados STARTING/RUNNING por componente | Pedido do roteiro do Passo 5 |
+
+## Atualização do Passo 6 (2026-12-02)
+
+Fluxo da subida e da derrubada estendido para várias cópias (identidade, trava local, colisões, alocação/realocação de portas, verificação front→API, propriedade de projetos pelo `working_dir`): [isolation/06](../isolation/06-instance-lifecycle.md). Códigos de saída mantidos; o código 2 cobre também "outra operação em andamento nesta cópia".

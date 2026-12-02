@@ -44,3 +44,7 @@ Nenhum nome global fixo novo (o projeto Compose deriva da pasta), nenhum caminho
 ## 4. Evidências necessárias no Passo 6
 
 Saídas de duas subidas com portas, banco, container, volume e anexos diferentes; `docker ps`; login pelo front nas duas (CORS); chamado de A ausente em B e triado só por A; `down` em B com `GET /api/health` de A respondendo; caixa-preta 51/51 contra as duas; `test:env` sem regressão.
+
+## Atualização do Passo 6 (2026-12-02)
+
+Os pontos de extensão acima foram usados como previsto (`lib/instance.mjs`, `lib/ports.mjs`, `managedValues()`, `instance.json` com `id`, realocação em vez de falha, cenários ISO). O isolamento está implementado e validado: [isolation/10](../isolation/10-isolation-summary.md). Este documento fica como registro do estado do Passo 5.

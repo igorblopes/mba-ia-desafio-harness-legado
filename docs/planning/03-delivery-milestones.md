@@ -14,3 +14,7 @@
 | M8 — Governança validada | P12, P13, P14 | M7 | `AGENTS.md` ≤ 60 linhas e verificável; `CLAUDE.md` aponta; registro de incidentes ativo; GOV-01..08 conformes | `docs/evidence/P12-*.md`, `P14-*.md` | M7 | < 3 incidentes reais (pendência para o Igor, não bloqueio técnico) |
 | M9 — Validação integrada | P15, P16, P17 | M7 (P15), M4 (P16), M8 | Bateria adversarial completa; ISO-01..14; regressão completa | `docs/evidence/P15..P17-*.md` | M4, M7, M8 | Lacuna de regra encontrada (volta a P8/P11) |
 | M10 — Entrega homologada | P18, P19, P20 | M9 | Roteiro do avaliador em clone novo sem falha; fork público; `main` final; hashes válidos | `docs/evidence/P19-homologacao.md` | M9 | Falha em qualquer passo 1–9 do fluxo |
+
+## Estado em 2026-12-02 (Passo 6)
+
+M3 (P5) e o isolamento entre cópias (P6) implementados e validados em Linux; validação no Windows/WSL do Igor pendente (Q-27, Q-41). Evidências e IDs: cenários ISO-001..ISO-024 em [isolation/07](../isolation/07-isolation-validation.md) (os ISO-01..14 de M9 continuam como homologação adversarial do P16). Próximo: P7 (executor de gates), com o contrato de [isolation/10 §5](../isolation/10-isolation-summary.md).

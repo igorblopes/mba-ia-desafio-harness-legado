@@ -1,11 +1,11 @@
 // Contexto da cópia: raiz do repositório, caminhos do estado local e configuração
 // operacional resolvida (portas, banco, projeto Compose, timeouts).
 // Ponto único de configuração: up, down e status leem daqui (sem duplicação entre scripts).
-// Extensão prevista para o Passo 6: o ID da instância e a alocação dinâmica de portas
-// substituem os valores padrão de resolveConfig() sem mudar os consumidores.
+// Passo 6: a identidade da cópia vem de lib/instance.mjs e as portas de lib/ports.mjs.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { resolveIdentity, trustedInstance } from './instance.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 
@@ -25,16 +25,15 @@ export const paths = {
   install: path.join(root, '.balcao', 'install'),
   instanceFile: path.join(root, '.balcao', 'instance.json'),
   stateFile: path.join(root, '.balcao', 'state.json'),
+  uploads: path.join(root, '.balcao', 'uploads'),
 }
 
-// Valores padrão do Passo 5: os mesmos da baseline (README original).
+// Credenciais públicas de desenvolvimento (docker-compose.yml), compartilhadas intencionalmente.
+// As portas 4000/5173/5432 deixaram de ser padrão do harness no Passo 6 (ver lib/ports.mjs);
+// continuam sendo o padrão de quem sobe o projeto manualmente, sem o harness.
 export const DEFAULTS = Object.freeze({
-  apiPort: 4000,
-  webPort: 5173,
-  dbPort: 5432,
-  dbName: 'balcao',
   dbUser: 'balcao',
-  dbPassword: 'balcao', // credencial pública de desenvolvimento (docker-compose.yml)
+  dbPassword: 'balcao',
 })
 
 export const TIMEOUT_DEFAULTS = Object.freeze({
@@ -45,13 +44,6 @@ export const TIMEOUT_DEFAULTS = Object.freeze({
   stop: 10_000,
 })
 
-// Mesmo nome que o Docker Compose usaria por padrão (nome da pasta normalizado),
-// para preservar o volume <pasta>_pgdata da baseline. Sempre passado com -p.
-export function defaultComposeProject(dir = root) {
-  const name = path.basename(dir).toLowerCase().replace(/[^a-z0-9_-]/g, '')
-  return name.replace(/^[^a-z0-9]+/, '') || 'balcao'
-}
-
 function intFromEnv(name, fallback) {
   const raw = process.env[name]
   if (raw === undefined || raw === '') return { value: fallback }
@@ -60,30 +52,33 @@ function intFromEnv(name, fallback) {
   return { value: n }
 }
 
-// Precedência: variável BALCAO_* do ambiente > valor padrão.
-// Retorna { config, errors } — erros de configuração são tratados pelo chamador (código 2).
+// Configuração da cópia, a partir da identidade (lib/instance.mjs) e das variáveis BALCAO_*.
+// As portas NÃO são decididas aqui: a subida as aloca (lib/ports.mjs) e grava em
+// instance.json; down/status leem as gravadas (config.ports = null se não houver).
+// Retorna { config, identity, explicitPorts, errors } — erros viram código 2 no chamador.
 export function resolveConfig() {
-  const errors = []
+  const identity = resolveIdentity()
+  const errors = [...identity.errors]
   const pick = (name, fallback) => {
     const r = intFromEnv(name, fallback)
     if (r.error) errors.push(r.error)
     return r.value
   }
-  const ports = {
-    api: pick('BALCAO_API_PORT', DEFAULTS.apiPort),
-    web: pick('BALCAO_WEB_PORT', DEFAULTS.webPort),
-    db: pick('BALCAO_DB_PORT', DEFAULTS.dbPort),
+  const explicitPorts = {}
+  for (const [svc, name] of [['api', 'BALCAO_API_PORT'], ['web', 'BALCAO_WEB_PORT'], ['db', 'BALCAO_DB_PORT']]) {
+    const v = pick(name, undefined)
+    if (v === undefined) continue
+    if (!(v >= 1024 && v <= 65535)) errors.push(`${name}=${v} fora do intervalo 1024–65535`)
+    explicitPorts[svc] = v
   }
-  for (const [k, v] of Object.entries(ports)) {
-    if (!(v >= 1024 && v <= 65535)) errors.push(`porta ${k}=${v} fora do intervalo 1024–65535`)
-  }
-  if (new Set(Object.values(ports)).size !== 3) errors.push(`portas repetidas: ${JSON.stringify(ports)}`)
+  const ex = Object.values(explicitPorts)
+  if (new Set(ex).size !== ex.length) errors.push(`portas explícitas repetidas: ${JSON.stringify(explicitPorts)}`)
 
-  const dbName = process.env.BALCAO_DB_NAME || DEFAULTS.dbName
+  const dbName = process.env.BALCAO_DB_NAME || identity.dbName
   if (!/^[a-z_][a-z0-9_]{0,57}$/.test(dbName)) {
     errors.push(`BALCAO_DB_NAME="${dbName}" inválido (use [a-z0-9_], começando por letra ou _, até 58 caracteres)`)
   }
-  const composeProject = process.env.BALCAO_COMPOSE_PROJECT || defaultComposeProject()
+  const composeProject = process.env.BALCAO_COMPOSE_PROJECT || identity.composeProject
   if (!/^[a-z0-9][a-z0-9_-]*$/.test(composeProject)) {
     errors.push(`BALCAO_COMPOSE_PROJECT="${composeProject}" inválido (use [a-z0-9_-])`)
   }
@@ -94,10 +89,12 @@ export function resolveConfig() {
     if (timeouts[k] <= 0) errors.push(`BALCAO_TIMEOUT_${k.toUpperCase()}_MS deve ser positivo`)
   }
 
+  const recorded = trustedInstance(identity)
   const config = {
     root,
+    instanceId: identity.id,
     composeProject,
-    ports,
+    ports: recorded && recorded.composeProject === composeProject ? { ...recorded.ports } : null,
     db: {
       name: dbName,
       testName: `${dbName}_test`,
@@ -105,23 +102,15 @@ export function resolveConfig() {
       password: DEFAULTS.dbPassword,
       host: '127.0.0.1',
     },
+    uploadDir: paths.uploads,
     timeouts,
   }
-  return { config, errors }
+  return { config, identity, explicitPorts, errors }
 }
 
 export function databaseUrl(config, name = config.db.name) {
   const { user, password, host } = config.db
   return `postgresql://${user}:${password}@${host}:${config.ports.db}/${name}`
-}
-
-// Configuração registrada pela última subida (fonte para down/status quando existe).
-export function readInstance() {
-  try {
-    return JSON.parse(fs.readFileSync(paths.instanceFile, 'utf8'))
-  } catch {
-    return null
-  }
 }
 
 export function writeJsonAtomic(file, data) {
@@ -132,5 +121,5 @@ export function writeJsonAtomic(file, data) {
 }
 
 export function ensureStateDirs() {
-  for (const d of [paths.state, paths.run, paths.logs, paths.install]) fs.mkdirSync(d, { recursive: true })
+  for (const d of [paths.state, paths.run, paths.logs, paths.install, paths.uploads]) fs.mkdirSync(d, { recursive: true })
 }

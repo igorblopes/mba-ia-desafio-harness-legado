@@ -104,3 +104,13 @@ Nenhuma falha de instalação, build, tipos, testes unitários, caixa-preta, mig
 | Demais | Inalteradas | — |
 
 Nenhuma falha nova foi introduzida (regressão em [infrastructure/04](../infrastructure/04-operational-validation.md) e [05](../infrastructure/05-reproducibility-evidence.md)).
+
+## Atualização do Passo 6 (2026-12-02)
+
+| Falha | Situação após o Passo 6 | Evidência |
+|---|---|---|
+| BASE-FAIL-009 (CORS fixo em `localhost:5173`) | **Resolvida**: `CORS_ORIGIN` por cópia, lida em `api/src/config/env.ts` (padrão histórico mantido) | ISO-011, ISO-012 |
+| BASE-FAIL-011 (anexos fora do repositório) | **Resolvida para anexos**: `<raiz>/.balcao/uploads` por cópia; logs do kit continuam em `mktemp` (do kit, inalterado) | ISO-013 |
+| BASE-FAIL-010 (Windows do Igor) | Sem mudança (Q-27, Q-41) | — |
+
+O registro original acima é preservado como histórico.

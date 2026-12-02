@@ -52,3 +52,12 @@ ISO-01, ISO-03, ISO-04, ISO-06, OP-05.
 ## Referências
 
 [07](../07-isolation-design.md), T-02.
+
+## Atualização do Passo 6 (2026-12-02) — implementado conforme planejado
+
+Status: **Implementado e validado** (ISO-006, ISO-007, ISO-008, ISO-013, ISO-015, ISO-016, ISO-017). Um Postgres por cópia (projeto `balcao-<id>`), banco `balcao_<slug>_<hash>` + `_test`, volume próprio com rótulo `dev.balcao.instance`, anexos em `<raiz>/.balcao/uploads` (chave gerenciada `UPLOAD_DIR`).
+
+- Propriedade verificável: containers com `com.docker.compose.project.working_dir` = raiz; `--purge` só apaga volume com o rótulo desta instância.
+- `down --purge` passou a apagar também `.balcao/uploads` (era previsto no Passo 3; o Passo 5 apagava só o volume).
+- Independência comprovada por operações reais (registros distintos, consulta direta a cada banco), não por nomes diferentes.
+- Detalhes: [docs/isolation/05](../../isolation/05-data-and-worker-isolation.md).

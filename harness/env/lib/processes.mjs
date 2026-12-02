@@ -8,7 +8,6 @@
 import { spawn } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
-import net from 'node:net'
 import path from 'node:path'
 import { paths } from './context.mjs'
 import { capture } from './exec.mjs'
@@ -107,7 +106,10 @@ export function ownership(record) {
   if (!m) return 'foreign'
   const [, pgid, args] = m
   const expected = record.args.join(' ')
-  if (Number(pgid) === record.pid && args.includes(expected) && args.includes(paths.root)) return 'owned'
+  // o binário registrado (tsx/vite) precisa estar DENTRO desta raiz: "<raiz>/" e não só
+  // "<raiz>" — senão /x/copia aceitaria processos de /x/copia-2 (prefixo comum)
+  const insideRoot = Array.isArray(record.args) && typeof record.args[1] === 'string' && record.args[1].startsWith(paths.root + path.sep)
+  if (Number(pgid) === record.pid && insideRoot && args.includes(expected)) return 'owned'
   return 'foreign'
 }
 
@@ -207,21 +209,8 @@ function groupAlive(pgid) {
   }
 }
 
-// Porta ocupada = algo aceita conexão em 127.0.0.1 ou ::1.
-export function portInUse(port) {
-  const probe = (host) =>
-    new Promise((resolve) => {
-      const s = net.connect({ host, port })
-      const done = (v) => {
-        s.destroy()
-        resolve(v)
-      }
-      s.setTimeout(800, () => done(false))
-      s.once('connect', () => done(true))
-      s.once('error', () => done(false))
-    })
-  return Promise.all([probe('127.0.0.1'), probe('::1')]).then((r) => r.some(Boolean))
-}
+// Teste de porta: lib/ports.mjs (reexportado para os consumidores do Passo 5).
+export { portInUse } from './ports.mjs'
 
 export async function httpOk(url, check) {
   try {
@@ -272,7 +261,12 @@ export async function waitReady(name, config, { record, offset }, timeoutMs, tri
     return { ok: false, detail: `timeout de ${timeoutMs} ms (${last})` }
   }
   while (Date.now() < deadline) {
-    if (ownership(record) !== 'owned') return { ok: false, detail: 'processo encerrou durante a inicialização' }
+    if (ownership(record) !== 'owned') {
+      // corrida de portas: outra aplicação ocupou a porta entre a alocação e o uso
+      const text = readFrom(record.log, offset)
+      if (/EADDRINUSE|already in use/i.test(text)) return { ok: false, portConflict: true, detail: `porta ${record.port} ocupada no momento do uso (EADDRINUSE)` }
+      return { ok: false, detail: 'processo encerrou durante a inicialização' }
+    }
     const r = await probes[name](config)
     if (r.ok) return { ok: true }
     last = r.detail

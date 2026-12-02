@@ -68,3 +68,12 @@ A autenticação e a autorização não foram tocadas.
 ## 6. Configurações preparadas para isolamento
 
 Todas as que o Passo 6 precisa variar por cópia já passam por um único ponto (`resolveConfig()` em `context.mjs`): três portas, nome do banco, projeto Compose. O Passo 6 substitui os padrões por ID da instância + alocação de portas sem mudar `up`/`down`/`status`. Ver [07](07-isolation-readiness.md).
+
+## Atualização do Passo 6 (2026-12-02)
+
+O texto acima descreve o Passo 5 e é preservado como histórico. Mudanças efetivas ([isolation/01 §4](../isolation/01-isolation-implementation.md), [isolation/04](../isolation/04-network-and-port-management.md)):
+
+- Portas: sem padrão fixo no harness; `BALCAO_*_PORT` > porta gravada em `.balcao/instance.json` > sequência determinística da cópia (20000–32767).
+- Projeto Compose `balcao-<id>` e banco `balcao_<slug>_<hash>` derivados da identidade; `BALCAO_COMPOSE_PROJECT`/`BALCAO_DB_NAME` continuam como sobrescritas avançadas; nova `BALCAO_INSTANCE`.
+- Chaves gerenciadas de `api/.env`: + `CORS_ORIGIN`, `UPLOAD_DIR` (`<raiz>/.balcao/uploads`) e `JWT_SECRET` (`dev-secret-<id>`), as duas últimas com preservação do valor do usuário.
+- `BALCAO_TEST_RACE` (só testes) — [isolation/08 §4](../isolation/08-concurrency-and-recovery.md).
