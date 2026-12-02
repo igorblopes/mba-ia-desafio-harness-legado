@@ -269,3 +269,20 @@ Nova questão:
 |---|---|---|---|---|---|---|
 | <a id="q-p9-01"></a>Q-P9-01 | Aprova as decisões DEC-P9-01..06 (config separada, `DomainError`, prompt da rota, `next(err)` com resposta iniciada, edição cirúrgica do lock, 4 testes do harness ajustados)? | Passo 9 | Médio | Aprovar | Não | Aberta |
 | <a id="q-p9-02"></a>Q-P9-02 | O modo `openai` (sugestão e triagem) não tem teste automático: aceitar como está ou criar teste com cliente falso no Passo 10? | R-70 | Baixo | Teste com cliente injetado no Passo 10 | Não | Aberta |
+
+## 15. Atualizações do Passo 10 (análise de gaps)
+
+> 2026-12-02. Detalhe: [gap-analysis](../gap-analysis/17-gap-analysis-summary.md).
+
+| Decisão / questão | Estado |
+|---|---|
+| DP-05 (regras próprias) | **Proposta**: B1, B2, B3 ([ADR-016](../architecture/adr/ADR-016-regras-proprias-do-harness.md)); aguarda Q-P10-01 |
+| Q-P8-01 (`it.skip`) | Recomendação revista: tratar como **correção da G3**, não regra própria (Q-P10-02) |
+| Q-P9-02 (teste do modo `openai`) | O Passo 10 é só documental; recomendação passa a ser teste com cliente injetado no **Passo 17** |
+| Q-27, Q-41, Q-44..Q-47, Q-P8-02..04, Q-P9-01 | Sem resposta; não afetam a análise |
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p10-01"></a>Q-P10-01 | Aprova as três regras próprias B1 (sem valor de instância fixo fora de `config/`), B2 (banco só pelos repositórios) e B3 (rede do front só em `web/src/api/`)? O brief pede ao menos duas; B3 é a primeira a sair se for preciso reduzir. | [gap-analysis/12](../gap-analysis/12-selected-custom-gates.md) | Médio | Aprovar as três | Não (o Passo 11 começa por B1) | Aberta |
+| <a id="q-p10-02"></a>Q-P10-02 | `it.skip`/`it.todo` devem reprovar como **G3** (correção do gate obrigatório) em vez de virar regra própria, como o Passo 8 sugeriu em Q-P8-01? | GAP-005, [13](../gap-analysis/13-rejected-and-deferred-candidates.md) | Médio | Sim, como G3 | Não (subentrega 11.1 condicional) | Aberta |
+| <a id="q-p10-03"></a>Q-P10-03 | Pode mudar `tsPreCompilationDeps` de `true` para `'specify'` no `.dependency-cruiser.cjs` (config compartilhada com G4/G6–G9), validando com `test:mandatory` 131/131 e kit 19/19? | B2, R-73 | Médio | Sim | Só a 11.3 | Aberta |

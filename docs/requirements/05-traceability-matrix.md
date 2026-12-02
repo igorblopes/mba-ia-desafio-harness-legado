@@ -388,3 +388,19 @@ O harness completo **não** está homologado: falta a conformidade (Passo 9) e a
 | CA-GAT-04 (nada escondido) | G2 + integridade | — | nenhuma supressão, nenhuma exclusão | `config-*` | configs sem diff contra `282a4bf` | ATENDIDO |
 | CA-X-01 (API não muda) | — | — | — | caixa-preta + comparação antigo × novo | `contrato/` | ATENDIDO |
 | CA-GAT-05, CA-GAT-06, hook | — | — | — | — | — | PLANEJADO (Passos 10–11) |
+
+## 11. Atualizações do Passo 10 (análise de gaps e regras próprias)
+
+> 2026-12-02. Detalhe: [gap-analysis/17](../gap-analysis/17-gap-analysis-summary.md). Seções anteriores preservadas. **Nenhuma regra própria está implementada**: "Status" indica especificação, não atendimento.
+
+| Requisito | Invariante | Gap | Regra proposta | Ferramenta | Decisão | Validação planejada | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|
+| RF-13, RG-09, RG-10, RE-05, CA-GAT-05, CA-V6.1 | INV-005 | GAP-001 | B1 — sem valor de instância fixo fora de `config/` | ESLint + plugin local (`balcao/b1-…`) | ADR-016 | B1-POS/NEG/GEN/ERR/COP/RST (20); exemplos B1-a/b; kit 19/19 | P11 (11.2) | ESPECIFICADO |
+| idem + RA-01 (complementar), ADR-015 | INV-002, INV-003 | GAP-002, GAP-003 | B2 — banco só pelos repositórios, ligados nas raízes de composição | dependency-cruiser (`b2-*`, `'specify'`) | ADR-016 | B2-* (17); exemplos B2-a/b; caixa-preta A/B; kit; `test:mandatory` | P11 (11.3) | ESPECIFICADO (1 violação a corrigir: worker) |
+| idem + RF-17 | INV-011 | GAP-004 | B3 — rede e sessão do front só em `web/src/api/` | ESLint + plugin local (`balcao/b3-…`) | ADR-016 | B3-* (14); exemplos B3-a/b; navegador A/B; kit | P11 (11.4) | ESPECIFICADO (1 arquivo a corrigir) |
+| RT-03 (G3) | INV-013 | GAP-005 | Correção da G3 (`skip`/`todo`) — **não** é regra própria | Vitest (adaptador) | Q-P10-02 | cenários G3 novos | P11 (11.1, condicional) | PROPOSTO |
+| RA-05 (G8) | INV-008 | GAP-006 | Melhoria de diagnóstico da G8 | depcruise | — | — | P15 | ADIADO |
+| RA-03 (G6) | INV-006 | GAP-007 | Extensão da G6 | — | Q-P8-03 | — | — | AGUARDANDO DECISÃO |
+| RF-14, RF-15, CA-GAT-06 (hook) | INV-029 | GAP-021 | — (requisito obrigatório, não regra própria) | — | ADR-011 | Fluxo 7 | P11 | PENDENTE |
+| RG-04, RG-05 (`AGENTS.md`) | INV-028 | GAP-020 | — | — | ADR-013 | Fluxo 10 | P12 | PENDENTE |
+| DP-05 | — | — | B1, B2, B3 selecionadas | — | ADR-016, Q-P10-01 | — | P10 | **Proposta** (aguarda aprovação) |

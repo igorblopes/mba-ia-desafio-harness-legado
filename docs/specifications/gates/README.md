@@ -35,3 +35,13 @@ Regra transversal: o nome da regra na ferramenta começa com o ID (`g4-…`, `ba
 | G10 | `knip-api`, `knip-web`, `config-knip` | 14 | 3/3 | 16 linhas (VIO-023..030, VIO-051) |
 
 Consolidado: [gates/mandatory](../../gates/mandatory/01-mandatory-gates-overview.md). As unidades U1..U6 do planejamento viraram as unidades acima; as de integridade (`config-*`) são acréscimo do Passo 8 (ADR-010, atualização).
+
+## Regras próprias (Passo 10, 2026-12-02)
+
+**Especificadas, não implementadas** (Passo 11). Seleção: [gap-analysis/12](../../gap-analysis/12-selected-custom-gates.md); decisão: [ADR-016](../../architecture/adr/ADR-016-regras-proprias-do-harness.md).
+
+| Regra | Nome | Ferramenta | Subentrega | Violações atuais (sonda) |
+|---|---|---|---|---|
+| [B1](B1.md) | Sem valor de instância fixo fora de `config/` | ESLint, regra local `balcao/b1-valor-de-instancia-fixo` | 11.2 | Nenhuma |
+| [B2](B2.md) | Banco só pelos repositórios, ligados nas raízes de composição | dependency-cruiser, regras `b2-*` | 11.3 | `api/src/jobs/triage-worker.ts` (VIO-041) |
+| [B3](B3.md) | Rede e sessão do front só em `web/src/api/` | ESLint, regra local `balcao/b3-rede-fora-da-camada-api` | 11.4 | `web/src/pages/TicketDetailPage.tsx` (VIO-047) |

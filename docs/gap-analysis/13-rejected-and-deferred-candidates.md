@@ -1,0 +1,19 @@
+# 13 — Candidatos Rejeitados, Adiados e Correções de Gate (6.35)
+
+| Candidato | Nome | Gap | Decisão | Motivo | Evidência | Tratamento alternativo | Reconsiderar quando |
+|---|---|---|---|---|---|---|---|
+| CAND-04 | Nenhum unitário desativado | GAP-005 | **Correção da G3** (não é regra própria) | A propriedade é a da G3 ("rodam e passam"); 5.12 manda tratar como defeito do gate obrigatório. O Passo 8 havia recomendado regra própria (Q-P8-01) — este passo revê a recomendação | OC-P8-03, L-G3-01 | Adaptador Vitest acusa `skipped`/`todo` como achado `G3` (o JSON do Vitest traz o `status` de cada teste) — subentrega 11.1 se o Igor aprovar (Q-P10-02) | Se o Igor preferir manter a G3 literal, vira regra própria B4 com o mesmo mecanismo |
+| CAND-10 | `../api` não resolvido como G8 | GAP-006 | **Melhoria da G8** | Defeito de diagnóstico do gate obrigatório; a G1 já barra | L-G8-01 | depcruise `couldNotResolve` + caminho começando por `api/` → `G8` | Passo 15 |
+| CAND-15 | Tipos globais `Express.*` em serviços | GAP-007 | **Extensão da G6** | Mesma propriedade da G6; sem uso hoje | L-G6-01/02, Q-P8-03 | Regra AST ou lista de pacotes da G6 | Q-P8-03 aprovada ou uso aparecer |
+| CAND-05 | Serviços só lançam `DomainError` | GAP-008 | Rejeitado | Falso positivo alto: `ticket-service.ts:70` lança `Error` de propósito (inconsistência interna = 500, comportamento preservado); distinguir erro de negócio de erro interno é contextual | R-71 | Instrução no `AGENTS.md` (P12) + revisão + teste unitário do serviço novo | Se aparecer ocorrência real de 500 indevido |
+| CAND-08 | Lockfile em sincronia / sem reescrita | GAP-016 | Rejeitado (redundante) | `npm ci` da subida já recusa lock dessincronizado e o harness confere diff (`install.mjs:70-80`); detectar metadados reescritos exige comparar com o Git (não é propriedade do working tree; falharia no kit e no avaliador por motivo externo) | OC-P9-04 | Instrução (P12): instalar com `npm ci`, revisar diff de lock | Se um lock reescrito chegar ao `main` |
+| CAND-09 | `catch` com `unknown` no front | GAP-024 | Rejeitado | Exige lint com informação de tipo (`parserOptions.project`), custo e tempo maiores; impacto baixo; tangencia a G2 ("`any` explícito") | VIO-032 residual | Aceito (L-G2-01) | Se o Passo 15 adotar lint com tipos por outro motivo |
+| CAND-11 | Todo serviço tem teste ao lado | GAP-010 | Rejeitado | Métrica, não invariante; teste vazio satisfaz; serviço trivial (`notification-service`) seria FP | — | Passo 17 avalia cobertura | — |
+| CAND-13 | Integridade do catálogo e das configs | — | Rejeitado (redundante) | Já existe: `OFFICIAL_RULES`, `config-*`, escopo vazio = ERROR | M-11, M-13 | Estender a integridade às regras novas (critério de aceite de B1–B3) | — |
+| CAND-14 | Rota nova autenticada | GAP-012 | Rejeitado | Contextual (rotas públicas legítimas), alto FP/FN estático | — | Revisão humana + caixa-preta + instrução (P12) | Se surgir convenção verificável (ex.: roteador público separado) |
+| CAND-06 | Worker não conhece HTTP | GAP-014 | Adiado | Sem evidência (código conforme); pontuação próxima de B3 mas não atende E2 | inspeção | Instrução (P12) | Ocorrência real ou novo job criado |
+| CAND-07 | Domínio sem dependências | GAP-015 | Adiado | Sem evidência | inspeção | Instrução (P12) | Ocorrência real |
+| CAND-12 | Sem segredo literal fora de `config/` | GAP-013 | Adiado | FN alto (formas indiretas), definição ainda imprecisa; ISO cobre o caso que ocorreu (OC-P6-05) | OC-P6-05 | B1 cobre URL de banco com credencial; ISO-012 | Se o Passo 15 achar forma objetiva |
+| CAND-16 | Migration aplicada não é editada | GAP-026 | Adiado | Depende de referência Git; nenhum cenário reproduzido | — | Instrução (P12) | Ocorrência real |
+
+Totais: 16 candidatos · 3 selecionados · 3 correções de gate obrigatório (04, 10, 15) · 6 rejeitados (05, 08, 09, 11, 13, 14), dos quais 2 por redundância (08, 13) · 4 adiados (06, 07, 12, 16).

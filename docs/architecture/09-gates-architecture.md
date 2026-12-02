@@ -175,3 +175,7 @@ O kit precisa de `git status` limpo: as rodadas são feitas sem alterações pen
 ## Atualização do Passo 7 (2026-12-02)
 
 Executor implementado ([gates/01](../gates/01-executor-implementation.md)): §2 com módulos ajustados (`lib/`), execução sequencial e perfis adiados ([ADR-009, atualização](adr/ADR-009-executor-de-gates.md)); §4 virou contrato validado ([gates/02](../gates/02-gate-execution-contract.md)); §5 implementado com seções `Execução`, `Diagnósticos`, `Regras`, `Resumo`, resultado e `Violações` por último ([gates/04 §4](../gates/04-result-and-exit-code-policy.md)). Unidades U1–U7 continuam **não implementadas**: entram no catálogo nos Passos 8 e 11 ([gates/07](../gates/07-gate-extension-guide.md)). Restrição confirmada para o Passo 8: nomes de regra dentro das ferramentas em minúsculas (o kit procura IDs com `grep -w`, sensível a maiúsculas).
+
+## Atualização do Passo 10 (2026-12-02)
+
+§9 aplicado à seleção de DP-05: três regras propostas ([ADR-016](adr/ADR-016-regras-proprias-do-harness.md)). B1 e B3 entram como regras do plugin ESLint local na unidade `eslint`; B2 como regras `b2-*` na unidade `depcruise` (com `tsPreCompilationDeps: 'specify'`). Os adaptadores passam a mapear `balcao/b<n>-*` e `b<n>-*` para `B<n>` (Passo 11); o executor não muda. Exemplos em `harness/violacoes/B<n>-*/` (§10). Detalhe: [gap-analysis/12 §4](../gap-analysis/12-selected-custom-gates.md#4-integração-com-o-executor-e-obrigatoriedade-643-644).

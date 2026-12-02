@@ -204,3 +204,26 @@ Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
 | R-69 | Testes do harness acoplados a caminho/texto do código quebram em refatoração legítima (OC-P9-02) | Passo 9 | Média | Médio | Média | Ajustados; preferir verificações comportamentais | P15 | Aberto |
 | R-70 | Modo `openai` da sugestão e da triagem sem teste automático | Passo 9 | Baixa | Médio | Baixa | Prompt preservado por revisão; Q-P9-02 | P10 | Aberto |
 | R-71 | Novo serviço lançar `Error` genérico (vira 500) em vez de `DomainError` | Passo 9 | Média | Médio | Média | Oportunidade de regra própria | P10 | Aberto |
+
+## Atualizações do Passo 10 (análise de gaps)
+
+> 2026-12-02. Detalhe: [gap-analysis/16](../gap-analysis/16-residual-gaps-and-risks.md). Nenhum risco foi encerrado por regra apenas proposta.
+
+| Risco | Situação após o Passo 10 | Tratamento planejado | Entrega |
+|---|---|---|---|
+| R-68 (`it.skip`) | Aberto | Correção da G3 (Q-P10-02) | P11 |
+| R-70 (modo `openai`) | Aberto | Teste com cliente injetado | P17 |
+| R-71 (`Error` genérico) | Aberto | Regra estática rejeitada (falso positivo); instrução | P12 |
+| R-41 (hook) | Aberto | Pendência obrigatória | P11 |
+| R-03 (só detecta o kit) | Aberto para as regras próprias | 16 cenários de generalização planejados | P11 |
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Mitigação | Regra | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| R-72 | B1 acusar valor legítimo e induzir mudança de config | Passo 10 | Baixa | Médio | Baixa | Cenários POS; supressão inline sem efeito | B1 | P11 | Aberto |
+| R-73 | `tsPreCompilationDeps: 'specify'` alterar G4/G6–G9 sem aviso | Passo 10 | Média | Alto | Alta | Validar a opção isoladamente (131/131 + kit); `config-depcruise` exige o valor | B2 | P11 | Aberto |
+| R-74 | Regra própria desligada passar em silêncio | Passo 10 (GAP-027) | Média | Alto | Alta | Canários B1–B3 nas unidades `config-*` | B1–B3 | P11 | Aberto |
+| R-75 | Remediação do worker mudar a triagem | Passo 10 | Baixa | Alto | Média | Mesma consulta e atualizações; caixa-preta; Fluxo 3; ISO | B2 | P11 | Aberto |
+| R-76 | Remediação do download mudar o front | Passo 10 | Baixa | Médio | Baixa | Mesma requisição, sem `apiFetch`; navegador A/B | B3 | P11 | Aberto |
+| R-77 | Resumo por regra confuso com unidades compartilhadas | OC-P9-03 | Média | Baixo | Baixa | Documentar; melhorar no P15 | B1–B3 | P15 | Aberto |
+| R-78 | Falsa sensação de proteção pelos falsos negativos aceitos | Passo 10 | Média | Médio | Média | Limitações documentadas; ISO; adversarial | B1–B3 | P15/P18 | Aberto |
+| R-79 | Escopo do Passo 11 crescer demais | Passo 10 | Média | Médio | Média | B3 por último e removível; 11.1 condicional | — | P11 | Aberto |
