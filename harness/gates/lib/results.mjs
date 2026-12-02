@@ -82,6 +82,10 @@ export function classifyUnit(unit, proc, { root, cwd, tmp }) {
 
 // Estado de cada regra a partir das unidades que a alimentam.
 // Precedência (pior primeiro): ERROR > BLOCKED > NOT RUN > FAIL > PASS.
+// Unidade compartilhada (Passo 11, OC-P9-03/GAP-018): uma unidade em FAIL rodou inteira e teve
+// TODOS os achados atribuídos a regras conhecidas (classifyUnit); por isso uma regra dessa unidade
+// sem nenhum achado próprio está aprovada (PASS), e não "FAIL — 0 violações". ERROR, BLOCKED e
+// NOT RUN continuam valendo para todas as regras da unidade (nada delas foi verificado).
 const RANK = [STATUS.ERROR, STATUS.BLOCKED, STATUS.NOT_RUN, STATUS.FAIL, STATUS.PASS]
 export function aggregateRules(rules, selected, unitResults) {
   const sel = new Set(selected)
@@ -90,7 +94,8 @@ export function aggregateRules(rules, selected, unitResults) {
     if (!sel.has(r.id)) return { ...r, status: STATUS.SKIPPED, findings: [] }
     const results = r.units.map((id) => unitResults.get(id) || { status: STATUS.NOT_RUN, findings: [] })
     const findings = results.flatMap((u) => u.findings.filter((f) => f.rule === r.id))
-    let status = RANK.find((s) => results.some((u) => u.status === s)) || STATUS.NOT_RUN
+    const own = results.map((u) => (u.status === STATUS.FAIL && !u.findings.some((f) => f.rule === r.id) ? STATUS.PASS : u.status))
+    let status = RANK.find((s) => own.includes(s)) || STATUS.NOT_RUN
     if (status === STATUS.PASS && findings.length) status = STATUS.FAIL
     return { ...r, status, findings }
   })

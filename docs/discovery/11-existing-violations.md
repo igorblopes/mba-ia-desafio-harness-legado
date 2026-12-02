@@ -130,3 +130,11 @@ G1 e G3 seguem sem violação (tipos sem erro; 33/33).
 - **Resolvidas** (correção + gate + testes + efetividade): VIO-001..033, VIO-042, VIO-043, VIO-050, VIO-051.
 - **Mantidas** (fora de G1–G10): VIO-034 (potencial), VIO-040 (Passo 12), VIO-041 (oportunidade de regra própria), VIO-045 (Q-27), VIO-046 (não corrigir), VIO-047 (só a parte G5 foi corrigida), VIO-048, VIO-049.
 - Nenhum ID novo de violação.
+
+
+## Atualização do Passo 11 (2026-12-02)
+
+- **VIO-041** (worker com `PrismaClient` próprio): virou violação da regra própria **B2** e foi **corrigida** (`repositories/triage-repository.ts`, `repositories/lifecycle.ts`).
+- **VIO-047** (parte não-G5): o download direto da página de detalhe virou violação da **B3** e foi **corrigido** (`downloadAttachment` em `web/src/api/tickets.ts`). A duplicação de regras de permissão no `Layout.tsx` não é rede nem sessão e continua como débito técnico.
+
+Detalhe: [gates/custom/04](../gates/custom/04-remediation-and-regression.md).

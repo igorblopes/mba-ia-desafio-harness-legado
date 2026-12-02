@@ -1,6 +1,6 @@
 # Especificações dos Gates
 
-> Uma especificação por regra obrigatória. **Passo 8: as dez estão implementadas e validadas**; cada arquivo começa pela "Implementação efetiva" e preserva abaixo o planejamento do Passo 3. Contrato comum e formato de saída: [architecture/09](../../architecture/09-gates-architecture.md). Regras próprias (`B<n>`) serão especificadas aqui a partir do Passo 10/11 (DP-05).
+> Uma especificação por regra obrigatória. **Passo 8: as dez estão implementadas e validadas**; cada arquivo começa pela "Implementação efetiva" e preserva abaixo o planejamento do Passo 3. Contrato comum e formato de saída: [architecture/09](../../architecture/09-gates-architecture.md). Regras próprias (`B<n>`): B1, B2, B3, implementadas no Passo 11 (seção no fim).
 
 | Gate | Regra | Ferramenta | Subentrega | Violações atuais |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ Consolidado: [gates/mandatory](../../gates/mandatory/01-mandatory-gates-overview
 
 ## Regras próprias (Passo 10, 2026-12-02)
 
-**Especificadas, não implementadas** (Passo 11). Seleção: [gap-analysis/12](../../gap-analysis/12-selected-custom-gates.md); decisão: [ADR-016](../../architecture/adr/ADR-016-regras-proprias-do-harness.md).
+**Implementadas e validadas no Passo 11** (estado abaixo é o da sonda do Passo 10; as violações foram corrigidas; detalhes em [gates/custom](../../gates/custom/01-custom-gates-overview.md)). Aprovação formal pendente (Q-P10-01). Seleção: [gap-analysis/12](../../gap-analysis/12-selected-custom-gates.md); decisão: [ADR-016](../../architecture/adr/ADR-016-regras-proprias-do-harness.md).
 
 | Regra | Nome | Ferramenta | Subentrega | Violações atuais (sonda) |
 |---|---|---|---|---|

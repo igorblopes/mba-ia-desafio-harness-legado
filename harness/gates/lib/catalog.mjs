@@ -17,6 +17,14 @@ export const OFFICIAL_RULES = Object.freeze(['G1', 'G2', 'G3', 'G4', 'G5', 'G6',
 
 // Regras próprias (Passos 10 e 11): B1, B2, ... (ADR-009, architecture/09 §9).
 export const OWN_RULE_RE = /^B[1-9][0-9]*$/
+
+// Regras próprias SELECIONADAS para a entrega (Passo 10, ADR-016) e implementadas no Passo 11.
+// O brief exige "pelo menos duas regras suas" passando no comando de gates; por isso elas entram
+// no conjunto que não pode faltar, como G1..G10: apagar B1, B2 ou B3 do registry.mjs (ou deixá-la
+// "pending") invalida o catálogo ou deixa a execução INCOMPLETA (código 2), nunca aprova.
+export const REQUIRED_OWN_RULES = Object.freeze(['B1', 'B2', 'B3'])
+// Conjunto exigido pelo comando oficial (run.mjs): as dez do enunciado + as próprias selecionadas.
+export const REQUIRED_RULES = Object.freeze([...OFFICIAL_RULES, ...REQUIRED_OWN_RULES])
 const UNIT_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/
 const PLACEHOLDER_RE = /\{([a-z_]+)\}/g
 const PLACEHOLDERS = new Set(['tmp', 'root'])
@@ -86,7 +94,9 @@ export function validateCatalog(catalog, { root, official = OFFICIAL_RULES }) {
     rules.push({ id: r.id, title: r.title, spec: r.spec, status: r.status, planned: r.planned || '', units: [] })
   })
   for (const id of official) {
-    if (!seenRules.has(id)) err('omissão', `regra obrigatória ${id} ausente do catálogo (o enunciado exige ${official.join(', ')})`)
+    if (seenRules.has(id)) continue
+    if (OWN_RULE_RE.test(id)) err('omissão', `regra própria obrigatória ${id} ausente do catálogo (selecionada no Passo 10, ADR-016; exigidas: ${official.join(', ')})`)
+    else err('omissão', `regra obrigatória ${id} ausente do catálogo (o enunciado exige ${official.join(', ')})`)
   }
 
   const byRule = new Map(rules.map((r) => [r.id, r]))

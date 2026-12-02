@@ -1,0 +1,6 @@
+// Exemplo de violação da B3 (regra própria): componente que lê a sessão direto do navegador.
+// O certo: getToken()/getCurrentUser() de web/src/api/.
+export default function Sessao() {
+  const token = window.localStorage.getItem('token')
+  return <span>{token ? 'conectado' : 'desconectado'}</span>
+}

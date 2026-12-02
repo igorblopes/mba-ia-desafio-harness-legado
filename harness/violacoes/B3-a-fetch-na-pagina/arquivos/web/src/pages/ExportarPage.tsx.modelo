@@ -1,0 +1,8 @@
+// Exemplo de violação da B3 (regra própria): página que chama a API sozinha (fetch + API_URL).
+// O certo: uma função em web/src/api/ (onde ficam a URL base, o token e o tratamento de 401).
+import { API_URL } from '../config/env'
+
+export async function exportar() {
+  const res = await fetch(`${API_URL}/api/tickets`)
+  return res.json()
+}

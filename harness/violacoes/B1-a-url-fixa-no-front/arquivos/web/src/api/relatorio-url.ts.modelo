@@ -1,0 +1,3 @@
+// Exemplo de violação da B1 (regra própria): endereço da API fixo no front.
+// Cada cópia tem a sua API; o endereço vem de web/src/config/env.ts (API_URL).
+export const RELATORIO_URL = 'http://localhost:4000/api/stats'

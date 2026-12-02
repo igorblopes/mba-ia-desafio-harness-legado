@@ -55,3 +55,9 @@ O próprio runner sobre a bateria (todas `barrada`).
 ## Atualização do Passo 8 (2026-12-02)
 
 Implementado: suíte `npm run test:mandatory` (`harness/gates/tests/mandatory.test.mjs` + `mandatory/scenarios.mjs`) com **131 cenários** (21 positivos, 19 negativos, 61 de generalização, 30 de erro operacional), executados com o comando oficial numa cópia descartável e comparados à linha de base da mesma regra; o kit oficial foi rodado por gate e completo (19/19 barradas). Decisões novas: (1) os cenários de erro exigem código 2 e a regra em ERROR/BLOCKED, nunca FAIL; (2) uma edição de cenário que não altera o arquivo faz o **teste** falhar (OC-P8-06), para impedir cenário inócuo; (3) a bateria adversarial independente continua prevista para o Passo 16. Detalhe: [gates/mandatory/04](../../gates/mandatory/04-gate-validation-matrix.md).
+
+## Atualização do Passo 11 (2026-12-02)
+
+- Motor de cenários extraído para [`harness/gates/tests/scenario-suite.mjs`](../../../harness/gates/tests/scenario-suite.mjs) e reutilizado por `test:mandatory` (131, inalterados salvo OC-P11-02) e pela nova `npm run test:custom` (59 cenários de B1–B3: POS, NEG, GEN, ERR e o tipo novo **IND**, que exige G1..G10 em PASS e só a regra própria na lista final — prova de independência semântica).
+- **Runner dos exemplos com o juiz do kit** ([`harness/validation/run-suite.mjs`](../../../harness/validation/run-suite.mjs), `npm run gates:exemplos`): copia `kit-gates/verificar.sh` sem alteração (SHA-256 conferido) para uma pasta temporária junto com `harness/violacoes/` e o executa contra a cópia com `npm run gates`. O kit continua intocado e os exemplos das regras próprias são julgados pelo mesmo critério das 19 violações oficiais.
+- Teste de duas cópias concorrentes para as regras próprias (`custom-copies.test.mjs`).

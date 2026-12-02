@@ -1,0 +1,7 @@
+// Exemplo de violação da B1 (regra própria): pasta de dados fixa num serviço da API.
+// Cada cópia tem a sua pasta de anexos; ela vem de api/src/config/runtime.ts (uploadConfig.dir).
+import path from 'node:path'
+
+export function caminhoDoEspelho(nome: string): string {
+  return path.join('/tmp/balcao/espelho', nome)
+}

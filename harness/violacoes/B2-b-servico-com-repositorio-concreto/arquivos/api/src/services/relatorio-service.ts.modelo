@@ -1,0 +1,9 @@
+// Exemplo de violação da B2 (regra própria): serviço que usa a implementação concreta do
+// repositório em vez de recebê-la pelo construtor. O certo: importar só o tipo
+// (TicketRepository) e ligar a implementação em api/src/composition.ts.
+import { ticketRepository } from '../repositories/ticket-repository'
+
+export async function totalDeChamados(): Promise<number> {
+  const { total } = await ticketRepository.list({}, 1, 1)
+  return total
+}

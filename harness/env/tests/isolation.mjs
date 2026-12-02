@@ -358,10 +358,13 @@ try {
     const deps = ['api', 'web'].map((d) => JSON.parse(fs.readFileSync(path.join(A, d, 'package.json'), 'utf8')))
     const names = deps.flatMap((p) => Object.keys({ ...p.dependencies, ...p.devDependencies }))
     const brokers = names.filter((n) => /amqp|kafka|bull|redis|rabbit|nats|sqs|pubsub|mqtt|zeromq/i.test(n))
-    const worker = fs.readFileSync(path.join(A, 'api', 'src', 'jobs', 'triage-worker.ts'), 'utf8')
-    // Passo 9 (G5): o worker lê DATABASE_URL pelo módulo de configuração (workerConfig).
-    const runtime = fs.readFileSync(path.join(A, 'api', 'src', 'config', 'runtime.ts'), 'utf8')
-    const polls = worker.includes("triageStatus: 'pending'") && worker.includes('workerConfig.databaseUrl') && runtime.includes('process.env.DATABASE_URL')
+    const read = (...p) => fs.readFileSync(path.join(A, 'api', 'src', ...p), 'utf8')
+    // Passo 11 (B2): o worker consulta a tabela pelo repositório de triagem, que usa a conexão
+    // compartilhada de repositories/prisma.ts, ligada à DATABASE_URL da cópia (config/env.ts).
+    const worker = read('jobs', 'triage-worker.ts')
+    const repo = read('repositories', 'triage-repository.ts')
+    const conn = read('repositories', 'prisma.ts')
+    const polls = worker.includes('triageRepository.pending(') && repo.includes("triageStatus: 'pending'") && conn.includes('env.DATABASE_URL') && read('config', 'env.ts').includes('DATABASE_URL')
     return { na: brokers.length === 0 && polls, ok: brokers.length === 0 && polls, observed: `bibliotecas de mensageria=${JSON.stringify(brokers)}; worker consulta Ticket(triageStatus=pending) via DATABASE_URL=${polls}`, note: 'isolamento da fila = isolamento do banco (ISO-007/ISO-010)' }
   })
 

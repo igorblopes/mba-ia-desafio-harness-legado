@@ -92,3 +92,12 @@ export async function uploadAttachment(id: string, file: File) {
   if (!res.ok) throw new Error(data.message || 'Falha no upload')
   return data as Attachment
 }
+
+// Download de anexo (B3: rede do front só em web/src/api/). É a mesma requisição que a página de
+// detalhe fazia: fetch direto com o token, sem apiFetch, que leria o corpo como JSON e limparia a
+// sessão num 401. A página continua tratando res.ok, o Blob e o link de download.
+export function downloadAttachment(id: string): Promise<Response> {
+  return fetch(`${API_URL}/api/attachments/${id}/download`, {
+    headers: { Authorization: `Bearer ${getToken()}` },
+  })
+}

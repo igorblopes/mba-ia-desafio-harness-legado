@@ -6,6 +6,7 @@ import path from 'node:path'
 import { ensureStateDirs, paths, resolveConfig, root, writeJsonAtomic } from './lib/context.mjs'
 import { dbStatus, dbDown, dbUp, ownedProjects, orphanInstances, projectOwner } from './lib/compose.mjs'
 import { ensureTestDatabase, generateClient, migrate, seed } from './lib/database.mjs'
+import { activateHooks } from './lib/hooks.mjs'
 import { applyEnv, planEnv } from './lib/envfile.mjs'
 import { installPackage, installState, packagesToInstall } from './lib/install.mjs'
 import { INSTANCE_SCHEMA, readInstanceState } from './lib/instance.mjs'
@@ -302,6 +303,11 @@ async function main() {
   }
   const prismaClient = path.join(paths.api, 'node_modules', '.prisma', 'client', 'index.js')
   if (stale.some((p) => p.name === 'api') || !fs.existsSync(prismaClient)) await generateClient()
+
+  // Hook de pre-commit (ADR-011): ativo depois da subida, sem passo extra (tipo, lint e fronteiras).
+  const hook = activateHooks(root)
+  out.step('HOOK', `pre-commit ativo (core.hooksPath=.githooks${hook.changed ? `; antes: ${hook.previous || 'padrão .git/hooks'}` : '; já estava'}) — roda G1 (tipo), G2 (lint), G4–G9 e B1–B3`)
+  if (!hook.executable) out.warn('.githooks/pre-commit sem permissão de execução: o Git vai ignorá-lo. Rode "git update-index --chmod=+x .githooks/pre-commit && chmod +x .githooks/pre-commit".')
 
   // Projetos Compose anteriores DESTA raiz (Passo 5 ou outro BALCAO_INSTANCE): containers
   // encerrados para não ficarem esquecidos; volumes mantidos (dados nunca são apagados aqui).

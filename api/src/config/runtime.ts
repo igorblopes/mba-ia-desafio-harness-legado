@@ -18,8 +18,8 @@ export const uploadConfig = {
   dir: process.env.UPLOAD_DIR || '/tmp/balcao/uploads',
 }
 
+// A URL do banco do worker vem de config/env.ts (DATABASE_URL validada), usada por repositories/.
 export const workerConfig = {
-  databaseUrl: process.env.DATABASE_URL,
   triageIntervalMs: Number(process.env.TRIAGE_INTERVAL_MS || 2000),
 }
 

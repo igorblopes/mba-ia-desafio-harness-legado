@@ -404,3 +404,18 @@ O harness completo **não** está homologado: falta a conformidade (Passo 9) e a
 | RF-14, RF-15, CA-GAT-06 (hook) | INV-029 | GAP-021 | — (requisito obrigatório, não regra própria) | — | ADR-011 | Fluxo 7 | P11 | PENDENTE |
 | RG-04, RG-05 (`AGENTS.md`) | INV-028 | GAP-020 | — | — | ADR-013 | Fluxo 10 | P12 | PENDENTE |
 | DP-05 | — | — | B1, B2, B3 selecionadas | — | ADR-016, Q-P10-01 | — | P10 | **Proposta** (aguarda aprovação) |
+
+## 12. Atualizações do Passo 11 (implementação dos gates próprios)
+
+> 2026-12-02. Detalhe: [gates/custom](../gates/custom/01-custom-gates-overview.md). Seções anteriores preservadas.
+
+| Requisito | Invariante | Gap | Regra | Configuração | Testes | Evidência | Status |
+|---|---|---|---|---|---|---|---|
+| RF-13, RG-09, RG-10, RE-05, CA-GAT-05, CA-V6.1 | INV-005 | GAP-001 | B1 | `eslint.config.mjs` (`balcao/b1`), `eslint-plugin-balcao` 1.1.0, `config-integrity.mjs` | B1-POS/NEG/GEN/ERR/IND (22), RuleTester, B1-COP-001 | `custom/matriz.md`, `copias/03-06`, exemplos B1-a/b | IMPLEMENTADO E VALIDADO |
+| idem + RA-01 (complementar), ADR-015 | INV-002, INV-003 | GAP-002, GAP-003 | B2 | `.dependency-cruiser.cjs` (`b2-*`, `'specify'`), `config-integrity.mjs` | B2-* (20), B2-COP-001; caixa-preta 51/51 × 3; Fluxo 3 | EVD-P11-B2-*, `copias/07-10` | IMPLEMENTADO E VALIDADO; VIO-041 corrigida |
+| idem + RF-17 | INV-011 | GAP-004 | B3 | `eslint.config.mjs` (`balcao/b3`), plugin, `config-integrity.mjs` | B3-* (17), RuleTester, B3-COP-001; navegador A/B | EVD-P11-B3-*, `copias/11-14` | IMPLEMENTADO E VALIDADO; VIO-047 (rede) corrigida |
+| DP-05 (regras próprias obrigatórias) | — | — | B1–B3 exigidas | `lib/catalog.mjs` (`REQUIRED_OWN_RULES`) | EXEC-029..032 | `test:gates` 79/79 | IMPLEMENTADO (aprovação Q-P10-01 pendente) |
+| RF-14, RF-15, CA-GAT-06 (hook) | INV-029 | GAP-021 | — | `.githooks/pre-commit`, `harness/env/lib/hooks.mjs`, `up.mjs` | Fluxo 7 (tipo, lint, B1, commit válido, worktree) | EVD-P11-130/131 | IMPLEMENTADO E VALIDADO |
+| CA-GAT-02 (violação plantada barra) | G1–G10 | — | — | — | kit oficial | EVD-P11-202 | ATENDIDO (19/19, linha de base verde) |
+| Exemplo versionado por regra própria (brief) | — | — | B1–B3 | `harness/violacoes/` (6), `harness/validation/run-suite.mjs` | `npm run gates:exemplos` | EVD-P11-203, EVD-P11-205 | ATENDIDO (6/6 barrados) |
+| RT-03 (G3, `skip`/`todo`) | INV-013 | GAP-005 | — | — | — | — | NÃO IMPLEMENTADO (Q-P10-02) |

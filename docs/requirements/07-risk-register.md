@@ -227,3 +227,24 @@ Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
 | R-77 | Resumo por regra confuso com unidades compartilhadas | OC-P9-03 | Média | Baixo | Baixa | Documentar; melhorar no P15 | B1–B3 | P15 | Aberto |
 | R-78 | Falsa sensação de proteção pelos falsos negativos aceitos | Passo 10 | Média | Médio | Média | Limitações documentadas; ISO; adversarial | B1–B3 | P15/P18 | Aberto |
 | R-79 | Escopo do Passo 11 crescer demais | Passo 10 | Média | Médio | Média | B3 por último e removível; 11.1 condicional | — | P11 | Aberto |
+
+## Atualização do Passo 11 (2026-12-02)
+
+| ID | Situação anterior | Ação no Passo 11 | Evidência | Status |
+|---|---|---|---|---|
+| R-41 / GAP-021 (hook) | Aberto, pendência obrigatória | `.githooks/pre-commit` + ativação na subida; Fluxo 7 executado | EVD-P11-130/131 | **Mitigado** (resta `--no-verify`, R-19) |
+| R-72 (falso positivo da B1) | Aberto | 4 POS + 10 válidos no RuleTester; 0 achados no código atual | `custom/matriz.md` | Mitigado |
+| R-73 (`'specify'`) | Aberto | Validado isolado: 131/131 e kit 19/19; integridade exige o valor | EVD-P11-B2-020/021 | Mitigado |
+| R-74 (regra própria desligada em silêncio) | Aberto | Canários e opções exatas; 14 cenários ERR | `custom/cenarios/*-ERR-*` | Mitigado |
+| R-75 (triagem mudar) | Aberto | Mesmas consultas; caixa-preta 51/51 em 3 cópias; Fluxo 3 | EVD-P11-B2-011..016 | Mitigado |
+| R-76 (download mudar) | Aberto | Mesma requisição; navegador nas cópias A e B igual ao código antigo | EVD-P11-B3-010..013 | Mitigado |
+| R-77 (resumo com unidade compartilhada) | Aberto (P15) | DEC-P11-01 + EXEC-032 | `test:gates` 79/79 | Mitigado (aguarda Q-P11-01) |
+| R-78 (falsa sensação de proteção) | Aberto | Limitações verificadas e documentadas (L-B1..L-B3) | [gates/custom/07](../gates/custom/07-known-limitations.md) | Aberto (P16) |
+| R-79 (escopo do P11) | Aberto | As três regras entregues; 11.1 não executada (sem aprovação) | — | Fechado |
+
+Riscos novos:
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Mitigação | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|
+| R-80 | Hook perder o bit de execução ao ser versionado a partir do Windows (Git ignora hook não executável no Linux/macOS) | OC-P11-05 | Média | Alto (Fluxo 7) | Alta | `npm run up` avisa; versionar com `git update-index --chmod=+x .githooks/pre-commit` | P11 (instrução ao Igor) | Aberto |
+| R-81 | Rodar testes fora da pasta certa (`npx vitest` na raiz) apagar dados do banco principal da cópia | OC-P11-04 | Baixa | Médio | Média | README já indica `cd blackbox`; instrução ao agente | P12 | Aberto |

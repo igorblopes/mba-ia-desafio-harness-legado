@@ -1,0 +1,9 @@
+// Exemplo de violação da B2 (regra própria): um job novo que abre o próprio cliente do banco.
+// O certo: um método em api/src/repositories/ (ex.: triage-repository.ts) usado pelo job.
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient()
+
+export async function contarFalhas() {
+  return prisma.ticket.count({ where: { triageStatus: 'failed' } })
+}

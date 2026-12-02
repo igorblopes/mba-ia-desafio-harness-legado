@@ -40,9 +40,45 @@ module.exports = {
       from: { path: '^(api|web)/src/' },
       to: { circular: true },
     },
+    // ── Regra própria B2 (Passo 11; docs/specifications/gates/B2.md) ──────────────────────────
+    // Em api/src, só repositories/ fala com o banco. Origem: api/src inteiro (produção, testes,
+    // pastas novas), menos repositories/ (a camada permitida) e http/ (já coberta pela G4 para o
+    // Prisma e para repositories/; sem a exclusão a mesma causa sairia duas vezes, como G4 e B2).
+    // preCompilationOnly: false = só dependência de RUNTIME (import type continua permitido);
+    // exige options.tsPreCompilationDeps: 'specify' (conferido por checks/config-integrity.mjs).
+    {
+      // Cliente do banco em runtime fora de repositories/ (ex.: job que abre o próprio PrismaClient).
+      name: 'b2-prisma-fora-dos-repositorios',
+      comment: 'B2: só api/src/repositories/ usa o cliente do banco. Acrescente um método a um repositório (ou crie um) e use-o; ver docs/specifications/gates/B2.md',
+      severity: 'error',
+      from: { path: '^api/src/', pathNot: ['^api/src/repositories/', '^api/src/http/'] },
+      to: { path: ['(^|/)node_modules/(@prisma/client|\\.prisma/client)(/|$)', '^(@prisma/client|\\.prisma/client)(/|$)'], preCompilationOnly: false },
+    },
+    {
+      // Implementação concreta de repositório usada como valor fora das raízes de composição
+      // (api/src/composition.ts e as entradas de api/src/jobs/). Serviços recebem o repositório
+      // pelo construtor e importam só o tipo.
+      name: 'b2-repositorio-concreto-fora-da-composicao',
+      comment: 'B2: o repositório concreto só é ligado em api/src/composition.ts ou na entrada do job (api/src/jobs/); receba-o pelo construtor e importe só o tipo; ver docs/specifications/gates/B2.md',
+      severity: 'error',
+      from: { path: '^api/src/', pathNot: ['^api/src/repositories/', '^api/src/http/', '^api/src/composition\\.ts$', '^api/src/jobs/[^/]+\\.ts$'] },
+      to: { path: '^api/src/repositories/', preCompilationOnly: false },
+    },
+    {
+      // O módulo de conexão (cliente compartilhado) é interno de repositories/, inclusive para as
+      // raízes de composição: elas usam funções de repositories/ (ex.: disconnectDatabase).
+      name: 'b2-conexao-fora-dos-repositorios',
+      comment: 'B2: api/src/repositories/prisma.ts é interno de repositories/; use uma função exportada por repositories/ (ex.: disconnectDatabase em lifecycle.ts); ver docs/specifications/gates/B2.md',
+      severity: 'error',
+      from: { path: '^api/src/', pathNot: ['^api/src/repositories/', '^api/src/http/'] },
+      to: { path: '^api/src/repositories/prisma\\.ts$' },
+    },
   ],
   options: {
-    tsPreCompilationDeps: true,
+    // 'specify' (Passo 11, B2, Q-P10-03): imports só de tipo continuam no grafo (G4/G6/G8/G9 os
+    // veem, como com true), mas marcados com preCompilationOnly, o que permite à B2 distinguir uso
+    // em runtime do banco/repositório de dependência só de compilação (import type).
+    tsPreCompilationDeps: 'specify',
     doNotFollow: { path: '(^|/)node_modules/' },
   },
 }

@@ -35,6 +35,7 @@ const LINT_PROBES = [
   'web/src/pages/__sonda__.tsx',
   'web/src/config/__sonda__.ts',
   'web/src/nova-pasta/__sonda__.tsx',
+  'web/src/api/__sonda__.ts',
 ]
 // Regras obrigatórias: [regra do ESLint, regra do enunciado, escopo (prefixos de caminho)].
 const LINT_REQUIRED = [
@@ -42,7 +43,16 @@ const LINT_REQUIRED = [
   ['@typescript-eslint/no-explicit-any', 'G2', ['api/', 'web/']],
   ['@typescript-eslint/ban-ts-comment', 'G2', ['api/', 'web/']],
   ['balcao/g5-env-access', 'G5', ['api/src/', 'web/src/']],
+  // Regras próprias (Passo 11). A exceção de cada uma é uma opção da própria regra; ampliá-la
+  // desligaria a regra para uma parte do escopo, por isso as opções são conferidas por igualdade.
+  ['balcao/b1-valor-de-instancia-fixo', 'B1', ['api/src/', 'web/src/']],
+  ['balcao/b3-rede-fora-da-camada-api', 'B3', ['web/src/']],
 ]
+// Opções exigidas das regras próprias (exatamente estas; docs/specifications/gates/B1.md e B3.md).
+const LINT_OPTIONS = {
+  'balcao/b1-valor-de-instancia-fixo': { scope: ['api/src', 'web/src'], allow: ['api/src/config', 'web/src/config'] },
+  'balcao/b3-rede-fora-da-camada-api': { scope: 'web/src', allow: ['web/src/api', 'web/src/config'] },
+}
 const sev = (v) => {
   const s = Array.isArray(v) ? v[0] : v
   return s === 'error' || s === 2 ? 2 : s === 'warn' || s === 1 ? 1 : 0
@@ -77,6 +87,9 @@ async function checkEslint(rules) {
         if (opts.vars && opts.vars !== 'all') problem(rule, 'eslint.config.mjs', `${probe}: ${name} precisa de vars: "all"`)
         if (opts.args === 'none') problem(rule, 'eslint.config.mjs', `${probe}: ${name} com args: "none"`)
       }
+      if (LINT_OPTIONS[name] && JSON.stringify(opts) !== JSON.stringify(LINT_OPTIONS[name])) {
+        problem(rule, 'eslint.config.mjs', `${probe}: ${name} com opções ${JSON.stringify(opts)} (exigidas: ${JSON.stringify(LINT_OPTIONS[name])}; escopo ou exceção alterados)`)
+      }
       if (name === '@typescript-eslint/no-explicit-any' && opts.ignoreRestArgs) problem(rule, 'eslint.config.mjs', `${probe}: ${name} com ignoreRestArgs`)
       if (name === '@typescript-eslint/ban-ts-comment') {
         for (const d of ['ts-expect-error', 'ts-ignore', 'ts-nocheck']) {
@@ -95,6 +108,14 @@ async function checkEslint(rules) {
     ['G5', 'web/src/__canario__.ts', 'export const u = import.meta.env.VITE_X\n', ['balcao/g5-env-access']],
     ['G5', 'api/src/config/__canario__.ts', 'export const a = process.env.X\n', [], ['balcao/g5-env-access']],
     ['G5', 'web/src/config/__canario__.ts', 'export const u = import.meta.env.VITE_X\n', [], ['balcao/g5-env-access']],
+    // B1: valor fixo em cada aplicação e em pasta nova; o mesmo valor em config/ não acusa.
+    ['B1', 'web/src/pages/__canario__.tsx', "export const u = 'http://localhost:4000/api'\n", ['balcao/b1-valor-de-instancia-fixo']],
+    ['B1', 'api/src/nova-pasta/__canario__.ts', "export const d = '/tmp/canario'\nexport const b = 'postgres://u@h/db'\napp.listen(4000)\n", ['balcao/b1-valor-de-instancia-fixo']],
+    ['B1', 'api/src/config/__canario__.ts', "export const u = 'http://localhost:4000'\n", [], ['balcao/b1-valor-de-instancia-fixo']],
+    // B3: fetch e storage fora da camada; os mesmos dentro de web/src/api/ não acusam.
+    ['B3', 'web/src/pages/__canario__.tsx', "export const f = () => window.fetch('/x')\nexport const t = () => localStorage.getItem('t')\n", ['balcao/b3-rede-fora-da-camada-api']],
+    ['B3', 'web/src/nova-pasta/__canario__.ts', "import { API_URL } from '../config/env'\nexport const u = API_URL\n", ['balcao/b3-rede-fora-da-camada-api']],
+    ['B3', 'web/src/api/__canario__.ts', "export const f = () => fetch('/x')\nexport const t = () => localStorage.getItem('t')\n", [], ['balcao/b3-rede-fora-da-camada-api']],
   ]
   for (const [rule, probe, code, must, mustNot = []] of canaries) {
     if (!rules.includes(rule)) continue
@@ -119,7 +140,15 @@ async function checkEslint(rules) {
 // em <tmp> com UMA violação de cada regra escrita como import só de tipo ou de pacote não
 // instalado (os casos mais fáceis de perder por configuração). O dependency-cruiser roda com a
 // MESMA configuração da cópia; se alguma regra não disparar no canário, ela está desligada.
-const DC_RULES = { G4: 'g4-', G6: 'g6-', G7: 'g7-', G8: 'g8-', G9: 'g9-' }
+const DC_RULES = { G4: 'g4-', G6: 'g6-', G7: 'g7-', G8: 'g8-', G9: 'g9-', B2: 'b2-' }
+// B2 (Passo 11): as três regras com escopo exato. Ampliar pathNot (ex.: tirar services/ da origem)
+// ou trocar preCompilationOnly desligaria a regra para parte do código sem nenhum aviso.
+const B2_ORIGIN = { path: '^api/src/', pathNot: ['^api/src/repositories/', '^api/src/http/'] }
+const B2_EXPECTED = {
+  'b2-prisma-fora-dos-repositorios': { from: B2_ORIGIN, preCompilationOnly: false },
+  'b2-repositorio-concreto-fora-da-composicao': { from: { path: '^api/src/', pathNot: [...B2_ORIGIN.pathNot, '^api/src/composition\\.ts$', '^api/src/jobs/[^/]+\\.ts$'] }, preCompilationOnly: false },
+  'b2-conexao-fora-dos-repositorios': { from: B2_ORIGIN, preCompilationOnly: undefined },
+}
 const DC_CANARY = {
   G4: {
     files: {
@@ -146,6 +175,21 @@ const DC_CANARY = {
     },
     expect: [['web/src/canario-g8.ts', 1]],
   },
+  // B2: job com PrismaClient, serviço com repositório concreto e job com o módulo de conexão são
+  // acusados; import type (do repositório e do @prisma/client) e a raiz de composição não.
+  B2: {
+    files: {
+      'api/src/jobs/canario-b2-job.ts': "import { PrismaClient } from '@prisma/client'\nexport const c = new PrismaClient()\n",
+      'api/src/jobs/canario-b2-conexao.ts': "import { prisma } from '../repositories/prisma'\nexport const p = prisma\n",
+      'api/src/jobs/canario-b2-raiz.ts': "import { canarioRepo } from '../repositories/canario-b2-repo'\nexport const r = canarioRepo\n",
+      'api/src/services/canario-b2-servico.ts': "import { canarioRepo } from '../repositories/canario-b2-repo'\nexport const s = canarioRepo\n",
+      'api/src/domain/canario-b2-tipo.ts': "import type { Linha } from '../repositories/canario-b2-repo'\nimport type { Modelo } from '@prisma/client'\nexport type D = Linha | Modelo\n",
+      'api/src/repositories/canario-b2-repo.ts': "export const canarioRepo = 1\nexport type Linha = { id: number }\n",
+      'api/src/repositories/prisma.ts': "import { PrismaClient } from '@prisma/client'\nexport const prisma = new PrismaClient()\n",
+    },
+    expect: [['api/src/jobs/canario-b2-job.ts', 1], ['api/src/jobs/canario-b2-conexao.ts', 1], ['api/src/services/canario-b2-servico.ts', 1]],
+    none: ['api/src/domain/canario-b2-tipo.ts', 'api/src/jobs/canario-b2-raiz.ts', 'api/src/repositories/canario-b2-repo.ts'],
+  },
   G9: {
     files: {
       'api/src/services/canario-ciclo-a.ts': "import { b } from './canario-ciclo-b'\nexport const a = (): number => b() + 1\n",
@@ -163,7 +207,10 @@ async function checkDepcruise(rules, tmp) {
   const cfg = requireRoot(file)
   checked++
   const o = cfg.options || {}
-  if (o.tsPreCompilationDeps !== true) problem(rules.join(','), '.dependency-cruiser.cjs', `options.tsPreCompilationDeps precisa ser true (está ${JSON.stringify(o.tsPreCompilationDeps)}): sem isso imports só de tipo somem do grafo`)
+  // 'specify' (Passo 11, B2): imports de tipo ficam no grafo marcados com preCompilationOnly.
+  // false apaga os imports de tipo (G4/G6/G8/G9 deixam de vê-los); true apaga a marcação de que a
+  // B2 precisa para separar runtime de tipo (a B2 passaria a acusar "import type" legítimo).
+  if (o.tsPreCompilationDeps !== 'specify') problem(rules.join(','), '.dependency-cruiser.cjs', `options.tsPreCompilationDeps precisa ser 'specify' (está ${JSON.stringify(o.tsPreCompilationDeps)}): false tira imports só de tipo do grafo; true tira a marcação preCompilationOnly usada pela B2`)
   for (const k of ['exclude', 'includeOnly', 'focus', 'reaches', 'highlight', 'knownViolations', 'collapse', 'moduleSystems']) {
     if (o[k] !== undefined) problem(rules.join(','), '.dependency-cruiser.cjs', `options.${k} não é permitido (remove arquivos ou dependências da análise; "exclude" de node_modules apaga as arestas para pacotes)`)
   }
@@ -180,7 +227,17 @@ async function checkDepcruise(rules, tmp) {
       if (r.severity !== 'error') problem(rule, '.dependency-cruiser.cjs', `${r.name}: severity precisa ser "error" (está ${JSON.stringify(r.severity)})`)
       const to = r.to || {}
       if (to.dependencyTypesNot || to.dependencyTypes) problem(rule, '.dependency-cruiser.cjs', `${r.name}: filtro de dependencyTypes deixaria formas de import de fora (tipo, require, import())`)
+      if (rule === 'B2') {
+        const exp = B2_EXPECTED[r.name]
+        if (!exp) problem(rule, '.dependency-cruiser.cjs', `${r.name}: regra b2-* desconhecida (esperadas: ${Object.keys(B2_EXPECTED).join(', ')})`)
+        else {
+          if (JSON.stringify(r.from) !== JSON.stringify(exp.from)) problem(rule, '.dependency-cruiser.cjs', `${r.name}: origem ${JSON.stringify(r.from)} difere da especificada ${JSON.stringify(exp.from)}`)
+          if (to.preCompilationOnly !== exp.preCompilationOnly) problem(rule, '.dependency-cruiser.cjs', `${r.name}: to.preCompilationOnly ${JSON.stringify(to.preCompilationOnly)} (esperado ${JSON.stringify(exp.preCompilationOnly)})`)
+          if (to.pathNot) problem(rule, '.dependency-cruiser.cjs', `${r.name}: to.pathNot reduz o destino da regra`)
+        }
+      }
     }
+    if (rule === 'B2') for (const name of Object.keys(B2_EXPECTED)) if (!mine.some((r) => r.name === name)) problem(rule, '.dependency-cruiser.cjs', `regra ${name} ausente`)
   }
   // Canário com a MESMA configuração.
   if (!tmp) return
@@ -207,6 +264,10 @@ async function checkDepcruise(rules, tmp) {
     for (const [from, n] of DC_CANARY[rule].expect) {
       const got = v.filter((x) => String(x.rule?.name || '').startsWith(DC_RULES[rule]) && (x.from === from || (x.cycle || []).some((c) => (c.name || c) === from))).length
       if (got < n) problem(rule, '.dependency-cruiser.cjs', `canário: a regra ${DC_RULES[rule]}* acusou ${got} de ${n} violação(ões) plantada(s) em ${from} (regra desligada ou enfraquecida)`)
+    }
+    for (const from of DC_CANARY[rule].none || []) {
+      const got = v.filter((x) => String(x.rule?.name || '').startsWith(DC_RULES[rule]) && x.from === from)
+      if (got.length) problem(rule, '.dependency-cruiser.cjs', `canário: ${got.map((x) => x.rule.name).join(', ')} acusou ${from}, que a regra permite (import só de tipo ou raiz de composição): tsPreCompilationDeps ou preCompilationOnly alterados?`)
     }
   }
 }

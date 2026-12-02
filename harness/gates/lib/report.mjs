@@ -6,6 +6,7 @@
 //     analisado (o kit procura o ID e o arquivo na mesma linha e conta as regras citadas);
 //   - sem cores (o kit remove ANSI, mas agentes e logs leem melhor texto puro).
 import { STATUS } from './results.mjs'
+import { OWN_RULE_RE } from './catalog.mjs'
 
 const pad = (s, n) => (s.length >= n ? s : s + ' '.repeat(n - s.length))
 const secs = (ms) => `${(ms / 1000).toFixed(1)}s`
@@ -24,9 +25,13 @@ export function catalogErrors(write, errors) {
   write('  Como resolver .. corrija harness/gates/registry.mjs (contrato em docs/gates/02-gate-execution-contract.md)')
 }
 
+// Regra própria = ID B<n> (OWN_RULE_RE), exigida ou não; "oficiais" = as demais.
+const isOwn = (id) => OWN_RULE_RE.test(id)
+
 export function listCatalog(write, { rules, units }, official) {
-  const own = rules.filter((r) => !official.includes(r.id)).length
-  write(`Catálogo .... ${rules.length} regra(s) (${rules.length - own} oficiais, ${own} próprias) · ${units.length} unidade(s) de execução`)
+  const own = rules.filter((r) => isOwn(r.id)).length
+  const ownRequired = official.filter(isOwn).length
+  write(`Catálogo .... ${rules.length} regra(s) (${rules.length - own} oficiais, ${own} próprias${ownRequired ? `, ${ownRequired} próprias obrigatórias` : ''}) · ${units.length} unidade(s) de execução`)
   write('')
   write('-- Regras --')
   for (const r of rules) {
@@ -118,10 +123,12 @@ export function summary(write, { rules, units, official, plan, unitResults, over
   const c = overall.counts
   const ran = [...unitResults.values()].filter((u) => u.ran).length
   const implemented = rules.filter((r) => r.units.length > 0).length
-  const own = rules.filter((r) => !official.includes(r.id)).length
+  const own = rules.filter((r) => isOwn(r.id)).length
+  const ownRequired = official.filter(isOwn)
   write('')
   write('-- Resumo --')
-  write(`  Regras oficiais exigidas (G1–G10) ....... ${official.length}`)
+  write(`  Regras oficiais exigidas (G1–G10) ....... ${official.length - ownRequired.length}`)
+  if (ownRequired.length) write(`  Regras próprias exigidas ................ ${ownRequired.length} (${ownRequired.join(', ')})`)
   write(`  Regras registradas no catálogo .......... ${rules.length} (próprias: ${own})`)
   write(`  Regras implementadas .................... ${implemented}`)
   write(`  Regras no escopo desta execução ......... ${c.expected}`)

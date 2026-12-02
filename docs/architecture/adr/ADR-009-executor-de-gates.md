@@ -77,3 +77,7 @@ Hipóteses confirmadas: o kit aceita o comando sem interação e o executor não
 ## Atualização do Passo 8 (2026-12-02)
 
 O executor não mudou. O catálogo passou a ter 10 unidades reais (inclusive três unidades de integridade `config-*`, que usam o contrato existente de `tool.script`). Tempo medido da execução integral sequencial: ~9–10 s no container, o que mantém a execução sequencial (Q-47) sem necessidade de paralelismo.
+
+## Atualização do Passo 11 (2026-12-02)
+
+O executor passou a exigir as regras próprias selecionadas além de G1–G10: `REQUIRED_RULES = [...OFFICIAL_RULES, ...REQUIRED_OWN_RULES]` com `REQUIRED_OWN_RULES = ['B1','B2','B3']` ([`lib/catalog.mjs`](../../../harness/gates/lib/catalog.mjs)). Regra própria ausente do catálogo → `ERRO [catálogo]` (código 2, mensagem cita ADR-016); regra `pending` → `INCOMPLETO` (código 2). O resumo mostra "Regras próprias exigidas ..... 3 (B1, B2, B3)". Os adaptadores mapeiam `balcao/b<n>-…` e `b<n>-…` para `B<n>`; nome sem prefixo continua erro. DEC-P11-01: regra sem achados numa unidade compartilhada que reprovou aparece `PASS` (EXEC-032). Testes: EXEC-031, EXEC-032; `test:gates` 79/79.

@@ -93,3 +93,8 @@ Denominador: 37 IDs (os 35 do backlog do Passo 8 + VIO-042 e VIO-043, resolvidos
 | REM-08 (final) | **0** | **0** | **37** | 0 | **todas** | **10/10** |
 
 Percentual de resolução: 37 / 37 = **100%**. Falsos positivos confirmados: 0. Regressões funcionais introduzidas: 0. Linhas novas introduzidas pela correção e corrigidas na mesma unidade: 2 (OC-P9-01).
+
+
+## Atualização do Passo 11 (2026-12-02)
+
+VIO-041 e a parte de rede/sessão da VIO-047 foram corrigidas como violações das regras próprias B2 e B3 ([gates/custom/04](../gates/custom/04-remediation-and-regression.md)).

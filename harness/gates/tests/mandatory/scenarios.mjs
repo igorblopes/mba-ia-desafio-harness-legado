@@ -534,7 +534,8 @@ export const scenarios = [
     rules: ['G4'],
     kind: 'err',
     title: 'tsPreCompilationDeps desligado (imports de tipo sumiriam) → ERROR',
-    edit: { '.dependency-cruiser.cjs': (t) => t.replace(/^(\s*)tsPreCompilationDeps: true,$/m, '$1tsPreCompilationDeps: false,') },
+    // Passo 11: o valor oficial passou de true para 'specify' (B2); o cenário continua pondo false.
+    edit: { '.dependency-cruiser.cjs': (t) => t.replace(/^(\s*)tsPreCompilationDeps: [^,\n]+,$/m, '$1tsPreCompilationDeps: false,') },
     expectStatus: 'ERROR',
     expectText: /tsPreCompilationDeps/,
   },

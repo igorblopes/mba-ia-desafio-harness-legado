@@ -83,3 +83,16 @@ As dez regras estão `implemented`, cada uma com unidade real. O estado do Passo
 | G10 | `knip-api`, `knip-web`, `config-knip` | knip 6.50.0 | Implementado | 14, kit 3/3 | FAIL |
 
 Ordem das unidades no catálogo: `tsc-api`, `tsc-web`, `eslint`, `config-eslint`, `vitest-api`, `depcruise`, `config-depcruise`, `knip-api`, `knip-web`, `config-knip`. Unidades de integridade (`config-*`) usam `tool.script` e o adaptador `adapters/config.mjs`: problema de configuração → ERROR das regras que alimentam.
+
+## 8. Estado oficial no Passo 11 (2026-12-02)
+
+Treze regras, todas `implemented`; o executor exige G1–G10 **e** B1–B3 (`REQUIRED_RULES`). Execução integral: APROVADO, código 0, 13 de 13 regras PASS (EVD-P11-201).
+
+| Regra | Unidade(s) | Ferramenta | Implementação | Validação | Execução integral |
+|---|---|---|---|---|---|
+| G1–G10 | como no §7 | como no §7 | Implementado | `test:mandatory` 131/131, kit 19/19 | PASS (Passo 9 em diante) |
+| B1 | `eslint`, `config-eslint` | eslint 10.16.0 + `balcao/b1-valor-de-instancia-fixo` | Implementado | 22 cenários, RuleTester 26, B1-COP-001, exemplos 2/2 | PASS |
+| B2 | `depcruise`, `config-depcruise` | dependency-cruiser 18.9.0, `b2-*`, `'specify'` | Implementado | 20 cenários, B2-COP-001, exemplos 2/2 | PASS (após corrigir o worker) |
+| B3 | `eslint`, `config-eslint` | eslint 10.16.0 + `balcao/b3-rede-fora-da-camada-api` | Implementado | 17 cenários, RuleTester 21, B3-COP-001, exemplos 2/2 | PASS (após corrigir a página de detalhe) |
+
+Unidades (inalteradas em número, 10): `eslint` e `config-eslint` alimentam G2, G5, B1, B3; `depcruise` e `config-depcruise` alimentam G4, G6–G9, B2. Detalhe: [gates/custom](custom/01-custom-gates-overview.md).

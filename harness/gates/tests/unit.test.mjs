@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, test } from 'node:test'
-import { OFFICIAL_RULES, compareRuleIds, planRun, validateCatalog } from '../lib/catalog.mjs'
+import { OFFICIAL_RULES, REQUIRED_OWN_RULES, REQUIRED_RULES, compareRuleIds, planRun, validateCatalog } from '../lib/catalog.mjs'
 import { resolveContext } from '../lib/context.mjs'
 import { parseArgs } from '../lib/engine.mjs'
 import { runProcess } from '../lib/process.mjs'
@@ -109,10 +109,11 @@ describe('catálogo (Gate Registry + validação)', () => {
     assert.equal(e.filter((x) => x.includes('id inválido')).length, 2)
     assert.ok(!e.some((x) => x.includes('B99')))
   })
-  test('EXEC-029 catálogo OFICIAL: G1..G10 registradas e IMPLEMENTADAS por unidades reais (Passo 8)', () => {
-    const v = validateCatalog({ rules: registry.rules, units: registry.units }, { root: repoRoot, official: OFFICIAL_RULES })
+  test('EXEC-029 catálogo OFICIAL: G1..G10 e B1..B3 registradas e IMPLEMENTADAS por unidades reais (Passos 8 e 11)', () => {
+    assert.deepEqual(REQUIRED_RULES, [...OFFICIAL_RULES, 'B1', 'B2', 'B3'])
+    const v = validateCatalog({ rules: registry.rules, units: registry.units }, { root: repoRoot, official: REQUIRED_RULES })
     assert.deepEqual(v.errors, [])
-    assert.deepEqual(v.rules.map((r) => r.id), OFFICIAL_RULES)
+    assert.deepEqual(v.rules.map((r) => r.id), REQUIRED_RULES)
     assert.ok(v.rules.every((r) => r.status === 'implemented' && r.units.length > 0), 'toda regra oficial precisa de ao menos uma unidade')
     // Nenhuma unidade fictícia: ou é uma ferramenta instalada (package/bin) ou um script versionado
     // do próprio harness (harness/gates/checks/); nunca as ferramentas de teste do Passo 7.
@@ -120,6 +121,20 @@ describe('catálogo (Gate Registry + validação)', () => {
       if (u.tool.script) assert.match(u.tool.script, /^harness\/gates\/checks\/[a-z-]+\.mjs$/, u.id)
       else assert.ok(['typescript', 'eslint', 'vitest', 'knip'].includes(u.tool.package), `${u.id}: ${u.tool.package}`)
       assert.ok(!JSON.stringify(u.args).includes('--fix'), `${u.id} não pode corrigir código`)
+    }
+  })
+  test('EXEC-031 completude das regras próprias (Passo 11): tirar B1..B3 do catálogo oficial ou deixá-las pending nunca aprova', () => {
+    for (const id of REQUIRED_OWN_RULES) {
+      const rules = registry.rules.filter((r) => r.id !== id)
+      const units = registry.units.map((u) => ({ ...u, rules: u.rules.filter((x) => x !== id) }))
+      const e = validateCatalog({ rules, units }, { root: repoRoot, official: REQUIRED_RULES }).errors
+      assert.ok(e.some((x) => x.startsWith('[omissão]') && x.includes(`regra própria obrigatória ${id} ausente`)), `${id}: ${e.join(' | ')}`)
+      // Declarada mas sem unidade (pending): catálogo válido, porém a regra fica NOT IMPLEMENTED
+      // e o resultado integral é INCOMPLETO (código 2), nunca APROVADO.
+      const pend = validateCatalog({ rules: registry.rules.map((r) => (r.id === id ? { ...r, status: 'pending' } : r)), units }, { root: repoRoot, official: REQUIRED_RULES })
+      assert.deepEqual(pend.errors, [])
+      const rr = aggregateRules(pend.rules, pend.rules.map((r) => r.id), new Map(pend.units.map((u) => [u.id, { status: STATUS.PASS, findings: [] }])))
+      assert.deepEqual([overallResult(rr, REQUIRED_RULES).verdict, overallResult(rr, REQUIRED_RULES).exitCode], ['INCOMPLETO', 2])
     }
   })
   test('ordem natural dos IDs e não limitada a dez regras', () => {
@@ -299,6 +314,15 @@ describe('classificação, consolidação e código de saída', () => {
     const rr = aggregateRules(rules.slice(0, 2), ['X1'], res({ u1: pass }))
     assert.equal(rr[1].status, STATUS.SKIPPED)
     assert.equal(overallResult(rr, ['X1']).exitCode, 0)
+  })
+  test('EXEC-032 unidade compartilhada em FAIL: só a regra com achados reprova; as demais da unidade ficam PASS (Passo 11)', () => {
+    const shared = [{ ...rules[0], units: ['u'] }, { ...rules[1], units: ['u'] }]
+    const rr = aggregateRules(shared, ['X1', 'X2'], res({ u: { status: STATUS.FAIL, findings: [{ rule: 'X2', file: 'b', detail: '' }] } }))
+    assert.deepEqual(rr.map((r) => r.status), [STATUS.PASS, STATUS.FAIL])
+    assert.deepEqual([overallResult(rr, ['X1', 'X2']).verdict, overallResult(rr, ['X1', 'X2']).exitCode], ['REPROVADO', 1])
+    // ERROR na unidade compartilhada continua tirando a verificação de todas as regras dela.
+    const er = aggregateRules(shared, ['X1', 'X2'], res({ u: { status: STATUS.ERROR, findings: [] } }))
+    assert.deepEqual(er.map((r) => r.status), [STATUS.ERROR, STATUS.ERROR])
   })
   test('lista final: uma linha por (regra, arquivo, detalhe), sem duplicatas, ordem G1<G2<G10<B1', () => {
     const f = (rule, file, detail = '') => ({ rule, file, detail })

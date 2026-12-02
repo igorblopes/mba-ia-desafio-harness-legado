@@ -27,7 +27,7 @@ Esse único comando, sem nenhum passo antes:
 
 1. confere os pré-requisitos e a configuração;
 2. cria `api/.env` a partir de `api/.env.example` (ou só corrige as chaves que ele gerencia, preservando as suas);
-3. instala as dependências de `api/` e `web/` com `npm ci` (nunca `npm install`; os lockfiles não mudam), só quando necessário;
+3. instala as dependências de `api/` e `web/` com `npm ci` (nunca `npm install`; os lockfiles não mudam), só quando necessário, e ativa o hook de pre-commit do repositório ([Hook de pre-commit](#hook-de-pre-commit));
 4. sobe o Postgres 16 (`docker compose`, publicado só em `127.0.0.1`) e espera ele ficar saudável;
 5. aplica as migrations, cria e migra o banco de testes (`<banco>_test`) e roda a seed (que pode rodar quantas vezes for preciso);
 6. sobe a API, o worker de triagem e o front em segundo plano e só diz `READY` depois que cada um responde e o front é aceito pela API (CORS);
@@ -108,6 +108,8 @@ npm run gates -- --list          # catálogo: regras, estado e ferramentas
 npm run gates -- --only G1,G2    # execução parcial, sempre rotulada como tal
 npm run test:gates               # testes do próprio executor
 npm run test:mandatory           # efetividade de G1–G10 (131 cenários numa cópia descartável)
+npm run test:custom              # efetividade de B1–B3 (59 cenários + duas cópias concorrentes)
+npm run gates:exemplos           # os seis exemplos de violação de B1–B3, julgados pelo kit-gates/verificar.sh
 ```
 
 Códigos: `0` aprovado, `1` violações, `2` incompleto ou erro operacional (ferramenta ausente, configuração inválida, regra não implementada), `130`/`143` interrompido. O comando não instala nada, não altera arquivos e não precisa do ambiente no ar.
@@ -124,10 +126,31 @@ Códigos: `0` aprovado, `1` violações, `2` incompleto ou erro operacional (fer
 | G8 | `web/` não importa `api/` | dependency-cruiser | `.dependency-cruiser.cjs` |
 | G9 | Nenhum import circular em `api/src` e `web/src` | dependency-cruiser | `.dependency-cruiser.cjs` |
 | G10 | Nenhum arquivo, export ou dependência sem uso | knip 6.50.0 | `api/knip.json`, `web/knip.json` |
+| B1 | Nenhum endereço, porta, URL de banco ou pasta de dados fixo fora de `api/src/config/` e `web/src/config/` | ESLint, regra local `balcao/b1-valor-de-instancia-fixo` | `eslint.config.mjs` |
+| B2 | Só `api/src/repositories/` acessa o banco; repositórios concretos só em `api/src/composition.ts` e nas entradas de `api/src/jobs/` | dependency-cruiser, regras `b2-*` | `.dependency-cruiser.cjs` |
+| B3 | Rede (`fetch`, clientes HTTP, WebSocket…), sessão (`localStorage`) e `API_URL` do front só em `web/src/api/` | ESLint, regra local `balcao/b3-rede-fora-da-camada-api` | `eslint.config.mjs` |
 
 As ferramentas novas são devDependencies da raiz e entram com `npm run up` (ou `npm ci` na raiz). Comentários `eslint-disable` e `@ts-ignore` não têm efeito, e a cada execução o comando confere que nenhuma configuração foi desligada ou enfraquecida: se foi, o resultado é erro (código 2), nunca aprovação.
 
-**Estado atual:** as dez regras estão implementadas e validadas, e o código as respeita: `npm run gates` termina `APROVADO`, com código 0, e o `kit-gates/` barra as 19 violações com a linha de base verde. As violações antigas foram corrigidas no código, sem mexer nas regras; o que mudou e por quê está em [`docs/remediation/`](docs/remediation/12-remediation-summary.md). Detalhes dos gates em [`docs/gates/mandatory/`](docs/gates/mandatory/01-mandatory-gates-overview.md).
+**Estado atual:** as dez regras obrigatórias e as três próprias (B1–B3) estão implementadas e validadas, e o código as respeita: `npm run gates` termina `APROVADO`, com código 0, e o `kit-gates/` barra as 19 violações com a linha de base verde. As violações antigas foram corrigidas no código, sem mexer nas regras ([`docs/remediation/`](docs/remediation/12-remediation-summary.md); as das regras próprias em [`docs/gates/custom/04`](docs/gates/custom/04-remediation-and-regression.md)). Detalhes: [`docs/gates/mandatory/`](docs/gates/mandatory/01-mandatory-gates-overview.md) e [`docs/gates/custom/`](docs/gates/custom/01-custom-gates-overview.md).
+
+### Gates próprios
+
+Além de G1–G10, o comando oficial exige três regras do Balcão (B1, B2, B3), escolhidas a partir de problemas reais deste repositório ([por quê](docs/gates/custom/01-custom-gates-overview.md)). Elas rodam nas mesmas execuções do ESLint e do dependency-cruiser e aparecem na lista final como `B1 <arquivo>`, `B2 <arquivo>`, `B3 <arquivo>`. Se uma delas for desligada, enfraquecida ou removida do catálogo, o resultado é erro (código 2), nunca aprovação.
+
+**Como demonstrar uma violação** (cada exemplo está versionado em [`harness/violacoes/`](harness/violacoes/); passo a passo completo e saídas esperadas em [`docs/gates/custom/06`](docs/gates/custom/06-violation-demonstrations.md)). Com o `git status` limpo e `npm run gates` aprovado:
+
+| Regra | Introduzir a violação | Resultado de `npm run gates` | Restaurar |
+|---|---|---|---|
+| B1 | `cp harness/violacoes/B1-a-url-fixa-no-front/arquivos/web/src/api/relatorio-url.ts.modelo web/src/api/relatorio-url.ts` (uma URL `http://localhost:4000/...` fixa no front) | código 1, linha `B1 web/src/api/relatorio-url.ts` | `rm web/src/api/relatorio-url.ts` |
+| B2 | `cp harness/violacoes/B2-a-job-com-prisma/arquivos/api/src/jobs/contagem-falhas.ts.modelo api/src/jobs/contagem-falhas.ts` (um job que abre o próprio `PrismaClient`) | código 1, linha `B2 api/src/jobs/contagem-falhas.ts` | `rm api/src/jobs/contagem-falhas.ts` |
+| B3 | `cp harness/violacoes/B3-a-fetch-na-pagina/arquivos/web/src/pages/ExportarPage.tsx.modelo web/src/pages/ExportarPage.tsx` (uma página com `fetch` e `API_URL`) | código 1, linha `B3 web/src/pages/ExportarPage.tsx` | `rm web/src/pages/ExportarPage.tsx` |
+
+Cada arquivo novo também gera uma linha `G10` (arquivo sem uso); a linha da regra própria é a que demonstra a regra. Depois de restaurar, `npm run gates` volta a `APROVADO`, código 0. Para rodar os seis exemplos de uma vez, com o juiz do próprio kit: `npm run gates:exemplos`.
+
+### Hook de pre-commit
+
+`npm run up` ativa o hook (`git config core.hooksPath .githooks`; vale para o clone e para todas as worktrees). A cada `git commit`, [`.githooks/pre-commit`](.githooks/pre-commit) roda `node harness/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,B1,B2,B3` — inclui **G1 (tipo)** e **G2 (lint, que pega variável sem uso)** — e bloqueia o commit se algo falhar. Testes (G3) e código sem uso (G10) ficam para `npm run gates` antes de publicar. O hook analisa a árvore de trabalho inteira. Ele precisa estar versionado como executável: se for adicionado a partir do Windows, rode `git update-index --chmod=+x .githooks/pre-commit`.
 
 ## Problemas comuns
 

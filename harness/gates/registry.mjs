@@ -39,6 +39,11 @@ export const rules = [
   { id: 'G8', title: 'Front não importa arquivos de api/', spec: spec('G8'), status: 'implemented' },
   { id: 'G9', title: 'Nenhum import circular em api/src e web/src', spec: spec('G9'), status: 'implemented' },
   { id: 'G10', title: 'Nenhum arquivo, export ou dependência sem uso em api/ e web/', spec: spec('G10'), status: 'implemented' },
+  // Regras próprias (Passo 10, ADR-016; implementadas no Passo 11). Obrigatórias no veredito:
+  // o conjunto exigido (G1–G10 + B1–B3) fica fixo em lib/catalog.mjs (REQUIRED_RULES).
+  { id: 'B1', title: 'Sem valor de instância fixo (endereço, porta, URL de banco, pasta de dados) fora de config/', spec: spec('B1'), status: 'implemented' },
+  { id: 'B2', title: 'Banco só pelos repositórios, ligados nas raízes de composição', spec: spec('B2'), status: 'implemented' },
+  { id: 'B3', title: 'Rede, sessão e endereço da API do front só em web/src/api/', spec: spec('B3'), status: 'implemented' },
 ]
 
 // Unidades de execução (Passo 8). Cada uma: ferramenta LOCAL da cópia (campo `bin` do pacote),
@@ -68,10 +73,11 @@ export const units = [
     timeoutMs: 180_000,
     parse: parseTsc,
   },
-  // G2 (8.2) e G5 (8.5) — uma execução do ESLint; o adaptador separa as regras pelo ruleId.
+  // G2 (8.2), G5 (8.5) e as próprias B1 e B3 (Passo 11) — uma execução do ESLint; o adaptador
+  // separa as regras pelo ruleId (balcao/g5-* → G5, balcao/b<n>-* → B<n>, o resto → G2).
   {
     id: 'eslint',
-    rules: ['G2', 'G5'],
+    rules: ['G2', 'G5', 'B1', 'B3'],
     tool: { package: 'eslint', bin: 'eslint', from: '.' },
     args: ['--config', 'eslint.config.mjs', '--max-warnings', '0', '--format', 'json', '--output-file', '{tmp}/eslint.json', 'api', 'web'],
     cwd: '.',
@@ -80,12 +86,13 @@ export const units = [
     timeoutMs: 300_000,
     parse: parseEslint,
   },
-  // Integridade da configuração do ESLint (regras em "error", nada ignorado, supressões sem efeito).
+  // Integridade da configuração do ESLint (regras em "error", nada ignorado, supressões sem efeito;
+  // opções exatas e canário das próprias B1 e B3).
   {
     id: 'config-eslint',
-    rules: ['G2', 'G5'],
+    rules: ['G2', 'G5', 'B1', 'B3'],
     tool: { script: 'harness/gates/checks/config-integrity.mjs' },
-    args: ['eslint', 'G2,G5'],
+    args: ['eslint', 'G2,G5,B1,B3'],
     cwd: '.',
     requires: ['eslint.config.mjs'],
     timeoutMs: 120_000,
@@ -103,11 +110,12 @@ export const units = [
     timeoutMs: 300_000,
     parse: parseVitest,
   },
-  // G4 (8.4), G6–G9 (8.6–8.9) — uma execução do dependency-cruiser sobre api/ e web/ inteiros
+  // G4 (8.4), G6–G9 (8.6–8.9) e a própria B2 (Passo 11) — uma execução do dependency-cruiser sobre
+  // api/ e web/ inteiros (o adaptador separa pelo prefixo do nome: g<n>- → G<n>, b<n>- → B<n>)
   // (o invólucro devolve código coerente com o relatório JSON; ver checks/depcruise.mjs).
   {
     id: 'depcruise',
-    rules: ['G4', 'G6', 'G7', 'G8', 'G9'],
+    rules: ['G4', 'G6', 'G7', 'G8', 'G9', 'B2'],
     tool: { script: 'harness/gates/checks/depcruise.mjs' },
     args: ['{tmp}/depcruise.json', '--config', '.dependency-cruiser.cjs', '--no-progress', 'api', 'web'],
     cwd: '.',
@@ -120,9 +128,9 @@ export const units = [
   // canário: um mini-projeto em {tmp} com uma violação de cada regra, analisado com a MESMA config.
   {
     id: 'config-depcruise',
-    rules: ['G4', 'G6', 'G7', 'G8', 'G9'],
+    rules: ['G4', 'G6', 'G7', 'G8', 'G9', 'B2'],
     tool: { script: 'harness/gates/checks/config-integrity.mjs' },
-    args: ['depcruise', 'G4,G6,G7,G8,G9', '{tmp}'],
+    args: ['depcruise', 'G4,G6,G7,G8,G9,B2', '{tmp}'],
     cwd: '.',
     requires: ['.dependency-cruiser.cjs'],
     timeoutMs: 120_000,

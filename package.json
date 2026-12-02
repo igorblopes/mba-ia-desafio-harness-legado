@@ -14,7 +14,9 @@
     "test:isolation": "node harness/env/tests/isolation.mjs",
     "gates": "node harness/gates/run.mjs",
     "test:gates": "node --test harness/gates/tests/unit.test.mjs harness/gates/tests/integration.test.mjs harness/gates/tests/copies.test.mjs",
-    "test:mandatory": "node --test --test-concurrency=1 harness/gates/tests/mandatory.test.mjs"
+    "test:mandatory": "node --test --test-concurrency=1 harness/gates/tests/mandatory.test.mjs",
+    "test:custom": "node --test --test-concurrency=1 harness/gates/tests/custom-rules.test.mjs harness/gates/tests/custom-gates.test.mjs harness/gates/tests/custom-copies.test.mjs",
+    "gates:exemplos": "node harness/validation/run-suite.mjs harness/violacoes"
   },
   "devDependencies": {
     "dependency-cruiser": "18.9.0",

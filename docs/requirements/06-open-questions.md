@@ -286,3 +286,20 @@ Nova questão:
 | <a id="q-p10-01"></a>Q-P10-01 | Aprova as três regras próprias B1 (sem valor de instância fixo fora de `config/`), B2 (banco só pelos repositórios) e B3 (rede do front só em `web/src/api/`)? O brief pede ao menos duas; B3 é a primeira a sair se for preciso reduzir. | [gap-analysis/12](../gap-analysis/12-selected-custom-gates.md) | Médio | Aprovar as três | Não (o Passo 11 começa por B1) | Aberta |
 | <a id="q-p10-02"></a>Q-P10-02 | `it.skip`/`it.todo` devem reprovar como **G3** (correção do gate obrigatório) em vez de virar regra própria, como o Passo 8 sugeriu em Q-P8-01? | GAP-005, [13](../gap-analysis/13-rejected-and-deferred-candidates.md) | Médio | Sim, como G3 | Não (subentrega 11.1 condicional) | Aberta |
 | <a id="q-p10-03"></a>Q-P10-03 | Pode mudar `tsPreCompilationDeps` de `true` para `'specify'` no `.dependency-cruiser.cjs` (config compartilhada com G4/G6–G9), validando com `test:mandatory` 131/131 e kit 19/19? | B2, R-73 | Médio | Sim | Só a 11.3 | Aberta |
+
+## Atualização do Passo 11 (2026-12-02)
+
+Nenhuma das três questões do Passo 10 foi respondida. A implementação seguiu as recomendações e o resultado está registrado para a decisão:
+
+| ID | Situação no Passo 11 | Status |
+|---|---|---|
+| Q-P10-01 | B1, B2 e B3 implementadas, validadas e exigidas pelo executor ([gates/custom](../gates/custom/01-custom-gates-overview.md)). Se alguma for recusada: retirar de `REQUIRED_OWN_RULES`, do catálogo, da configuração e do hook (o brief exige ≥ 2) | Aberta (implementada conforme a recomendação) |
+| Q-P10-02 | **Não implementada** (subentrega 11.1 condicional à aprovação). `it.skip`/`it.todo` continuam não reprovando a G3 (GAP-005) | Aberta |
+| Q-P10-03 | `'specify'` aplicado e validado sozinho (`test:mandatory` 131/131, kit 19/19, EVD-P11-B2-020/021); a integridade exige o valor | Aberta (implementada conforme a recomendação) |
+
+Questões novas:
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p11-01"></a>Q-P11-01 | Aprova DEC-P11-01 (regra sem achados numa unidade compartilhada que reprovou aparece `PASS`; erro operacional continua propagando), antecipada do Passo 15? | OC-P11-01, R-77 | Baixo | Aprovar | Não | Aberta |
+| <a id="q-p11-02"></a>Q-P11-02 | O hook de pre-commit deve rodar também G3 (testes unitários) ou continuar com G1, G2, G4–G9 e B1–B3? (o custo de G3 não foi medido à parte) | ADR-011 | Baixo | Manter sem G3/G10 | Não | Aberta |

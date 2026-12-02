@@ -1,32 +1,24 @@
-import { PrismaClient } from '@prisma/client'
+// Entrada do worker de triagem e sua raiz de composição: liga o repositório de triagem
+// (repositories/) à integração de IA. O banco só é acessado por repositories/ (regra própria B2).
 import { classifyTicket } from '../integrations/ai-client'
 import { workerConfig } from '../config/runtime'
-
-const prisma = new PrismaClient({
-  datasources: { db: { url: workerConfig.databaseUrl } },
-})
+import { disconnectDatabase } from '../repositories/lifecycle'
+import { triageRepository } from '../repositories/triage-repository'
 
 const interval = workerConfig.triageIntervalMs
 
 async function runOnce() {
-  const tickets = await prisma.ticket.findMany({
-    where: { triageStatus: 'pending' },
-    orderBy: { createdAt: 'asc' },
-    take: 10,
-  })
+  const tickets = await triageRepository.pending(10)
 
   for (const ticket of tickets) {
     try {
       const result = await classifyTicket(ticket)
-      await prisma.ticket.update({
-        where: { id: ticket.id },
-        data: { category: result.category, priority: result.priority, triageStatus: 'done' },
-      })
+      await triageRepository.markDone(ticket.id, result)
       console.log(`chamado ${ticket.id} triado: ${result.category}/${result.priority}`)
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err)
       console.log(`falha na triagem do chamado ${ticket.id}: ${message}`)
-      await prisma.ticket.update({ where: { id: ticket.id }, data: { triageStatus: 'failed' } })
+      await triageRepository.markFailed(ticket.id)
     }
   }
 }
@@ -56,7 +48,7 @@ async function shutdown(signal: string) {
   console.log(`worker recebeu ${signal}, encerrando`)
   if (timer) clearTimeout(timer)
   await current
-  await prisma.$disconnect()
+  await disconnectDatabase()
   console.log('worker encerrado')
   process.exit(0)
 }

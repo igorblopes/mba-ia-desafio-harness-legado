@@ -205,10 +205,14 @@ describe('extensibilidade', () => {
 })
 
 describe('comando oficial (run.mjs + registry.mjs)', () => {
-  test('EXEC-029/030 catálogo oficial completo (Passo 8): G1..G10 executadas, resultado = estado real do código', () => {
+  test('EXEC-029/030 catálogo oficial completo (Passos 8 e 11): G1..G10 e B1..B3 executadas, resultado = estado real do código', () => {
     const r = runOfficial([], { timeout: 600_000 })
-    for (let i = 1; i <= 10; i++) assert.doesNotMatch(r.out, new RegExp(`\\[G${i}\\] +NOT IMPLEMENTED`))
-    assert.match(r.out, /Regras implementadas \.+ 10/)
+    for (const id of [...Array.from({ length: 10 }, (_, i) => `G${i + 1}`), 'B1', 'B2', 'B3']) {
+      assert.match(r.out, new RegExp(`\\[${id}\\] +(PASS|FAIL|ERROR|BLOCKED)`), `${id} ausente da tabela de regras`)
+      assert.doesNotMatch(r.out, new RegExp(`\\[${id}\\] +NOT IMPLEMENTED`))
+    }
+    assert.match(r.out, /Regras implementadas \.+ 13/)
+    assert.match(r.out, /Regras próprias exigidas \.+ 3 \(B1, B2, B3\)/)
     assert.match(r.out, /Pendentes \(NOT IMPLEMENTED\) \.+ 0/)
     // Com as dependências instaladas: REPROVADO (1) enquanto houver violações preexistentes
     // (Passo 9) ou APROVADO (0) depois; sem elas: ERRO (2). Nunca INCOMPLETO.
@@ -223,7 +227,7 @@ describe('comando oficial (run.mjs + registry.mjs)', () => {
     assert.equal(r.code, 2)
     assert.match(r.out, /opção desconhecida: --catalog/)
     const env = runOfficial([], { env: { ...process.env, BALCAO_GATES_CATALOG: path.join(root, 'catalogo.mjs') } })
-    assert.match(env.out, /Regras registradas no catálogo \.+ 10/)
+    assert.match(env.out, /Regras registradas no catálogo \.+ 13 \(próprias: 3\)/)
   })
   test('resolve a mesma cópia a partir de qualquer diretório', () => {
     const a = runOfficial([], { cwd: path.join(repoRoot, 'api') })

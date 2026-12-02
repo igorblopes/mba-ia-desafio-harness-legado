@@ -1,0 +1,20 @@
+#!/bin/sh
+# Hook de pre-commit do Balcão (ADR-011). Ativado pela subida (`npm run up` grava
+# core.hooksPath=.githooks na configuração do repositório; vale para todas as worktrees).
+#
+# Bloqueia o commit quando falha qualquer um destes gates (comando oficial, execução parcial):
+#   G1  tipo   — zero erro de tipo (tsc) em api/ e web/
+#   G2  lint   — ESLint sem erro e sem warning (variável sem uso, any, supressões)
+#   G4..G9     — fronteiras da API e do front, imports proibidos, ciclos
+#   B1..B3     — regras próprias: valor de instância fixo, banco fora dos repositórios,
+#                rede do front fora de web/src/api/
+# Ficam para `npm run gates` (integral) antes de publicar: G3 (testes) e G10 (código sem uso,
+# que acusaria trabalho em andamento). Os gates leem a árvore de trabalho, não só o que foi
+# adicionado ao commit.
+node harness/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,B1,B2,B3
+codigo=$?
+if [ "$codigo" -ne 0 ]; then
+  echo ""
+  echo "pre-commit: commit BLOQUEADO pelos gates (código $codigo). Corrija as violações da lista acima e tente de novo."
+  exit 1
+fi

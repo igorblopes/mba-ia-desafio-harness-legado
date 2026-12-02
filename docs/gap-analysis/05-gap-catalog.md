@@ -60,3 +60,19 @@
 | Tratados por gate próprio | 4 gaps → 3 regras (GAP-001 → B1; GAP-002 + GAP-003 → B2; GAP-004 → B3) |
 | Correção de gate obrigatório | 3 (GAP-005, 006, 007) |
 | Outros tratamentos (instrução, teste, aceite, pendência) | 20 |
+
+## Atualização do Passo 11 (2026-12-02)
+
+| Gap | Tratamento | Status |
+|---|---|---|
+| GAP-001 | B1 implementada e validada (0 violações no código) | **Tratado** |
+| GAP-002 | B2 implementada; worker corrigido (VIO-041) | **Tratado** |
+| GAP-003 | B2 (`b2-repositorio-concreto-fora-da-composicao`) | **Tratado** |
+| GAP-004 | B3 implementada; página de detalhe corrigida (VIO-047 residual) | **Tratado** |
+| GAP-005 | Correção da G3 não implementada (Q-P10-02 sem aprovação) | Proposto |
+| GAP-018 | Resumo por regra numa unidade compartilhada corrigido (DEC-P11-01), antecipado do P15 | **Tratado** (aguarda Q-P11-01) |
+| GAP-019 | Cenário G4-ERR-001 generalizado (OC-P11-02); os cenários de B1–B3 plantam os próprios alvos | Parcialmente tratado |
+| GAP-021 | Hook de pre-commit implementado e validado (Fluxo 7) | **Tratado** |
+| GAP-027 | Integridade das regras novas (canários, opções exatas) | **Tratado** |
+
+Demais gaps sem mudança. Limitações remanescentes das regras: [gates/custom/07](../gates/custom/07-known-limitations.md).

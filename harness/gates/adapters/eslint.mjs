@@ -3,6 +3,9 @@
 //
 // Mapeamento por regra da ferramenta (os nomes começam pelo ID, docs/gates/07 §2):
 //   balcao/g5-*                         → G5 (leitura de ambiente fora de config/)
+//   balcao/b<n>-*                       → B<n> (regras próprias, Passo 11: B1 e B3)
+//   balcao/<outro>                      → exceção (regra do plugin sem ID: nada é atribuído
+//                                         a uma regra por adivinhação; a unidade fica ERROR)
 //   qualquer outra (inclusive ruleId null: erro de sintaxe ou comentário de supressão
 //   sem efeito por causa do noInlineConfig) → G2
 // Warning conta como violação (o enunciado exige "sem erro e sem warning").
@@ -16,7 +19,12 @@ import { assertCovered, listFiles, rel } from './scope.mjs'
 export const ESLINT_SCOPE = ['api/src', 'web/src']
 
 export function ruleOf(ruleId) {
-  return typeof ruleId === 'string' && ruleId.startsWith('balcao/g5-') ? 'G5' : 'G2'
+  if (typeof ruleId !== 'string' || !ruleId.startsWith('balcao/')) return 'G2'
+  const m = /^balcao\/([gb])(\d+)-/.exec(ruleId)
+  if (!m) throw new Error(`regra do plugin balcao sem prefixo de gate: "${ruleId}" (use balcao/g<n>-... ou balcao/b<n>-...)`)
+  const id = `${m[1].toUpperCase()}${m[2]}`
+  if (id !== 'G5' && m[1] === 'g') throw new Error(`regra do plugin balcao com ID de gate obrigatório inesperado: "${ruleId}"`)
+  return id
 }
 
 export function parseEslint({ tmp, cwd, root }) {
