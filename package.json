@@ -2,7 +2,7 @@
   "name": "balcao-harness",
   "version": "0.1.0",
   "private": true,
-  "description": "Harness de engenharia do Balcão: comandos operacionais da cópia (subida, derrubada, estado) e testes de ciclo de vida e de isolamento entre cópias.",
+  "description": "Harness de engenharia do Balcão: comandos operacionais da cópia (subida, derrubada, estado), executor central de gates e testes de ciclo de vida, de isolamento entre cópias e do executor.",
   "engines": {
     "node": ">=22.12"
   },
@@ -11,6 +11,8 @@
     "down": "node harness/env/down.mjs",
     "status": "node harness/env/status.mjs",
     "test:env": "node harness/env/tests/lifecycle.mjs",
-    "test:isolation": "node harness/env/tests/isolation.mjs"
+    "test:isolation": "node harness/env/tests/isolation.mjs",
+    "gates": "node harness/gates/run.mjs",
+    "test:gates": "node --test harness/gates/tests/unit.test.mjs harness/gates/tests/integration.test.mjs harness/gates/tests/copies.test.mjs"
   }
 }

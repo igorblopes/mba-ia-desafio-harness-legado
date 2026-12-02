@@ -137,3 +137,23 @@ Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
 | R-57 | Consumo de recursos com várias cópias (um Postgres + 3 processos Node por cópia) | Passo 6 | Média | Baixo | Baixa | RO-05 | Medido: 3 cópias simultâneas sem falha no container de validação; `down` libera tudo | — | Aceito |
 | R-58 | Porta definida por variável ficar gravada e reaparecer sem a variável | Passo 6 (OC-P6-01) | — | Baixo | Baixa | RO-01 | Corrigido: porta de origem "variável" não é reutilizada | — | Fechado (corrigido) |
 | R-59 | Docker Desktop (WSL) publica portas no Windows: teste de porta no Linux não vê processos do Windows | Passo 6 | Média | Baixo | Baixa | RO-01, RT-08 | Colisão tratada no `compose up` ("Ports are not available") com realocação | Igor (Q-27) | Aberto |
+
+## Atualizações do Passo 7 (executor de gates)
+
+> 2026-12-02. Evidências em [gates/05](../gates/05-executor-validation.md). Riscos que dependem da implementação e validação das regras continuam abertos.
+
+| ID | Status anterior | Proteção implementada | Evidência | Risco residual | Limitações | Entrega complementar | Status atualizado |
+|---|---|---|---|---|---|---|---|
+| R-04 (regra desligada em silêncio) | Aberto | Executor: completude contra `OFFICIAL_RULES`, sem campo de desligar, achado não mapeado = erro, escopo vazio = erro, código fora do contrato = erro | EXEC-005, gates/05 §4 | Configuração das ferramentas (exclude, severidade) ainda não existe | Lado das ferramentas não coberto | P8 (kit por gate), P15 | Aberto (mitigado no executor) |
+| R-38 (dependência de scripts próprios) | Aberto | Executor fino, 9 módulos, sem dependências; 77 testes | EVD-P7-010 | Adaptadores do P8 são código próprio a testar | — | P8 | Mitigado parcialmente |
+| R-44 (versões das ferramentas) | Aberto | Resolução só local, versão exibida no diagnóstico | EVD-P7-080 | Ferramentas ainda não instaladas na raiz | — | P8 | Aberto |
+| R-41 (hook bloqueando commits) | Aberto | `--only` disponível; hook não criado | — | — | — | P8.11/P9 | Aberto |
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Requisitos | Mitigação | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| R-60 | Gate pendente ou com erro lido como aprovado (falsa aprovação) | Passo 7 | Média | Alto | Alta | RF-11, RF-12 | `NOT IMPLEMENTED`/`ERROR`/`BLOCKED`/`NOT RUN` → código 2; nota "isto NÃO é aprovação" | — | Mitigado (EXEC-006, 014, 029) |
+| R-61 | Ferramenta global ou de outra cópia usada no lugar da local | Passo 7 | Baixa | Médio | Baixa | RO-05, RO-12 | Só `node_modules` da cópia, `realpath` dentro da raiz, sem PATH/npx | — | Mitigado (EXEC-007/008, cópias) |
+| R-62 | Subprocessos abandonados após timeout ou Ctrl+C | Passo 7 | Média | Médio | Média | RF-08 | Grupo de processos (POSIX) com SIGTERM → SIGKILL; netos verificados | P16 (adversarial) | Mitigado (Linux); Windows nativo só o processo direto |
+| R-63 | Diagnóstico da ferramenta repete IDs `G<n>` e polui a contagem do kit ("cita N regras") | Passo 7 (análise do kit) | Média | Baixo | Baixa | RF-09 | Executor nunca junta ID e arquivo fora da lista; regras das ferramentas em minúsculas | P8 | Aberto |
+| R-64 | Timeout padrão inadequado para uma ferramenta real (300 s) | Passo 7 | Baixa | Médio | Baixa | QA-15 | `timeoutMs` por unidade, limite 1800 s; medir no P8 | P8 | Aberto |
+| R-65 | Escopo vazio quando a ferramenta não informa quantos arquivos analisou | Passo 7 | Média | Alto | Média | RT-06, RT-07 | `scanned` no adaptador quando existir; senão, estratégia por gate (fixture de cobertura, kit) | P8, P15 | Aberto |

@@ -305,3 +305,32 @@ Nenhum requisito de isolamento completo foi marcado como atendido.
 | RF-07..RF-15, gates | Execução por cópia dos gates | contrato definido ([isolation/10 §5](../isolation/10-isolation-summary.md)) | ISO-014 (só tsc) | EVD-P6-ISO-014 | PLANEJADO (P7/P8) |
 
 Nenhum critério de gate foi marcado como atendido.
+
+## 8. Atualizações do Passo 7 (executor central de gates)
+
+> 2026-12-02. Detalhe: [gates/05](../gates/05-executor-validation.md) e [gates/08](../gates/08-executor-summary.md). Status das seções anteriores preservados como histórico. **Nenhuma regra G1–G10 foi implementada**: os requisitos das regras continuam PLANEJADOS; o que foi validado é a estrutura que as executará.
+
+| Requisito | Componente implementado | Arquivo | Cenário de validação | Evidência | Status |
+|---|---|---|---|---|---|
+| RF-07 (comando único) | Entrypoint + catálogo | `harness/gates/run.mjs`, `registry.mjs`, `package.json` (`gates`) | EXEC-012, EXEC-029 | EVD-P7-010, EVD-P7-020 | IMPLEMENTADO (estrutura); cobertura das regras PLANEJADA (P8) |
+| RF-08 (sem parada na primeira falha) | Engine sequencial sem fail-fast | `lib/engine.mjs` | EXEC-010/013, EXEC-011, EXEC-017 | EVD-P7-010 | VALIDADO (orquestração) |
+| RF-09 (lista final ID + arquivo) | Reporter / `violationLines` | `lib/results.mjs`, `lib/report.mjs` | EXEC-010, EXEC-025, unit "lista final" | EVD-P7-010 | VALIDADO (formato, com regras de teste); com G1–G10: PLANEJADO |
+| RF-10 (nome da dependência) | Campo `detail` na linha | `lib/results.mjs` | unit "lista final" (`G10 api/package.json left-pad`), EXEC-025 | EVD-P7-010 | PARCIALMENTE VALIDADO (formato; adaptador knip no P8.10) |
+| RF-11 (código de saída) | Exit Code Policy | `lib/results.mjs` | EXEC-003..006, 009..014, 017, 018 | EVD-P7-010 | VALIDADO (0/1/2/130/143) |
+| RF-12 (G1–G10) | Catálogo oficial + `OFFICIAL_RULES` | `registry.mjs`, `lib/catalog.mjs` | EXEC-005, EXEC-029 | EVD-P7-020 | NÃO ATENDIDO (10 regras pendentes, representadas explicitamente) |
+| RF-13 (regras próprias) | Convenção `B<n>` e extensão | `lib/catalog.mjs` | EXEC-025 | EVD-P7-010 | PLANEJADO (P10/P11); extensibilidade VALIDADA |
+| RF-14..RF-16 (hook) | `--only` disponível para o hook | `lib/engine.mjs` | EXEC-021 | EVD-P7-022 | PLANEJADO (P8.11/P9) |
+| RT-05, RT-06 (sem supressão/exclusão) | Catálogo sem campo de desligar; `requires`/`cwd` validados | `lib/catalog.mjs` | unit "não existe campo para desligar regra" | EVD-P7-010 | PARCIALMENTE (executor); configs das ferramentas no P8 |
+| RT-07 (generalização) | Executor não depende de lista de arquivos | — | — | — | PLANEJADO (P8, P15) |
+| RT-08 (portabilidade) | Node puro, sem shell; grupo de processos POSIX | `lib/process.mjs` | testes em Linux | EVD-P7-010 | VALIDADO (Linux); WSL BLOQUEADO (Q-27, Q-41) |
+| RO-08 (lockfiles) | Executor não instala nada | `lib/tools.mjs` | EXEC-027, kit | EVD-P7-010, EVD-P7-070 | VALIDADO |
+| RO-11 (git status limpo) | Temporários em `os.tmpdir()` | `lib/engine.mjs` | EXEC-028, kit | EVD-P7-070 | VALIDADO |
+| RO-12 (dependências pela subida) | `BLOCKED` com "npm run up" | `lib/tools.mjs` | EXEC-008 | EVD-P7-010 | VALIDADO |
+| RO-05 (cópias simultâneas) | Contexto por script, temporários por execução | `lib/context.mjs` | EXEC-022..024 | EVD-P7-010 (`copias/`) | VALIDADO (Linux) |
+| RNF-03 (determinismo) | Ordem fixa, deduplicação, sem estado entre execuções | `lib/results.mjs` | EXEC-024 (9 execuções iguais) | `copias/12..20` | VALIDADO (orquestração) |
+| QA-08 (falha de ferramenta ≠ sucesso) | Classificação fail-closed | `lib/results.mjs` | gates/05 §4 (16 situações) | EVD-P7-010 | VALIDADO |
+| QA-11 (feedback acionável) | Diagnóstico com ferramenta, cwd, código, causa, orientação, saída original | `lib/report.mjs` | EXEC-015, 016, 008, 019 | EVD-P7-010 | VALIDADO |
+| QA-17 (extensão sem reescrever o executor) | Contrato de unidade + adaptador | `registry.mjs` | EXEC-025 | EVD-P7-010 | VALIDADO |
+| CA-GAT-01..06 | — | — | kit: 0/19 barradas (sem o arquivo) | EVD-P7-070 | NÃO ATENDIDOS (dependem dos Passos 8–9) |
+
+O harness completo **não** está validado.

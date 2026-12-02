@@ -407,5 +407,7 @@ O hook é criado em 8.11 mas **ativado só no P9** (`core.hooksPath` pela subida
 | Passo | Estado | Referência |
 |---|---|---|
 | P4 | Concluído (commit `978dda6`) | [baseline/13](../baseline/13-baseline-summary.md) |
-| P5 | Parcialmente concluído em 2026-12-02: implementado e validado em Linux; validação na máquina do Igor bloqueada (Q-27, Q-41); não commitado | [infrastructure/08](../infrastructure/08-infrastructure-summary.md) |
-| P6–P20 | Não iniciados | — |
+| P5 | Parcialmente concluído em 2026-12-02: implementado e validado em Linux; validação na máquina do Igor bloqueada (Q-27, Q-41); commitado pelo Igor em `083e407` | [infrastructure/08](../infrastructure/08-infrastructure-summary.md) |
+| P6 | Parcialmente concluído em 2026-12-02 (Linux; Windows/WSL pendente); commitado pelo Igor em `d4a5205` | [isolation/10](../isolation/10-isolation-summary.md) |
+| P7 | Concluído em 2026-12-02 como executor (validado com catálogos controlados em Linux); G1–G10 registradas e pendentes; sem dependências novas, perfis adiados para o P8.11, `run-suite.mjs` para o P11; não commitado | [gates/08](../gates/08-executor-summary.md) |
+| P8–P20 | Não iniciados | — |

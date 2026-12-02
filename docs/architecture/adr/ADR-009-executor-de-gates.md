@@ -52,3 +52,24 @@ Kit 19/19; ADV-MULTI; ADV-CFG-03; CFG-07/08.
 ## Referências
 
 [09](../09-gates-architecture.md), T-08.
+
+## Atualização do Passo 7 (2026-12-02)
+
+Status: **Implementado parcialmente** — executor implementado e validado com catálogos controlados; nenhuma regra registrada como implementada (Passo 8). Detalhe: [gates/01](../../gates/01-executor-implementation.md) e [gates/08](../../gates/08-executor-summary.md).
+
+| Item da decisão original | Situação | Justificativa / evidência |
+|---|---|---|
+| `harness/gates/run.mjs` + `registry.mjs` | Implementado como planejado | EXEC-001..030 |
+| Códigos 0/1/2, 2 prevalece sobre 1 | Implementado; **acréscimo**: 130/143 para interrupção (mesma convenção de `up`); regra obrigatória pendente = 2 (`INCOMPLETO`) | Q-46 (nova) para o Igor confirmar |
+| Lista final `G<n> arquivo [detalhe]` por último | Implementado | EXEC-010, EVD-P7-070 |
+| `--only`, `--list` | Implementados | EXEC-020, EXEC-021 |
+| Perfis (`--profile pre-commit`) | **Adiado** para o Passo 8.11 (hook): o hook proposto em architecture/09 §8 já usa `--only`; um perfil seria só um apelido | Simplicidade (§5.11 do pedido do Passo 7) |
+| Módulos `executor.mjs`, `normalize.mjs`, `report.mjs`, `adapters/*.mjs` | **Ajustado**: `lib/{context,catalog,tools,process,results,report,engine}.mjs`; `adapters/` nasce no Passo 8 com o primeiro adaptador real | Responsabilidades do pedido do Passo 7 (Context Resolver, Preflight, Process Runner...) |
+| Independentes em paralelo limitado (architecture/09 §2) | **Ajustado**: execução sequencial | Determinismo e diagnóstico; ganho não medido sem as ferramentas (Q-23); a troca fica restrita a `engine.mjs` |
+| Ferramentas instaladas na raiz no P7 (planning/01) | **Adiado** para o Passo 8: nenhuma dependência nova no P7 | O pedido do Passo 7 proíbe antecipar as ferramentas das regras |
+| `harness/validation/run-suite.mjs` (ADR-012) | **Adiado** para os Passos 11/15, onde é usado | Sem consumidor no P7 |
+| Nova decisão: `OFFICIAL_RULES` fora do catálogo | Implementado | Remover uma regra do catálogo invalida o catálogo (EXEC-005) |
+| Nova decisão: ferramentas executadas com o Node do executor sobre o `bin` do pacote local | Implementado | Sem PATH/npx/shell; ferramenta de outra cópia recusada (`realpath`) |
+| Nova decisão: testes do executor com `node:test` (embutido) | Implementado | Sem framework novo; Vitest fica restrito à API |
+
+Hipóteses confirmadas: o kit aceita o comando sem interação e o executor não suja o working tree (EVD-P7-070). Hipótese ainda aberta: formato de saída das ferramentas reais (TV-01..08, Passo 8).

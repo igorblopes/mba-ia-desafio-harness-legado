@@ -98,6 +98,21 @@ npm run test:integration
 cd blackbox && npm ci && npm test
 ```
 
+## Gates
+
+Um único comando, a partir da raiz, roda todas as verificações e termina com uma linha por violação (`<regra> <arquivo>`):
+
+```bash
+npm run gates                    # execução integral (a que vale)
+npm run gates -- --list          # catálogo: regras, estado e ferramentas
+npm run gates -- --only G1,G2    # execução parcial, sempre rotulada como tal
+npm run test:gates               # testes do próprio executor
+```
+
+Códigos: `0` aprovado, `1` violações, `2` incompleto ou erro operacional (ferramenta ausente, configuração inválida, regra não implementada), `130`/`143` interrompido. O comando não instala nada, não altera arquivos e não precisa do ambiente no ar.
+
+**Estado atual:** o executor está pronto, mas as regras G1 a G10 ainda não foram implementadas (Passo 8). Por isso `npm run gates` termina `INCOMPLETO`, com código 2, de propósito: nenhuma regra pendente conta como aprovada. Detalhes em [`docs/gates/`](docs/gates/08-executor-summary.md).
+
 ## Problemas comuns
 
 - **`ERRO [pré-requisitos]`**: a mensagem diz o que era esperado, o que foi encontrado e como resolver. Nada foi criado.

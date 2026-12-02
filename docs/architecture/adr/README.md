@@ -13,7 +13,7 @@
 | [ADR-006](ADR-006-configuracao-gerada-e-ligacao-front-api.md) | Configuração gerada e ligação front–API | Proposto (2026-12-01) |
 | [ADR-007](ADR-007-instalacao-reproduzivel-e-lockfiles.md) | Instalação reproduzível e lockfiles | Proposto (2026-12-01) |
 | [ADR-008](ADR-008-politica-de-fim-de-linha.md) | Política de fim de linha | **Proposto — bloqueado por Q-27** (WSL ou Windows) |
-| [ADR-009](ADR-009-executor-de-gates.md) | Executor de gates | Proposto (2026-12-01) |
+| [ADR-009](ADR-009-executor-de-gates.md) | Executor de gates | Proposto (2026-12-01); executor implementado no Passo 7 com ajustes registrados no próprio ADR (sequencial, perfis adiados, 130/143) |
 | [ADR-010](ADR-010-selecao-de-ferramentas-de-gate.md) | Seleção de ferramentas de gate | Proposto (2026-12-01) |
 | [ADR-011](ADR-011-hook-pre-commit.md) | Hook de pre-commit | Proposto (2026-12-01) |
 | [ADR-012](ADR-012-validacao-dos-gates.md) | Validação dos gates (kit e bateria adversarial) | Proposto (2026-12-01) |

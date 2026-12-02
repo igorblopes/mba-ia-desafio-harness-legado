@@ -108,3 +108,7 @@ A implementação segue este documento com as diferenças listadas em [infrastru
 ## Atualização do Passo 6 (2026-12-02)
 
 §3 implementado: `UPLOAD_DIR` e `CORS_ORIGIN` são chaves gerenciadas; **acréscimo**: `JWT_SECRET` também passa a ser por cópia (`dev-secret-<id>`), com preservação do valor definido pelo usuário (ADR-006, atualização do Passo 6). `UPLOAD_DIR` definido pelo usuário fora de `…/.balcao/uploads` é preservado com aviso. `api/.env.example` ganhou `CORS_ORIGIN`. O código 2 de `up`/`down` cobre também a trava da cópia. Contrato efetivo: [isolation/06](../isolation/06-instance-lifecycle.md).
+
+## Atualização do Passo 7 (2026-12-02)
+
+§1.4 implementado (`npm run gates` = `node harness/gates/run.mjs`). Diferenças: `--profile` adiado para o Passo 8.11; acréscimo de `--help` e dos códigos 130/143 (interrupção); "regra obrigatória ainda não implementada" sai com 2 (`INCOMPLETO`). Contrato efetivo: [gates/04](../gates/04-result-and-exit-code-policy.md). Estado: as dez regras estão pendentes; o comando termina `INCOMPLETO` até o Passo 8.

@@ -218,3 +218,19 @@ Nova questão:
 |---|---|---|---|---|---|---|---|
 | <a id="q-44"></a>Q-44 | O `JWT_SECRET` pode ser gerado por cópia (`dev-secret-<id>`), preservando o valor que o usuário definir? | [isolation/05 §5](../isolation/05-data-and-worker-isolation.md) | Baixo | RF-17, RO-05 | Sim (impede token de uma cópia valer na outra) | Não | Aberta |
 | <a id="q-45"></a>Q-45 | A faixa 20000–32767 para portas automáticas é aceitável (no lugar de 4000/5173/5432 na primeira cópia)? | [isolation/04](../isolation/04-network-and-port-management.md) | Baixo | RO-01 | Sim; o avaliador usa os endereços impressos | Não | Aberta |
+
+## 12. Atualizações do Passo 7 (executor de gates)
+
+> 2026-12-02. Decisões tomadas sem determinação direta no brief, para aprovação do Igor.
+
+| Questão | Situação |
+|---|---|
+| Q-32 (gates instalam dependências?) | Implementado: **não instalam**; ferramenta ausente = `BLOCKED` com "npm run up" |
+| Q-23 (limite de tempo) | Sem meta; timeout padrão por unidade 300 s (máx. 1800 s); tempos medidos no Passo 8 |
+| Q-39 (nome `npm run gates`) | Implementado com esse nome |
+| Q-27, Q-41, Q-44, Q-45 | **Sem resposta**; executor validado só em Linux |
+
+| ID | Pergunta | Origem | Impacto | Requisitos | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|---|
+| <a id="q-46"></a>Q-46 | "Regra obrigatória ainda não implementada" pode sair com o código 2 (o mesmo do erro operacional), diferenciada pelo texto `INCOMPLETO`, em vez de um código próprio (ex.: 3)? | [gates/04 §2](../gates/04-result-and-exit-code-policy.md) | Baixo (o kit e o avaliador só olham ≠ 0) | RF-11 | Sim: mantém o contrato 0/1/2 de architecture/06 | Não | Aberta |
+| <a id="q-47"></a>Q-47 | A execução sequencial das unidades é aceitável até o Passo 8 medir o tempo total (QA-15)? | [ADR-009, atualização](../architecture/adr/ADR-009-executor-de-gates.md) | Baixo | RF-08, RNF-03 | Sim; paralelizar só se o tempo medido justificar | Não | Aberta |

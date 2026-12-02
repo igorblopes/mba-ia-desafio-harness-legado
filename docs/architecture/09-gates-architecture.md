@@ -171,3 +171,7 @@ Uma regra própria `B<n>` é adicionada declarando: unidade (nova ou existente),
 | Passo 11 (regras próprias) e 15 (adversarial) | `node harness/validation/run-suite.mjs <pasta>`: copia `kit-gates/verificar.sh` **sem alterá-lo** para uma pasta temporária, ao lado de um `violacoes/` com os exemplos de `harness/violacoes/<pasta>/`, e executa a cópia contra a raiz. Necessário porque o kit lê as violações da própria pasta (`$AQUI/violacoes`) e não aceita outra |
 
 O kit precisa de `git status` limpo: as rodadas são feitas sem alterações pendentes (commit das mudanças antes), registradas em `docs/evidence/`. `kit-gates/` nunca é editado.
+
+## Atualização do Passo 7 (2026-12-02)
+
+Executor implementado ([gates/01](../gates/01-executor-implementation.md)): §2 com módulos ajustados (`lib/`), execução sequencial e perfis adiados ([ADR-009, atualização](adr/ADR-009-executor-de-gates.md)); §4 virou contrato validado ([gates/02](../gates/02-gate-execution-contract.md)); §5 implementado com seções `Execução`, `Diagnósticos`, `Regras`, `Resumo`, resultado e `Violações` por último ([gates/04 §4](../gates/04-result-and-exit-code-policy.md)). Unidades U1–U7 continuam **não implementadas**: entram no catálogo nos Passos 8 e 11 ([gates/07](../gates/07-gate-extension-guide.md)). Restrição confirmada para o Passo 8: nomes de regra dentro das ferramentas em minúsculas (o kit procura IDs com `grep -w`, sensível a maiúsculas).
