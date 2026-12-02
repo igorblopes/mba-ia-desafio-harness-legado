@@ -77,7 +77,12 @@ describe('cópias A e B', () => {
     assert.match(field(a.out, 'Cópia'), new RegExp(`\\(${A.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)$`))
     assert.match(field(b.out, 'Cópia'), new RegExp(`\\(${B.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\)$`))
     assert.notEqual(field(a.out, 'Cópia').split(' ')[0], field(b.out, 'Cópia').split(' ')[0])
-    for (const o of [a.out, b.out]) assert.match(o, /Resultado integral: INCOMPLETO/)
+    // Cópias recém-criadas não têm node_modules: as ferramentas ficam BLOCKED e o resultado é
+    // ERRO (2) em ambas — nunca aprovação nem resultado emprestado da outra cópia (Passo 8).
+    for (const o of [a.out, b.out]) {
+      assert.match(o, /Resultado integral: ERRO/)
+      assert.match(o, /não instalada em/)
+    }
     // chamada a partir da outra cópia: vale a cópia do script, com aviso
     const cross = exec(B, 'harness/gates/run.mjs', [], 'oficial-B-chamado-de-A', A)
     assert.equal(field(cross.out, 'Cópia'), field(b.out, 'Cópia'))

@@ -1,0 +1,67 @@
+// Configuração do ESLint dos gates G2 (lint) e G5 (leitura de ambiente) — Passo 8.
+// Executada por `npm run gates` (unidade "eslint" em harness/gates/registry.mjs):
+//   eslint --config eslint.config.mjs --max-warnings 0 --format json -o <tmp>/eslint.json api web
+//   (sem --fix, sem cache; --config explícito: um eslint.config.* em api/ ou web/ não é usado)
+// Especificações: docs/specifications/gates/G2.md e G5.md.
+//
+// Regras de ouro (enunciado, CA-GAT-04):
+//   - nenhum arquivo de api/src ou web/src fica de fora (não há "ignores" de código-fonte);
+//   - comentários de configuração/supressão (eslint-disable, /* eslint ... */) NÃO têm efeito
+//     (noInlineConfig) e cada um vira problema reportado (G2);
+//   - nenhuma regra obrigatória em "warn": warning também reprova (--max-warnings 0 + adaptador).
+// A integridade desta configuração (regras ligadas em "error", nada ignorado) é conferida a cada
+// execução por harness/gates/checks/config-integrity.mjs (unidade "config-eslint").
+import { defineConfig } from 'eslint/config'
+import tseslint from 'typescript-eslint'
+import balcao from './harness/gates/eslint-plugin-balcao/index.mjs'
+
+export default defineConfig(
+  {
+    // Gerados pelo build (vite build / tsc), nunca código-fonte. node_modules já é ignorado
+    // pelo ESLint. Nada de api/src ou web/src aparece aqui.
+    name: 'balcao/gerados',
+    ignores: ['api/dist/**', 'web/dist/**'],
+  },
+  {
+    name: 'balcao/supressoes',
+    linterOptions: {
+      noInlineConfig: true,
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error',
+    },
+  },
+  {
+    // G2 — todo TypeScript de api/ e web/ (src, testes, prisma/seed, configs .mts/.ts).
+    name: 'balcao/g2-lint',
+    files: ['api/**/*.{ts,tsx,mts,cts}', 'web/**/*.{ts,tsx,mts,cts}'],
+    extends: [tseslint.configs.recommended],
+    rules: {
+      // Mínimo exigido pelo enunciado, explícito e em "error" (não depende do preset):
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { vars: 'all', args: 'after-used', caughtErrors: 'all', ignoreRestSiblings: false },
+      ],
+      '@typescript-eslint/no-explicit-any': ['error', { fixToUnknown: false, ignoreRestArgs: false }],
+      // Supressões do TypeScript escondem erros da G1: todas proibidas, com ou sem descrição.
+      '@typescript-eslint/ban-ts-comment': [
+        'error',
+        { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true, 'ts-check': false, minimumDescriptionLength: 3 },
+      ],
+    },
+  },
+  {
+    // G5 — API: process.env só em api/src/config/. A exceção é a definida pela própria regra
+    // (opção "allow"), não um ignores: o arquivo de config/ continua passando pela G2.
+    name: 'balcao/g5-api',
+    files: ['api/src/**/*.{ts,tsx,mts,cts}'],
+    plugins: { balcao },
+    rules: { 'balcao/g5-env-access': ['error', { target: 'process.env', scope: 'api/src', allow: 'api/src/config' }] },
+  },
+  {
+    // G5 — front: import.meta.env só em web/src/config/.
+    name: 'balcao/g5-web',
+    files: ['web/src/**/*.{ts,tsx,mts,cts}'],
+    plugins: { balcao },
+    rules: { 'balcao/g5-env-access': ['error', { target: 'import.meta.env', scope: 'web/src', allow: 'web/src/config' }] },
+  },
+)

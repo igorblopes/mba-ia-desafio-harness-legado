@@ -13,6 +13,14 @@
     "test:env": "node harness/env/tests/lifecycle.mjs",
     "test:isolation": "node harness/env/tests/isolation.mjs",
     "gates": "node harness/gates/run.mjs",
-    "test:gates": "node --test harness/gates/tests/unit.test.mjs harness/gates/tests/integration.test.mjs harness/gates/tests/copies.test.mjs"
+    "test:gates": "node --test harness/gates/tests/unit.test.mjs harness/gates/tests/integration.test.mjs harness/gates/tests/copies.test.mjs",
+    "test:mandatory": "node --test --test-concurrency=1 harness/gates/tests/mandatory.test.mjs"
+  },
+  "devDependencies": {
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "knip": "6.50.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
   }
 }

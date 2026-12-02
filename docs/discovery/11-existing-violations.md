@@ -104,3 +104,21 @@ Por severidade (todos os registros): Crítica 3 (VIO-035, 036, 037) · Alta 25 �
 | VIO-045 CRLF sem `.gitattributes` | Script CRLF falha no Bash | BASE-FAIL-005, EVD-BASE-072 |
 
 G1 e G3, que estavam "NÃO VERIFICADOS", foram verificados: **nenhuma violação** (tipos 0 erros, unitários 33/33). Ver [baseline/07](../baseline/07-quality-gates-baseline.md).
+
+## Atualizações do Passo 8 (gates obrigatórios)
+
+> Adicionado em 2026-12-02. Agora as violações G1–G10 são **detectadas pelos gates** (`npm run gates`, código 1, 55 linhas). Backlog completo para o Passo 9, com diagnóstico, estratégia e ordem: [gates/mandatory/07](../gates/mandatory/07-existing-violations-backlog.md). Nada foi corrigido.
+
+| Violação | Mudança |
+|---|---|
+| VIO-001..028 | Confirmadas por execução (G4, G5, G6, G7, G8, G9, G10) |
+| VIO-018 | Detecção do `import()` dinâmico comprovada (`[local, dynamic-import]`) |
+| VIO-029 | **Potencial → confirmada** em parte: `toTicketJson`, `PAGE_SIZE`, `Prisma*Repository` (4), `Role`, `ApiError`. Não acusados (usados em outros módulos): `Classification`, `User`, `Ticket`, `Reply` |
+| VIO-030 | `TriageStatus`: **confirmada**. devDependency `prisma`: **não** acusada (usada pelo script `db:generate`) |
+| VIO-031, VIO-032 | Confirmadas por execução: 28 `any` na API (12 arquivos), 5 no front (4 arquivos) |
+| VIO-033 | **Potencial → confirmada** (`caughtErrors: all`) |
+| VIO-034 | Continua potencial (`react-hooks` não faz parte da G2 adotada) |
+| **VIO-050 (nova)** | G2 `no-unused-vars`: parâmetro `_next` em `api/src/http/errors.ts:23` (handler de erro do Express; exige cuidado com a aridade) — Baixa |
+| **VIO-051 (nova)** | G10: tipo exportado `NewAttachment` sem uso em `api/src/repositories/attachment-repository.ts:4` — Baixa |
+
+G1 e G3 seguem sem violação (tipos sem erro; 33/33).

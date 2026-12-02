@@ -64,3 +64,22 @@ Ausência de implementação (`pending`), erro de configuração e omissão de r
 ## 6. Ordem
 
 Regras: G1 < G2 < ... < G10 < B1 < B2 ... (ordem natural). Unidades: ordem do array. Lista final: regra, depois arquivo, depois detalhe; sem duplicatas.
+
+## 7. Estado oficial no Passo 8 (2026-12-02)
+
+As dez regras estão `implemented`, cada uma com unidade real. O estado do Passo 7 (§2) fica como histórico.
+
+| Gate | Unidade(s) | Ferramenta | Implementação | Validação | Execução integral |
+|---|---|---|---|---|---|
+| G1 | `tsc-api`, `tsc-web` | typescript 5.9.3 (de cada app) | Implementado | 11 cenários, kit 2/2 | PASS |
+| G2 | `eslint`, `config-eslint` | eslint 10.16.0 + typescript-eslint 8.74.0 | Implementado | 21, kit 3/3 | FAIL |
+| G3 | `vitest-api` | vitest 5.0.3 | Implementado | 12, kit 1/1 | PASS |
+| G4 | `depcruise`, `config-depcruise` | dependency-cruiser 18.9.0 | Implementado | 17, kit 2/2 | FAIL |
+| G5 | `eslint`, `config-eslint` | eslint + `balcao/g5-env-access` | Implementado | 19, kit 2/2 | FAIL |
+| G6 | `depcruise`, `config-depcruise` | dependency-cruiser | Implementado | 12, kit 2/2 | FAIL |
+| G7 | `depcruise`, `config-depcruise` | dependency-cruiser | Implementado | 9, kit 1/1 | FAIL |
+| G8 | `depcruise`, `config-depcruise` | dependency-cruiser | Implementado | 7, kit 1/1 | FAIL |
+| G9 | `depcruise`, `config-depcruise` | dependency-cruiser | Implementado | 9, kit 2/2 | FAIL |
+| G10 | `knip-api`, `knip-web`, `config-knip` | knip 6.50.0 | Implementado | 14, kit 3/3 | FAIL |
+
+Ordem das unidades no catálogo: `tsc-api`, `tsc-web`, `eslint`, `config-eslint`, `vitest-api`, `depcruise`, `config-depcruise`, `knip-api`, `knip-web`, `config-knip`. Unidades de integridade (`config-*`) usam `tool.script` e o adaptador `adapters/config.mjs`: problema de configuração → ERROR das regras que alimentam.

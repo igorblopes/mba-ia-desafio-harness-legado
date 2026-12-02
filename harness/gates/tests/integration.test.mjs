@@ -205,15 +205,18 @@ describe('extensibilidade', () => {
 })
 
 describe('comando oficial (run.mjs + registry.mjs)', () => {
-  test('EXEC-029/030 catálogo oficial incompleto → INCOMPLETO, 2, contagens reais (10 pendentes, 0 executadas)', () => {
-    const r = runOfficial()
-    assert.equal(r.code, 2, r.out)
-    for (let i = 1; i <= 10; i++) assert.match(r.out, new RegExp(`\\[G${i}\\] +NOT IMPLEMENTED`))
-    assert.match(r.out, /Regras implementadas \.+ 0/)
-    assert.match(r.out, /Unidades executadas \.+ 0 de 0/)
-    assert.match(r.out, /Pendentes \(NOT IMPLEMENTED\) \.+ 10/)
-    assert.match(r.out, /Resultado integral: INCOMPLETO/)
-    assert.deepEqual(violationsOf(r.out), [])
+  test('EXEC-029/030 catálogo oficial completo (Passo 8): G1..G10 executadas, resultado = estado real do código', () => {
+    const r = runOfficial([], { timeout: 600_000 })
+    for (let i = 1; i <= 10; i++) assert.doesNotMatch(r.out, new RegExp(`\\[G${i}\\] +NOT IMPLEMENTED`))
+    assert.match(r.out, /Regras implementadas \.+ 10/)
+    assert.match(r.out, /Pendentes \(NOT IMPLEMENTED\) \.+ 0/)
+    // Com as dependências instaladas: REPROVADO (1) enquanto houver violações preexistentes
+    // (Passo 9) ou APROVADO (0) depois; sem elas: ERRO (2). Nunca INCOMPLETO.
+    assert.doesNotMatch(r.out, /Resultado integral: INCOMPLETO/)
+    const verdict = /Resultado integral: (\S+)/.exec(r.out)[1]
+    assert.equal(r.code, { APROVADO: 0, REPROVADO: 1, ERRO: 2 }[verdict], r.out.slice(-2000))
+    if (verdict === 'APROVADO') assert.deepEqual(violationsOf(r.out), [])
+    else if (verdict === 'REPROVADO') assert.ok(violationsOf(r.out).length > 0)
   })
   test('o comando oficial não pode ser apontado para um catálogo de teste', () => {
     const r = runOfficial(['--catalog', path.join(root, 'catalogo.mjs')])

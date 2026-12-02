@@ -234,3 +234,22 @@ Nova questão:
 |---|---|---|---|---|---|---|---|
 | <a id="q-46"></a>Q-46 | "Regra obrigatória ainda não implementada" pode sair com o código 2 (o mesmo do erro operacional), diferenciada pelo texto `INCOMPLETO`, em vez de um código próprio (ex.: 3)? | [gates/04 §2](../gates/04-result-and-exit-code-policy.md) | Baixo (o kit e o avaliador só olham ≠ 0) | RF-11 | Sim: mantém o contrato 0/1/2 de architecture/06 | Não | Aberta |
 | <a id="q-47"></a>Q-47 | A execução sequencial das unidades é aceitável até o Passo 8 medir o tempo total (QA-15)? | [ADR-009, atualização](../architecture/adr/ADR-009-executor-de-gates.md) | Baixo | RF-08, RNF-03 | Sim; paralelizar só se o tempo medido justificar | Não | Aberta |
+
+## 13. Atualizações do Passo 8 (gates obrigatórios)
+
+> 2026-12-02. Decisões tomadas sem determinação direta no brief, para aprovação do Igor. Nenhuma bloqueia a entrega.
+
+| Questão | Situação |
+|---|---|
+| Q-08 (import só de tipo conta?) | Implementado de forma estrita: conta em G4, G6, G7, G8 e G9 (`tsPreCompilationDeps: true`, sem filtro de tipo de dependência) — superconjunto da leitura do avaliador (R-46) |
+| Q-09 (acesso dinâmico ao ambiente) | Mantido como limite (L-G5-01) |
+| Q-23, Q-47 (tempo, execução sequencial) | Medido: integral ~9–10 s no container; sequencial mantido |
+| Q-31 (`.skip`/`.only`) | `.only` barrado (`--allowOnly=false`); `.skip` **não** reprova a G3 (L-G3-01) — ver Q-P8-01 |
+| Q-27, Q-41, Q-44..Q-47 | **Sem resposta**; gates validados só em Linux |
+
+| ID | Pergunta | Origem | Impacto | Requisitos | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|---|
+| <a id="q-p8-01"></a>Q-P8-01 | `it.skip`/`it.todo` em `api/src` deveriam reprovar? A G3 fala em "rodam e passam", e o Vitest aprova com testes pulados. | OC-P8-03, [mandatory/09](../gates/mandatory/09-known-limitations.md) | Médio | RT-03 | Não mudar a G3; propor regra própria (B*) no Passo 10 | Não | Aberta |
+| <a id="q-p8-02"></a>Q-P8-02 | Export usado **só** dentro do próprio arquivo conta como "export sem uso" (G10)? O knip acusa por padrão (`toTicketJson`, `PAGE_SIZE`, `Prisma*Repository`, `Role`, `ApiError`). | Execução integral | Baixo (correção mecânica no Passo 9) | RT-04 | Sim, manter estrito (não usar `ignoreExportsUsedInFile`) | Não | Aberta |
+| <a id="q-p8-03"></a>Q-P8-03 | A G6 deve barrar também `express-serve-static-core` (tipos internos do express), além de `express`, `multer` e `@types/*`? | Revisão da G6 | Baixo (hoje sem uso) | RA-03 | Acrescentar se aparecer uso; hoje fora da letra da regra | Não | Aberta |
+| <a id="q-p8-04"></a>Q-P8-04 | As ferramentas novas (ESLint, typescript-eslint, dependency-cruiser, knip, typescript) podem ficar como devDependencies da **raiz**, com `package-lock.json` próprio? | [mandatory/02](../gates/mandatory/02-tooling-and-configuration.md) | Médio (mudança de manifesto) | RO-08, RO-12 | Sim: uma configuração para `api/` e `web/`; lockfiles das apps intactos | Não | Aberta |

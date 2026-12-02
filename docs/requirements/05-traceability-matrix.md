@@ -334,3 +334,34 @@ Nenhum critério de gate foi marcado como atendido.
 | CA-GAT-01..06 | — | — | kit: 0/19 barradas (sem o arquivo) | EVD-P7-070 | NÃO ATENDIDOS (dependem dos Passos 8–9) |
 
 O harness completo **não** está validado.
+
+## 9. Atualizações do Passo 8 (gates obrigatórios G1–G10)
+
+> 2026-12-02. Detalhe: [gates/mandatory](../gates/mandatory/01-mandatory-gates-overview.md). Status das seções anteriores preservados como histórico. "VALIDADO" aqui é efetividade do gate (detecção comprovada); a **conformidade** do código e a **aprovação oficial** do kit são avaliadas à parte e dependem do Passo 9.
+
+| Requisito | Gate | Ferramenta | Configuração | Cenários (pos/neg/gen/err) | Evidência | Kit | Violações preexistentes | Status |
+|---|---|---|---|---|---|---|---|---|
+| RT-01 | G1 | tsc 5.9.3 (api, web) | `api/tsconfig.json`, `web/tsconfig.json` (sem alteração) | 2/2/4/3 | `efetividade-final/`, `kit/EVD-P8-G1-kit.log` | 2/2 barradas | Nenhuma | VALIDADO |
+| RT-02 | G2 | ESLint 10.16.0 + typescript-eslint 8.74.0 | `eslint.config.mjs` | 2/2/9/8 | idem, `kit/EVD-P8-G2-kit.log` | 3/3 | VIO-031..033, VIO-050 | VALIDADO; código NÃO CONFORME |
+| RT-03 | G3 | Vitest 5.0.3 | `api/vitest.config.mts` (sem alteração) | 3/2/4/3 | idem, `kit/EVD-P8-G3-kit.log` | 1/1 | Nenhuma | VALIDADO (limite L-G3-01: skip) |
+| RA-01 | G4 | dependency-cruiser 18.9.0 | `.dependency-cruiser.cjs` `g4-*` | 2/2/8/5 | idem, `kit/EVD-P8-G4-kit.log` | 2/2 | VIO-001..005 | VALIDADO; NÃO CONFORME |
+| RA-02 | G5 | ESLint + `balcao/g5-env-access` | `eslint.config.mjs`, `harness/gates/eslint-plugin-balcao` | 3/2/12/2 | idem, `kit/EVD-P8-G5-kit.log` | 2/2 | VIO-006..014 | VALIDADO; NÃO CONFORME |
+| RA-03 | G6 | dependency-cruiser | `g6-*` | 2/2/6/2 | idem, `kit/EVD-P8-G6-kit.log` | 2/2 | VIO-015..018 | VALIDADO; NÃO CONFORME |
+| RA-04 | G7 | dependency-cruiser | `g7-*` | 2/2/4/1 | idem, `kit/EVD-P8-G7-kit.log` | 1/1 | VIO-019 | VALIDADO; NÃO CONFORME |
+| RA-05 | G8 | dependency-cruiser | `g8-*` | 1/1/4/1 | idem, `kit/EVD-P8-G8-kit.log` | 1/1 | VIO-020, VIO-021 | VALIDADO; NÃO CONFORME |
+| RA-06 | G9 | dependency-cruiser | `g9-*` | 2/2/4/1 | idem, `kit/EVD-P8-G9-kit.log` | 2/2 | VIO-022 | VALIDADO; NÃO CONFORME |
+| RT-04 | G10 | knip 6.50.0 | `api/knip.json`, `web/knip.json` | 2/2/6/4 | idem, `kit/EVD-P8-030-kit-completo.log` | 3/3 | VIO-023..030, VIO-051 | VALIDADO; NÃO CONFORME |
+| RF-12 (G1–G10) | todos | — | `harness/gates/registry.mjs` (10 `implemented`) | 131 cenários | `EVD-P8-020`, `efetividade-final/` | 19/19 | 55 linhas | IMPLEMENTADO E VALIDADO (era NÃO ATENDIDO) |
+| RF-09, RF-10 (lista final, nome da dependência) | todos / G10 | adaptadores | `harness/gates/adapters/` | negativos de todos os gates; G10-GEN-001/002 | idem | G10-b: `G10 api/package.json left-pad` | — | VALIDADO |
+| RT-05 (sem supressão) | G2 | ESLint | `noInlineConfig`, `ban-ts-comment`, `config-eslint` | G2-GEN-004..007, G2-ERR-005 | idem | — | — | VALIDADO (gate); conformidade: nenhuma supressão em `src` hoje |
+| RT-06 (sem exclusão) | todos | `config-*`, `adapters/scope.mjs` | integridade + cobertura | G1-ERR-003, G2-ERR-003, G3-ERR-001, G4-ERR-002, G10-ERR-001 | idem | — | — | VALIDADO |
+| RT-07 (generalização) | todos | — | padrões de pasta | 61 cenários `gen` | [mandatory/05](../gates/mandatory/05-generalization-evidence.md) | — | — | VALIDADO (dentro do escopo; adversarial independente no P16) |
+| RO-05 (cópias simultâneas) | todos | — | ferramentas locais, temporários por execução | A/B + concorrente | `copias/` | — | — | VALIDADO (Linux) |
+| RO-08 (lockfiles) | — | — | `package-lock.json` novo só na raiz | `npm ci` nas 2 cópias, hashes iguais | `copias/00-resumo.txt` | — | — | VALIDADO (lock da raiz é mudança intencional) |
+| CA-GAT-01 (gates passam na `main`) | — | — | — | — | `EVD-P8-020` (REPROVADO, código 1) | — | 55 linhas | NÃO ATENDIDO — depende do Passo 9 |
+| CA-GAT-02 (cada violação plantada barra) | G1–G10 | — | — | — | `kit/EVD-P8-030` | 19/19 barradas | — | ATENDIDO quanto à detecção; homologação oficial pendente (linha de base do kit falha) |
+| CA-GAT-03 (roda tudo antes de sair) | — | executor | — | integral | `EVD-P8-020` | — | — | ATENDIDO |
+| CA-GAT-04 (nada escondido) | G2 + integridade | — | — | ver RT-05/RT-06 | busca por supressões em `src`: nenhuma | — | — | ATENDIDO |
+| CA-GAT-05, CA-GAT-06 | — | — | — | — | — | — | — | PLANEJADO (Passos 10–11 e hook) |
+
+O harness completo **não** está homologado: falta a conformidade (Passo 9) e a aprovação oficial do kit.

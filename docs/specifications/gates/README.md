@@ -1,6 +1,6 @@
 # Especificações dos Gates
 
-> Uma especificação por regra obrigatória, suficiente para implementar cada gate no Passo 8 sem rediscutir decisões. Contrato comum e formato de saída: [architecture/09](../../architecture/09-gates-architecture.md). Regras próprias (`B<n>`) serão especificadas aqui a partir do Passo 10/11 (DP-05).
+> Uma especificação por regra obrigatória. **Passo 8: as dez estão implementadas e validadas**; cada arquivo começa pela "Implementação efetiva" e preserva abaixo o planejamento do Passo 3. Contrato comum e formato de saída: [architecture/09](../../architecture/09-gates-architecture.md). Regras próprias (`B<n>`) serão especificadas aqui a partir do Passo 10/11 (DP-05).
 
 | Gate | Regra | Ferramenta | Subentrega | Violações atuais |
 |---|---|---|---|---|
@@ -18,3 +18,20 @@
 Mapeamento por unidade: U1/U2 `tsc` → G1 · U3 `eslint` → G2, G5 · U4 `vitest` → G3 · U5 `depcruise` → G4, G6, G7, G8, G9 · U6 `knip` → G10.
 
 Regra transversal: o nome da regra na ferramenta começa com o ID (`g4-…`, `balcao/g5-…`); achado sem mapeamento é erro operacional, nunca descartado.
+
+## Estado no Passo 8 (2026-12-02)
+
+| Gate | Unidade(s) reais | Cenários | Kit | Violações detectadas na execução integral |
+|---|---|---|---|---|
+| G1 | `tsc-api`, `tsc-web` | 11 | 2/2 | Nenhuma |
+| G2 | `eslint`, `config-eslint` | 21 | 3/3 | 36 mensagens, 16 arquivos (VIO-031..033, VIO-050) |
+| G3 | `vitest-api` | 12 | 1/1 | Nenhuma (33/33) |
+| G4 | `depcruise`, `config-depcruise` | 17 | 2/2 | 5 arquivos (VIO-001..005) |
+| G5 | `eslint`, `config-eslint` | 19 | 2/2 | 9 arquivos (VIO-006..014) |
+| G6 | `depcruise`, `config-depcruise` | 12 | 2/2 | 4 arquivos (VIO-015..018) |
+| G7 | `depcruise`, `config-depcruise` | 9 | 1/1 | 1 (VIO-019) |
+| G8 | `depcruise`, `config-depcruise` | 7 | 1/1 | 2 (VIO-020, VIO-021) |
+| G9 | `depcruise`, `config-depcruise` | 9 | 2/2 | 2 arquivos (VIO-022) |
+| G10 | `knip-api`, `knip-web`, `config-knip` | 14 | 3/3 | 16 linhas (VIO-023..030, VIO-051) |
+
+Consolidado: [gates/mandatory](../../gates/mandatory/01-mandatory-gates-overview.md). As unidades U1..U6 do planejamento viraram as unidades acima; as de integridade (`config-*`) são acréscimo do Passo 8 (ADR-010, atualização).

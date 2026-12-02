@@ -87,3 +87,14 @@ O executor não tem limite fixo de regras: o teste "não limitada a dez regras" 
 | Não ler `kit-gates/` | Escopo restrito às pastas das regras | Cada unidade declara `cwd`/argumentos; nada varre a raiz | Responsabilidade de cada gate no Passo 8 |
 
 Resultado atual do kit: **0/19 barradas** (todas "sem o arquivo", código 2), porque nenhuma regra está implementada. Ver [05 §6](05-executor-validation.md). O kit é ferramenta de validação, não parte do comando cotidiano: ele planta arquivos e exige working tree limpo.
+
+## 7. Atualização do Passo 8 (2026-12-02)
+
+O procedimento do §2 foi aplicado às dez regras. Acréscimos que valem para qualquer regra nova (inclusive as próprias):
+
+1. **Cenários de efetividade**: acrescente casos em `harness/gates/tests/mandatory/scenarios.mjs` (tipos `pos`, `neg`, `gen`, `err`) e rode `npm run test:mandatory` (ou `GATES_ONLY=B1 npm run test:mandatory`). Uma edição de cenário que não altera o arquivo faz o teste falhar.
+2. **Integridade**: se a regra vive numa configuração de ferramenta, acrescente a conferência de severidade e um canário em `harness/gates/checks/config-integrity.mjs`; regra desligada deve terminar em ERROR.
+3. **Cobertura**: o adaptador deve chamar `assertCovered` (`adapters/scope.mjs`) quando a ferramenta informa os arquivos analisados.
+4. **Nomes**: regra na ferramenta começa pelo ID em minúsculas (`b1-…`); mensagens sem o ID maiúsculo (R-63).
+
+Situação do §6 depois do Passo 8: o kit barra **19/19** violações; "Dependência" (nome do pacote na linha) está implementado (`G10 api/package.json left-pad`); a linha de base do kit ainda falha (código 1) por causa das violações preexistentes, até o Passo 9. Ver [mandatory/06](mandatory/06-kit-gates-results.md).

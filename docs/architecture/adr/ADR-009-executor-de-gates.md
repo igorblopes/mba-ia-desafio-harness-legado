@@ -73,3 +73,7 @@ Status: **Implementado parcialmente** — executor implementado e validado com c
 | Nova decisão: testes do executor com `node:test` (embutido) | Implementado | Sem framework novo; Vitest fica restrito à API |
 
 Hipóteses confirmadas: o kit aceita o comando sem interação e o executor não suja o working tree (EVD-P7-070). Hipótese ainda aberta: formato de saída das ferramentas reais (TV-01..08, Passo 8).
+
+## Atualização do Passo 8 (2026-12-02)
+
+O executor não mudou. O catálogo passou a ter 10 unidades reais (inclusive três unidades de integridade `config-*`, que usam o contrato existente de `tool.script`). Tempo medido da execução integral sequencial: ~9–10 s no container, o que mantém a execução sequencial (Q-47) sem necessidade de paralelismo.

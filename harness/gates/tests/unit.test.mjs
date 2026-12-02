@@ -109,12 +109,18 @@ describe('catálogo (Gate Registry + validação)', () => {
     assert.equal(e.filter((x) => x.includes('id inválido')).length, 2)
     assert.ok(!e.some((x) => x.includes('B99')))
   })
-  test('EXEC-029 catálogo OFICIAL: G1..G10 registradas, todas pendentes, nenhuma unidade fictícia', () => {
+  test('EXEC-029 catálogo OFICIAL: G1..G10 registradas e IMPLEMENTADAS por unidades reais (Passo 8)', () => {
     const v = validateCatalog({ rules: registry.rules, units: registry.units }, { root: repoRoot, official: OFFICIAL_RULES })
     assert.deepEqual(v.errors, [])
     assert.deepEqual(v.rules.map((r) => r.id), OFFICIAL_RULES)
-    assert.ok(v.rules.every((r) => r.status === 'pending' && r.units.length === 0))
-    assert.equal(registry.units.length, 0)
+    assert.ok(v.rules.every((r) => r.status === 'implemented' && r.units.length > 0), 'toda regra oficial precisa de ao menos uma unidade')
+    // Nenhuma unidade fictícia: ou é uma ferramenta instalada (package/bin) ou um script versionado
+    // do próprio harness (harness/gates/checks/); nunca as ferramentas de teste do Passo 7.
+    for (const u of v.units) {
+      if (u.tool.script) assert.match(u.tool.script, /^harness\/gates\/checks\/[a-z-]+\.mjs$/, u.id)
+      else assert.ok(['typescript', 'eslint', 'vitest', 'knip'].includes(u.tool.package), `${u.id}: ${u.tool.package}`)
+      assert.ok(!JSON.stringify(u.args).includes('--fix'), `${u.id} não pode corrigir código`)
+    }
   })
   test('ordem natural dos IDs e não limitada a dez regras', () => {
     assert.deepEqual(['G10', 'B2', 'G2', 'B10', 'G1'].sort(compareRuleIds), ['G1', 'G2', 'G10', 'B2', 'B10'])

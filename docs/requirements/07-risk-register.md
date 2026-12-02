@@ -157,3 +157,31 @@ Agravado no Passo 3: **R-20** (esforço), pelo volume de validação planejado.
 | R-63 | Diagnóstico da ferramenta repete IDs `G<n>` e polui a contagem do kit ("cita N regras") | Passo 7 (análise do kit) | Média | Baixo | Baixa | RF-09 | Executor nunca junta ID e arquivo fora da lista; regras das ferramentas em minúsculas | P8 | Aberto |
 | R-64 | Timeout padrão inadequado para uma ferramenta real (300 s) | Passo 7 | Baixa | Médio | Baixa | QA-15 | `timeoutMs` por unidade, limite 1800 s; medir no P8 | P8 | Aberto |
 | R-65 | Escopo vazio quando a ferramenta não informa quantos arquivos analisou | Passo 7 | Média | Alto | Média | RT-06, RT-07 | `scanned` no adaptador quando existir; senão, estratégia por gate (fixture de cobertura, kit) | P8, P15 | Aberto |
+
+## Atualizações do Passo 8 (gates obrigatórios)
+
+> 2026-12-02. Evidências em [gates/mandatory](../gates/mandatory/01-mandatory-gates-overview.md). Só são mitigados os riscos com proteção **comprovada** por cenário.
+
+| ID | Status anterior | Proteção implementada | Evidência | Risco residual | Limitações | Entrega complementar | Status atualizado |
+|---|---|---|---|---|---|---|---|
+| R-03 (só detecta o kit) | Aberto | Regras por pasta; 61 cenários de generalização (pastas novas, formas alternativas, barrels, aliases) | `efetividade-final/`, [mandatory/05](../gates/mandatory/05-generalization-evidence.md) | Variações não imaginadas | Cenários escritos por quem implementou | P16 (adversarial) | Mitigado |
+| R-04 (regra desligada em silêncio) | Aberto (mitigado no executor) | Unidades `config-*` (severidade, opções proibidas, canários) + cobertura de escopo nos adaptadores | 30 cenários `err` | Enfraquecimento que nenhum canário exercita | — | P15 | Mitigado |
+| R-05 (falsos positivos) | Aberto | 21 cenários positivos/limite; nenhuma exceção por arquivo | idem | Exports usados no próprio arquivo (Q-P8-02) | — | P9 | Mitigado |
+| R-06 (falsos negativos de tipo) | Aberto | `tsPreCompilationDeps: true`, sem filtros; cenários `import type`, `{ type X }`, `import()` em tipo | G4-GEN-001/002/007, G6-GEN-001..003, G8-GEN-001/002, G9-GEN-001 | — | — | — | Mitigado |
+| R-07 (ciclos/órfãos não analisados) | Aberto | depcruise analisa pastas inteiras; knip acusa órfãos inclusive em par | G9-GEN-003, G10-GEN-003 | — | — | — | Mitigado |
+| R-12 (configuração como prova) | Aberto | Evidência por execução (cenários, kit, integral) | `passo-8/evidencias/` | — | — | — | Mitigado |
+| R-17 (lockfile reescrito) | Aberto | Versões exatas; `npm ci` nas duas cópias sem diff nos lockfiles | `copias/00-resumo.txt` | — | — | — | Mitigado |
+| R-38 (scripts próprios) | Mitigado parcialmente | Adaptadores e controles cobertos por 131 cenários + 77 testes do executor | EVD-P8-010, `efetividade-final/` | Manutenção dos adaptadores em atualização de ferramenta | — | — | Mitigado |
+| R-44 (versões das ferramentas) | Aberto | Versões exatas na raiz; adaptadores falham em formato desconhecido | `copias/` (versões resolvidas) | Atualização futura | — | — | Mitigado |
+| R-46 (leitura estrita de tipo) | Aceito | Estrita implementada (superconjunto) | — | — | — | — | Aceito |
+| R-63 (IDs repetidos nos diagnósticos) | Aberto | Mensagens das regras sem `G<n>` maiúsculo (só nomes `g4-…`, `balcao/g5-…`); kit não acusou "cita N regras" | kit 19/19 | — | — | — | Mitigado |
+| R-64 (timeout) | Aberto | Medido: unidades de 0,5 s a 2,1 s; timeouts 120–300 s | EVD-P8-020 | — | — | — | Mitigado |
+| R-65 (escopo vazio) | Aberto | `scanned` em todos os adaptadores + `assertCovered` por arquivo | G1-ERR-003, G3-ERR-001 | knip sem conferência arquivo a arquivo (coberto pelo canário e pela validação de `project`) | — | — | Mitigado |
+| R-41 (hook) | Aberto | — | — | — | — | P9/P11 | Aberto |
+| R-08 (regressão funcional) | Aberto | Nenhum código de negócio alterado no Passo 8 | regressão: unitários 33/33, test:env, test:isolation | Refatoração do Passo 9 | — | P9 | Aberto |
+
+| ID | Risco | Origem | Probabilidade | Impacto | Severidade | Requisitos | Mitigação | Entrega | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| R-66 | Opção "inofensiva" de ferramenta apaga achados (ex.: `exclude` no dependency-cruiser removendo arestas para pacotes — OC-P8-04) | Passo 8 | Média | Alto | Alta | RT-06 | Lista de opções proibidas + canário por regra a cada execução | — | Mitigado (G4-ERR-002) |
+| R-67 | Cenário de teste inócuo (edição que não casa) passa a "provar" algo que não testou (OC-P8-06) | Passo 8 | Média | Médio | Média | RT-07 | `apply()` falha se a edição não muda o arquivo | — | Mitigado |
+| R-68 | Testes pulados (`it.skip`) escondem falha sem reprovar a G3 | Passo 8 | Média | Médio | Média | RT-03 | Documentado (L-G3-01, Q-P8-01) | P10 | Aberto |

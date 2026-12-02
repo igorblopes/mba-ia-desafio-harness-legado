@@ -107,11 +107,27 @@ npm run gates                    # execução integral (a que vale)
 npm run gates -- --list          # catálogo: regras, estado e ferramentas
 npm run gates -- --only G1,G2    # execução parcial, sempre rotulada como tal
 npm run test:gates               # testes do próprio executor
+npm run test:mandatory           # efetividade de G1–G10 (131 cenários numa cópia descartável)
 ```
 
 Códigos: `0` aprovado, `1` violações, `2` incompleto ou erro operacional (ferramenta ausente, configuração inválida, regra não implementada), `130`/`143` interrompido. O comando não instala nada, não altera arquivos e não precisa do ambiente no ar.
 
-**Estado atual:** o executor está pronto, mas as regras G1 a G10 ainda não foram implementadas (Passo 8). Por isso `npm run gates` termina `INCOMPLETO`, com código 2, de propósito: nenhuma regra pendente conta como aprovada. Detalhes em [`docs/gates/`](docs/gates/08-executor-summary.md).
+| Regra | O que verifica | Ferramenta (versão) | Configuração |
+|---|---|---|---|
+| G1 | Zero erro de tipo em `api/` e `web/` | `tsc` de cada app (5.9.3) | `api/tsconfig.json`, `web/tsconfig.json` |
+| G2 | Lint sem erro e sem warning | ESLint 10.16.0 + typescript-eslint 8.74.0 | `eslint.config.mjs` |
+| G3 | Unitários da API passam | Vitest 5.0.3 | `api/vitest.config.mts` |
+| G4 | `api/src/http` não importa Prisma nem `repositories` | dependency-cruiser 18.9.0 | `.dependency-cruiser.cjs` |
+| G5 | `process.env` só em `api/src/config`, `import.meta.env` só em `web/src/config` | ESLint, regra local `balcao/g5-env-access` | `eslint.config.mjs` |
+| G6 | `api/src/services` não importa express, multer nem `api/src/http` | dependency-cruiser | `.dependency-cruiser.cjs` |
+| G7 | `openai` só em `api/src/integrations` | dependency-cruiser | `.dependency-cruiser.cjs` |
+| G8 | `web/` não importa `api/` | dependency-cruiser | `.dependency-cruiser.cjs` |
+| G9 | Nenhum import circular em `api/src` e `web/src` | dependency-cruiser | `.dependency-cruiser.cjs` |
+| G10 | Nenhum arquivo, export ou dependência sem uso | knip 6.50.0 | `api/knip.json`, `web/knip.json` |
+
+As ferramentas novas são devDependencies da raiz e entram com `npm run up` (ou `npm ci` na raiz). Comentários `eslint-disable` e `@ts-ignore` não têm efeito, e a cada execução o comando confere que nenhuma configuração foi desligada ou enfraquecida: se foi, o resultado é erro (código 2), nunca aprovação.
+
+**Estado atual:** as dez regras estão implementadas e validadas, mas o código ainda tem violações antigas (lint, camadas, ambiente, ciclo, código morto), que serão corrigidas no próximo passo. Por isso `npm run gates` termina `REPROVADO`, com código 1, e lista cada uma. Detalhes em [`docs/gates/mandatory/`](docs/gates/mandatory/01-mandatory-gates-overview.md) e o backlog em [`07`](docs/gates/mandatory/07-existing-violations-backlog.md).
 
 ## Problemas comuns
 
