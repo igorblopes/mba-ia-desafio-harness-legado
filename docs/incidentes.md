@@ -33,8 +33,9 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 | [INC-010](incidentes/INC-010.md) | Hook versionado sem bit de execução: ignorado no Linux/macOS | ENFORCEMENT | **SEV-1** | ACTIONS DEFINED | **pendente (ACT-017)** |
 | [INC-011](incidentes/INC-011.md) | Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip | ENFORCEMENT | SEV-2 | CLOSED | `c9387aa` |
 | [INC-012](incidentes/INC-012.md) | Catálogo aceitava remover unidade obrigatória (G1 sem o front) | ENFORCEMENT | SEV-2 | CLOSED | `c9387aa` |
-| [INC-013](incidentes/INC-013.md) | Subida anunciava READY com o front (ou a API) de outro processo na porta | ISOLATION | SEV-3 | VALIDATING | pendente (commit do Passo 16) |
-| [INC-014](incidentes/INC-014.md) | Trava da cópia atribuída a um comando de outra cópia (prefixo de caminho) | ISOLATION | SEV-4 | VALIDATING | pendente (commit do Passo 16) |
+| [INC-013](incidentes/INC-013.md) | Subida anunciava READY com o front (ou a API) de outro processo na porta | ISOLATION | SEV-3 | CLOSED | `c77b700` |
+| [INC-014](incidentes/INC-014.md) | Trava da cópia atribuída a um comando de outra cópia (prefixo de caminho) | ISOLATION | SEV-4 | CLOSED | `c77b700` |
+| [INC-015](incidentes/INC-015.md) | Cenário de artefatos do isolamento reprovava por pasta deixada pela subida manual documentada | TESTING | SEV-4 | VALIDATING | pendente (commit do Passo 17) |
 
 ## 4. Entradas (o que aconteceu → o que impede a repetição → commit)
 
@@ -105,8 +106,12 @@ População: os 10 incidentes acima; simulações excluídas. Ocorrências inves
 
 Atualização do Passo 15 (2026-12-03): **12 registrados** (SEV-1: 1 · SEV-2: 3 · SEV-3: 5 · SEV-4: 3); ENFORCEMENT 4; estados CLOSED 6 · RESOLVED 2 · ACTIONS DEFINED 2 · VALIDATING 2; abertos 4 (INC-006, 010, 011, 012); detecção de INC-011/012: validação adversarial planejada. As 49 mutações plantadas no Passo 15 **não** são contadas como incidentes ([adversarial-validation/05](adversarial-validation/05-mutacao-e-precisao.md)).
 
+
+**INC-015 — Falso FAIL do ISO-ADV-ART-001.** O cenário exigia que `/tmp/balcao` não existisse no fim da suíte; essa é a pasta padrão de anexos da subida manual documentada no README. Depois de uma subida manual legítima (vazia), a suíte reprovou sem defeito. Mesma classe de INC-002/INC-004 (oráculo que não isola a propriedade). **Mudança no harness:** comparação com o estado de antes da suíte, validada com controle positivo e negativo. **Commit:** pendente (Passo 17).
 ## 8. Processo
 
 [Processo de gerenciamento](incidentes/processo.md) (definição, critérios, taxonomia, severidade, ciclo de vida, causa, ações, encerramento, reabertura, retroalimentação) · [modelo](incidentes/modelo.md) · [ações](incidentes/acoes.md) · decisão: [ADR-014](architecture/adr/ADR-014-incidentes-e-evidencias.md) · registro do Passo 13: [incident-management/](incident-management/01-requisitos-e-fontes.md).
 
 Atualização do Passo 16 (2026-12-03): **14 registrados** (SEV-1: 1 · SEV-2: 3 · SEV-3: 6 · SEV-4: 4); ISOLATION 3; INC-011/012 → CLOSED (prevenção em `c9387aa`, revalidada no Passo 16); estados CLOSED 8 · RESOLVED 2 · ACTIONS DEFINED 2 · VALIDATING 2 (INC-013/014); abertos 4 (INC-006, 010, 013, 014); INC-013/014 detectados por validação adversarial planejada (T-ISO-04, T-ISO-08). INC-014 é reincidência de classe (OC-P6-02). As colisões, falhas e impostores provocados pela suíte do Passo 16 **não** são contados como incidentes; só os dois defeitos que eles revelaram ([isolation-validation/05](isolation-validation/05-deficiencias-e-correcoes.md)).
+
+Atualização do Passo 17 (2026-12-03): **15 registrados** (SEV-1: 1 · SEV-2: 3 · SEV-3: 6 · SEV-4: 5); TESTING 5; INC-013/014 → **CLOSED** (prevenção commitada em `c77b700` e revalidada na regressão do Passo 17: ISO-ADV-PRT-001/002 e PRC-002 PASS); INC-015 novo, VALIDATING; estados CLOSED 10 · RESOLVED 2 · ACTIONS DEFINED 2 · VALIDATING 1; abertos 3 (INC-006, 010, 015). A regressão funcional do Passo 17 **não** encontrou regressão de produto; a falha de nome de anexo com acento (PRE-REG-001) é preexistente desde `e515681`, comprovada por execução, e por isso não é incidente (processo §1: comportamento herdado vai para o catálogo do passo, não para cá). Os defeitos das suítes novas corrigidos antes da R1 (TDD-REG-01..03) são tentativas intermediárias, também fora daqui.

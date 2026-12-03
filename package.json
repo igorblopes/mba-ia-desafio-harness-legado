@@ -2,7 +2,7 @@
   "name": "balcao-harness",
   "version": "0.1.0",
   "private": true,
-  "description": "Harness de engenharia do Balcão: comandos operacionais da cópia (subida, derrubada, estado), executor central de gates e testes de ciclo de vida, de isolamento entre cópias e do executor.",
+  "description": "Harness de engenharia do Balcão: comandos operacionais da cópia (subida, derrubada, estado), executor central de gates e testes de ciclo de vida, de isolamento entre cópias, do executor e de regressão funcional.",
   "engines": {
     "node": ">=22.12"
   },
@@ -18,7 +18,8 @@
     "test:mandatory": "node --test --test-concurrency=1 harness/gates/tests/mandatory.test.mjs",
     "test:custom": "node --test --test-concurrency=1 harness/gates/tests/custom-rules.test.mjs harness/gates/tests/custom-gates.test.mjs harness/gates/tests/custom-copies.test.mjs",
     "gates:exemplos": "node harness/validation/run-suite.mjs harness/violacoes",
-    "test:adversarial": "node --test --test-concurrency=1 harness/gates/tests/adversarial.test.mjs harness/gates/tests/adversarial-executor.test.mjs"
+    "test:adversarial": "node --test --test-concurrency=1 harness/gates/tests/adversarial.test.mjs harness/gates/tests/adversarial-executor.test.mjs",
+    "test:regression": "node harness/regression/run.mjs"
   },
   "devDependencies": {
     "dependency-cruiser": "18.9.0",

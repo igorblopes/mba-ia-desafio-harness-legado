@@ -164,3 +164,19 @@ Gaps novos:
 |---|---|---|---|---|---|---|---|---|---|---|
 | GAP-034 | ISOLATION / OPERATIONS | Readiness pela sondagem HTTP, sem conferir que a porta é escutada pelo processo da cópia | ISO-ADV-PRT-001/002 (antes), INC-013 | IMPL | Médio (READY falso) | Baixa-média | Média | `portListener` na readiness e no status | Corrigido no Passo 16; regressão PRT-001/002 | Tratado (sem commit) |
 | GAP-035 | ISOLATION / TESTING | Suíte adversarial do isolamento fora de gate e hook (Docker, ~20 min) | — | CONF | Baixo-médio | Média | Baixa | Instrução de rodar ao mudar `harness/env/` | Decisão Q-P16-02 | Aberto |
+
+## Atualização do Passo 17 (2026-12-03)
+
+| Gap | Efeito do Passo 17 | Status |
+|---|---|---|
+| GAP-028 (hook `100644`) | Sem mudança (ACT-017) | Aberto |
+| GAP-030 (`blackbox/` sem enforcement) | Sem mudança (Q-P14-02) | Aberto |
+| GAP-034 (readiness por porta) | Commitado em `c77b700`; PRT-001/002 PASS na regressão | Tratado |
+| GAP-035 (isolamento adversarial fora de gate) | Sem mudança (Q-P16-02) | Aberto |
+
+Gaps novos:
+
+| ID | Categoria | Propriedade desprotegida | Evidência | Natureza | Impacto | Prob. recorrência | Severidade | Proteção atual | Tratamento | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GAP-036 | FUNCTIONAL | Nome de anexo não ASCII preservado no upload | REG-FUNC-009 XFAIL na candidata e no original (PRE-REG-001) | IMPL (preexistente) | Médio (nome exibido e baixado corrompido) | Alta (qualquer nome com acento) | Média | Cenário XFAIL que reprova quando corrigido (XPASS) | Decisão Q-P17-01 | Aberto |
+| GAP-037 | TESTING | Regressão funcional e de front fora de gate, hook e CI | ADR-019 | CONF | Médio | Média | Média | `npm run test:regression` + instrução em `governanca.md §5` | Decisão Q-P17-02 | Aberto |

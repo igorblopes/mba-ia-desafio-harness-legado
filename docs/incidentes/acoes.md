@@ -70,3 +70,7 @@ Taxa de validação das ações preventivas: 6 / 12 = **50%**. Proposta sem inci
 ## 5. Atualização do Passo 16 (2026-12-03)
 
 Mudanças: ACT-022..026 → VALIDATED (commit `c9387aa`; `test:adversarial` 72/72, `test:gates` 80/80, kit 19/19 no candidato do Passo 16); INC-011/012 → CLOSED. Novas: ACT-027 (INC-013) e ACT-028 (INC-014), IMPLEMENTED sem commit. ACT-017 continua PLANNED: o hook ainda está `100644` em `c9387aa`.
+
+## 6. Atualização do Passo 17 (2026-12-03)
+
+Mudanças: ACT-027 (INC-013) e ACT-028 (INC-014) → **VALIDATED** (commit `c77b700`; `test:isolation:adversarial` na regressão do Passo 17: PRT-001/002 e PRC-002 PASS). Nova: **ACT-029** (INC-015, corretiva, baixa): oráculo de `semTmpBalcao` comparado com o estado anterior; IMPLEMENTED sem commit, validada com controle positivo e negativo. ACT-017 continua PLANNED: o hook ainda está `100644` em `c77b700` (o `npm run up` avisa a cada subida).

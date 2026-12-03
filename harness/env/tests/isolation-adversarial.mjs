@@ -328,6 +328,11 @@ const okAll = (checks) => Object.values(checks).every(Boolean)
 const locks0 = Object.fromEntries([A, B, C, D].map((c) => [NAME[c], lockHashes(c)]))
 const volumes0 = new Set(sh('docker', ['volume', 'ls', '-q']).stdout.split('\n').filter(Boolean))
 const tmpGatesBefore = new Set(fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith('balcao-gates-')))
+// Pasta de anexos padrão da subida manual (README, sem o harness): pode existir ANTES da suíte por
+// uso legítimo da máquina (Passo 17, TDD-REG-04). O que a suíte prova é que nenhuma cópia escreve
+// nela; então compara com o conteúdo de antes em vez de exigir que a pasta não exista.
+const listTree = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { recursive: true }).map(String).sort() : null)
+const tmpBalcaoBefore = listTree('/tmp/balcao')
 const shared = {}
 setupControl()
 fs.writeFileSync(path.join(evid, '000-ambiente.txt'), `${header}\nnode ${process.version}\n${sh('docker', ['version', '--format', 'docker {{.Server.Version}}']).out}\n${sh('docker', ['compose', 'version']).out}\n` +
@@ -941,7 +946,7 @@ try {
   })
 
   // ======================= ARTEFATOS, DEPENDÊNCIAS E EXTERNOS =======================
-  await scenario('ISO-ADV-ART-001', { cat: 'ART', name: 'Artefatos e dependências: logs, estado, anexos, node_modules e binários de cada cópia', req: 'RO-03 RO-08 · Passo 6 §5', expected: 'tudo dentro da raiz da própria cópia (B worktree com node_modules próprio); nenhum /tmp/balcao; nenhum temporário de gate remanescente' }, async () => {
+  await scenario('ISO-ADV-ART-001', { cat: 'ART', name: 'Artefatos e dependências: logs, estado, anexos, node_modules e binários de cada cópia', req: 'RO-03 RO-08 · Passo 6 §5', expected: 'tudo dentro da raiz da própria cópia (B worktree com node_modules próprio); nada novo em /tmp/balcao (pasta padrão da subida manual); nenhum temporário de gate remanescente' }, async () => {
     const checks = {}
     for (const c of [A, B, C]) {
       const n = NAME[c]
@@ -949,7 +954,8 @@ try {
       checks[`${n}_node_modules`] = ['node_modules/eslint', 'api/node_modules/tsx', 'web/node_modules/vite'].every((p) => fs.realpathSync(path.join(c, p)).startsWith(`${c}${path.sep}`))
       checks[`${n}_logs`] = fs.existsSync(path.join(c, '.balcao', 'logs', 'api.log')) && inst(c).root === c
     }
-    checks.semTmpBalcao = !fs.existsSync('/tmp/balcao')
+    const tmpBalcaoNow = listTree('/tmp/balcao')
+    checks.semTmpBalcao = tmpBalcaoBefore === null ? tmpBalcaoNow === null : JSON.stringify(tmpBalcaoNow) === JSON.stringify(tmpBalcaoBefore)
     const tmpNow = fs.readdirSync(os.tmpdir()).filter((f) => f.startsWith('balcao-gates-') && !tmpGatesBefore.has(f))
     checks.semTemporariosDeGate = tmpNow.length === 0
     return { ok: okAll(checks), observed: JSON.stringify(checks) }

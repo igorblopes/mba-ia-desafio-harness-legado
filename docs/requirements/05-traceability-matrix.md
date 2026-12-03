@@ -517,3 +517,22 @@ Documentos: [adversarial-validation/](../adversarial-validation/README.md).
 | Hook bloqueia commit (Fluxo 7) | Sem mudança | INC-010 | **NÃO ATENDIDO no HEAD `c9387aa`** (ACT-017) |
 
 Documentos: [isolation-validation/](../isolation-validation/README.md).
+
+## Atualização do Passo 17 (2026-12-03)
+
+Regressão funcional integrada sobre `c77b700` + alterações do Passo 17, comparada com a revisão original `e515681` no ar ([regression/](../regression/README.md)). Nenhum requisito mudou; a tabela registra a evidência nova de cada um.
+
+| Requisito | Cenários do Passo 17 | Resultado | Status |
+|---|---|---|---|
+| RF-01 (subir com um comando) / RO-01 | REG-OPS-001, 003, 007, 011 | Subida limpa 43 s; repetida idempotente; recupera após reinício do host | ATENDIDO |
+| RF-02 (estado da cópia) | REG-OPS-005b, 009, 010 | STOPPED (3) e DEGRADED (1) corretos | ATENDIDO |
+| RF-04 / RF-05 (derrubar) | REG-OPS-005/006, REG-ISO-008 | Volume preservado; B opera durante a derrubada de A | ATENDIDO |
+| RF-06 (subir de novo com dados) | REG-OPS-007, REG-ISO-009 | Marcador preservado | ATENDIDO |
+| RO-06 (seed idempotente) | REG-DATA-001, REG-OPS-004 | Reexecução cria 0; original falha com "Unique constraint" | ATENDIDO (melhoria, não regressão) |
+| Contas e fluxo do avaliador (F-04, F-13, RN-05) | REG-AUTH-001, REG-FUNC-*, REG-WORKER-001, REG-E2E-001..003 | RN-05 em 1,87 s (API) e ~3,4 s (tela) | ATENDIDO |
+| Autorização por papel (movida no P9) | REG-AUTH-002..006 | Matriz completa igual ao original | ATENDIDO |
+| Anexos (C-08..C-10) | REG-FUNC-005..009 | Conteúdo em disco íntegro; nome com acento corrompido **também no original** (PRE-REG-001, XFAIL) | ATENDIDO, com falha preexistente aberta (Q-P17-01) |
+| Isolamento com fluxos de negócio (RF-07..RF-09, RO-02..RO-05) | REG-ISO-001..009 | Ver [regression/05](../regression/05-operacional-isolamento-e-enforcement.md) | ATENDIDO |
+| Gates e kit (RF-08, RF-10) | `npm run gates`, kit no clone limpo | Ver [regression/05](../regression/05-operacional-isolamento-e-enforcement.md) | ATENDIDO |
+| Windows/WSL (Q-27, Q-41) | — | NOT RUN | NÃO VERIFICADO |
+| Hook bloqueia commit (Fluxo 7) | — | `c77b700` ainda com `100644` | **NÃO ATENDIDO** (ACT-017) |

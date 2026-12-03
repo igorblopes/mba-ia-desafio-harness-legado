@@ -351,3 +351,13 @@ Continuam abertas, sem mudança: as listadas no Passo 14 e Q-P14-01..06. **Q-P14
 | <a id="q-p15-02"></a>Q-P15-02 | Ampliar a B3 para `navigator.sendBeacon`, `document.cookie` e `new Image().src` (GAP-032)? | ADV-B3-LIM-001 | Baixo | Sim, no Passo 16 ou 17, com cenários; muda o contrato da B3 | Não | Aberta |
 | <a id="q-p15-03"></a>Q-P15-03 | A G3 deve reprovar `it.fails` (e, junto, `skip`/`todo` de Q-P10-02)? | ADV-G3-LIM-001, GAP-033 | Médio | Decidir junto com Q-P10-02; recomendação: reprovar `it.fails` e `skip` em `api/src`, aceitar `todo` | Não | Aberta |
 | <a id="q-p15-04"></a>Q-P15-04 | Tag JSDoc `@public`/`@beta`/`@alias` proibida em todo `api/` e `web/` (mesmo em export usado)? | DEF-ADV-03 | Baixo | Sim (o Balcão não publica biblioteca); já implementado assim | Não | Aberta |
+
+## Atualização do Passo 17 (2026-12-03)
+
+Continuam abertas, sem mudança: Q-P14-02 (proteger `blackbox/`), Q-P15-01..04 e as do Passo 16 (Q-P16-01: rodar o isolamento no Windows/WSL; Q-P16-02: suíte do isolamento obrigatória quando `harness/env/` mudar; Q-P16-03 foi resolvida pelo commit `c77b700`). ACT-017 (hook `100644`) continua sem execução.
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p17-01"></a>Q-P17-01 | Corrigir o nome de anexo com acento (chega como `RelatÃ³rio`, também no original `e515681`)? É mudança de comportamento da API. | PRE-REG-001, REG-FUNC-009, GAP-036 | Médio | Corrigir em passo próprio (decodificar `originalname` como UTF-8 no upload) com o XFAIL virando PASS; não corrigir no Passo 17 (o brief só manda corrigir regressão) | Não | Aberta |
+| <a id="q-p17-02"></a>Q-P17-02 | Aprova `npm run test:regression` (`harness/regression/`), o ADR-019, a correção do ISO-ADV-ART-001 (INC-015) e as linhas novas em `AGENTS.md`/`docs/context`? | ADR-019, INC-015 | Médio | Aprovar e commitar juntos (uma entrega; kit reexecutado sobre ela) | Não | Aberta |
+| <a id="q-p17-03"></a>Q-P17-03 | Playwright continua opcional (da máquina) ou vira `devDependency` da raiz? | R-111 | Baixo | Opcional até o Passo 18; como dependência muda manifest e lockfile e baixa navegador no `npm ci` do avaliador | Não | Aberta |

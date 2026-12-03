@@ -14,6 +14,7 @@ O Balcão é uma central de chamados. `api/`: API Express + Prisma/Postgres e o 
 | `npm run gates` | Execução integral G1–G10 e B1–B3. Código 0 aprovado, 1 violações (`<regra> <arquivo>`), 2 erro ou incompleto. `npm run gates -- --only G4,B2` só para iterar |
 | `npm test` (em `api/`) | Unitários da API (`api/src/**/*.test.ts`, sem banco) |
 | `cd blackbox && npm ci && API_URL=<API> npm test` | Caixa-preta contra esta cópia; `<API>` é o endereço que `npm run status` mostra |
+| `npm run test:regression` | Regressão funcional integrada (tipos, build, unitários, integração, fluxos por HTTP e no navegador, caixa-preta, gates) contra esta cópia no ar; rode ao mudar comportamento da API, do worker ou do front |
 | `bash kit-gates/verificar.sh . "npm run gates"` | Kit oficial; exige `git status` limpo; obrigatório depois de mexer em configuração de gate |
 | `node harness/validation/check-docs.mjs` | Confere links, caminhos e comandos de `AGENTS.md`, `CLAUDE.md` e `docs/context/`; rode sempre que mudar um deles (não é gate nem script npm) |
 

@@ -349,3 +349,20 @@ Riscos novos:
 | R-107 | READY falso por porta tomada em sistema sem `/proc` e sem `lsof` (dono da porta `unknown`) | L-ISO-02 | Médio | Critério antigo como recurso; Linux, WSL 2 e macOS têm um dos dois | Raro | — | Aceito |
 | R-108 | Isolamento sem execução real no Windows/WSL e com Docker Desktop | ISO-ADV-ENV-001/002 NOT RUN | Médio | Rodar a suíte no ambiente do Igor (Q-P16-01) | — | P17/P18 | Aberto |
 | R-109 | Comparação de caminho sem separador reaparecer em código novo do harness | DEF-ISO-02 (reincidência de OC-P6-02) | Baixo | Cópia C (caminho prefixo) em toda a suíte; PRC-002 | Só cobre o que a suíte exercita | P16 | Mitigado |
+
+## Atualização do Passo 17 (2026-12-03)
+
+| Risco | Antes | Efeito do Passo 17 | Evidência | Depois |
+|---|---|---|---|---|
+| R-80 (hook `100644`) | Materializado / aberto | Sem mudança; `npm run up` avisa a cada subida | INC-010, REG-OPS-001 | Materializado / aberto |
+| R-108 (isolamento sem Windows/WSL) | Aberto | Sem mudança | ISO-ADV-ENV-001/002 NOT RUN | Aberto |
+| Regressão de comportamento escondida pelas mudanças estruturais do P9 | Implícito | Suíte funcional e de front contra a candidata e o original: 0 regressões | [regression/04](../regression/04-resultados-funcionais.md) | Mitigado |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-110 | Regressão funcional depende de alguém rodar `npm run test:regression` (não é gate nem hook) | ADR-019 | Médio | Instrução em `governanca.md §5` e `AGENTS.md`; decisão Q-P17-02 | Mudança de comportamento sem execução | P17 | Aberto |
+| R-111 | Camada de navegador depende de Playwright instalado fora do repositório | ADR-019; `frontend.mjs` sai `NOT RUN` sem ele | Baixo | `NOT RUN` explícito, nunca aprovado; decisão Q-P17-03 | Front sem teste na máquina sem Playwright | P17 | Aceito (pendente de decisão) |
+| R-112 | Dados de teste `reg-*`/`e2e-*` acumulam no banco de desenvolvimento da cópia | ADR-019 | Baixo | Prefixo identificável; oráculos não dependem da população (TDD-REG-03); `down --purge` apaga | Lista de chamados cresce na cópia de dev | P17 | Aceito |
+| R-113 | Falha de transporte intermitente (`UND_ERR_SOCKET`, keep-alive) nas suítes longas | 1 nova tentativa em `test:isolation` e 1 no adversarial na R1 (conhecida desde P6/P9) | Baixo | Nova tentativa já existente nas suítes; registrada como intermitente, não como regressão | Ruído ocasional | P17 | Aceito |

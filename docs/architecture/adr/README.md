@@ -46,3 +46,9 @@ ADR-013 recebeu nota de implementação. Observação: a pasta `docs/evidence/` 
 | ADR | Título | Status |
 |---|---|---|
 | [ADR-018](ADR-018-validacao-adversarial-e-unidades-obrigatorias.md) | Validação adversarial do enforcement, escopo pela regra e unidades obrigatórias | Proposto (2026-12-03); implementado e validado no Passo 15, sem commit |
+
+## Atualização do Passo 17 (2026-12-03)
+
+| ADR | Título | Status |
+|---|---|---|
+| [ADR-019](ADR-019-regressao-funcional-integrada.md) | Regressão funcional integrada fora dos gates, com oráculo independente (`harness/regression/`, `npm run test:regression`) | Proposto (2026-12-03); implementado e executado no Passo 17, sem commit |

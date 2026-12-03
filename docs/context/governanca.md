@@ -73,8 +73,9 @@ Na dúvida entre "pode" e "precisa de pedido", trate como "precisa de pedido" e 
 | Código da API (serviço, domínio, integração) | `npm test` (em `api/`) + `npm run gates` | Caixa-preta se o caminho for usado por uma rota |
 | Rota, middleware, `http/errors.ts` | `npm run gates` + caixa-preta contra esta cópia | `npm test` |
 | Repositório, consulta, seed | `npm run gates` + caixa-preta | `npm run test:integration` (em `api/`) |
-| Worker | `npm run gates` + `npm run up` e um chamado triado (ver `npm run status` e `.balcao/logs/worker.log`) | Caixa-preta (`triage.test.ts`) |
-| Front | `npm run gates` | Abrir o front da cópia e usar as contas da seed |
+| Worker | `npm run gates` + `npm run up` e um chamado triado (ver `npm run status` e `.balcao/logs/worker.log`) | `npm run test:regression` (tabela de triagem, falha final, sem duplicidade) |
+| Front | `npm run gates` | `npm run test:regression` (fluxos no navegador) ou abrir o front da cópia com as contas da seed |
+| Mudança que move responsabilidade entre camadas (rota ↔ serviço ↔ repositório) sem querer mudar comportamento | `npm run gates` + `npm run test:regression` | `node harness/regression/functional.mjs --api <URL>` também contra a revisão anterior, para comparar |
 | Dependência | `git diff` do lockfile + `npm run gates` (G10) | Testes da área |
 | Configuração de gate ou `harness/gates/` | [gates.md §5](gates.md#5-mudar-uma-ferramenta-de-gate-só-com-motivo-e-pedido) (inclui kit) | — |
 | `harness/env/`, `docker-compose.yml` | `npm run test:env` + `npm run test:isolation` | `npm run up` duas vezes; duas cópias |
