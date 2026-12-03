@@ -52,3 +52,31 @@ ADR-013 recebeu nota de implementação. Observação: a pasta `docs/evidence/` 
 | ADR | Título | Status |
 |---|---|---|
 | [ADR-019](ADR-019-regressao-funcional-integrada.md) | Regressão funcional integrada fora dos gates, com oráculo independente (`harness/regression/`, `npm run test:regression`) | Proposto (2026-12-03); implementado e executado no Passo 17, sem commit |
+
+## Consolidação do Passo 18 (2026-12-03)
+
+Nenhum ADR mudou de status neste passo: aceitar uma decisão é escolha do Igor (Q-P12-03). A tabela abaixo diz, para cada um, o que de fato existe na revisão `11c9c48`, para que "Proposto" não seja lido como "não implementado". Nenhuma justificativa histórica foi reescrita.
+
+| ADR | Decisão | Na implementação atual | Validação | Status formal |
+|---|---|---|---|---|
+| 001 | Arquitetura geral (`harness/`, comandos na raiz) | Implementado | P5–P17 | Proposto |
+| 002 | Identidade por caminho | Implementado como decidido | `test:isolation`, P16 | Proposto |
+| 003 | Portas | Implementado **com ajuste** (sequência por cópia na faixa 20000–32767 no lugar da porta 0; ver o próprio ADR e isolation/10) | ISO-005, ISO-018, P16 | Proposto (ajustado no P6) |
+| 004 | Um Postgres por cópia | Implementado | ISO-006..008 | Proposto |
+| 005 | Gestão de processos | Implementado; readiness pelo dono da porta (P16, INC-013) | ISO-019, ISO-ADV-PRT | Proposto |
+| 006 | Configuração gerada | Implementado; JWT por cópia (decisão nova do P6) | ISO-012 | Proposto |
+| 007 | `npm ci` e lockfiles | Implementado | P4–P18 (lockfiles preservados) | Proposto |
+| 008 | Fim de linha | **Não decidido** (bloqueado por Q-27); repositório sem `.gitattributes` | — | Proposto — bloqueado |
+| 009 | Executor de gates | Implementado com ajustes registrados | `test:gates` 80/80 | Proposto |
+| 010 | Ferramentas de gate | Implementado (tsc, ESLint, Vitest, dependency-cruiser, knip) | kit 19/19 | Proposto |
+| 011 | Hook de pre-commit | Implementado, **mas ignorado pelo Git no Linux/macOS** enquanto o modo for `100644` (ACT-017) | EVD-P18-040 | Proposto |
+| 012 | Validação dos gates | Implementado (kit, `test:mandatory`, `test:custom`, `test:adversarial`) | P8, P11, P15 | Proposto |
+| 013 | Governança e documentação para agentes | Implementado (refinado pelo ADR-017) | P12, P14 | Proposto |
+| 014 | Incidentes | Implementado com ajustes registrados | P13–P18 | Proposto |
+| 015 | Camadas da API | Implementado | P9, P17 | Proposto |
+| 016 | Regras próprias B1–B3 | Implementado | P11, P15 | Proposto |
+| 017 | Arquitetura de contexto | Implementado | P12, P14 | Proposto |
+| 018 | Validação adversarial e unidades obrigatórias | Implementado | P15 | Proposto |
+| 019 | Regressão integrada fora dos gates | Implementado | P17 | Proposto |
+
+Nenhum ADR foi substituído ou rejeitado; os ajustes feitos durante a implementação estão registrados dentro de cada ADR. A pasta `docs/evidence/` citada no ciclo de vida acima não existe: as evidências ficam nos pacotes de cada passo e são indexadas em [delivery/06](../../delivery/06-evidence-index.md).

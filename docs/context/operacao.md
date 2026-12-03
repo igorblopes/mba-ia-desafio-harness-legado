@@ -10,7 +10,7 @@ Você só mexe nos recursos da cópia em que está trabalhando. Antes de rodar a
 
 ## 2. Comandos
 
-Todos verificados no Passo 12 (evidências em [context-engineering/05](../context-engineering/05-documentation-validation.md)), salvo indicação.
+Verificados no Passo 12 ([context-engineering/05](../context-engineering/05-documentation-validation.md)); a coluna "Saída" traz o último resultado registrado (Passos 17 e 18: [regression/07](../regression/07-baseline-integrada-e-proxima-etapa.md), [delivery/05](../delivery/05-documentation-validation.md)).
 
 | Comando | Diretório | Finalidade | Pré-requisitos | Efeitos colaterais | Saída |
 |---|---|---|---|---|---|
@@ -22,13 +22,13 @@ Todos verificados no Passo 12 (evidências em [context-engineering/05](../contex
 | `npm run gates -- --only G1,B2` | raiz | Execução parcial, rotulada como tal (iteração rápida) | idem | Nenhum | idem; **não vale como validação final** |
 | `npm run gates -- --list` | raiz | Catálogo de regras, estado e ferramentas; não executa | — | Nenhum | 0 · 2 |
 | `npm test` | `api/` | Unitários (G3) | Dependências de `api/` | Nenhum | 0 aprovado |
-| `npm run test:integration` | `api/` | Testes com banco `<banco>_test` | Ambiente no ar | Escreve no banco de teste | 0 aprovado (não verificado no Passo 12) |
-| `npm ci && API_URL=<API> npm test` | `blackbox/` | Caixa-preta (51 testes); `<API>` = endereço de `npm run status` | Ambiente no ar | Cria dados de teste no banco da cópia | 0 aprovado |
-| `npm run test:gates` | raiz | Testes do executor de gates | Dependências da raiz | Cópias descartáveis em pasta temporária | 0 (79/79 no Passo 12) |
-| `npm run test:mandatory` / `npm run test:custom` | raiz | Efetividade de G1–G10 (131 cenários) / de B1–B3 | idem | idem; demoram | 0 (não verificados no Passo 12) |
-| `npm run gates:exemplos` | raiz | Os seis exemplos de B1–B3 julgados pelo kit | idem | Cópia descartável | 0 (não verificado no Passo 12) |
-| `npm run test:env` / `npm run test:isolation` | raiz | Ciclo de vida e isolamento em cópias descartáveis | Docker | Containers das cópias descartáveis | 0 (não verificados no Passo 12) |
-| `npm run test:isolation:adversarial` | raiz | Validação adversarial do isolamento (37 cenários, 4 cópias descartáveis); rode ao mudar `harness/env/` | Docker; ~20–35 min | Cópias e recursos de controle próprios, removidos ao fim | 0 (35 PASS e 2 NOT RUN no Passo 16) |
+| `npm run test:integration` | `api/` | Testes com banco `<banco>_test` | Ambiente no ar | Escreve no banco de teste | 0 aprovado (7/7 no Passo 17) |
+| `npm ci && API_URL=<API> npm test` | `blackbox/` | Caixa-preta (51 testes); `<API>` = endereço de `npm run status` | Ambiente no ar | Cria dados de teste no banco da cópia | 0 aprovado (51/51 no Passo 17) |
+| `npm run test:gates` | raiz | Testes do executor de gates | Dependências da raiz | Cópias descartáveis em pasta temporária | 0 (80/80 nos Passos 17 e 18) |
+| `npm run test:mandatory` / `npm run test:custom` | raiz | Efetividade de G1–G10 (131 cenários) / de B1–B3 | idem | idem; demoram | 0 (131/131 e 68/68 no Passo 17) |
+| `npm run gates:exemplos` | raiz | Os seis exemplos de B1–B3 julgados pelo kit | idem | Cópia descartável | 0 (6/6 no Passo 17; os seis um a um no Passo 18) |
+| `npm run test:env` / `npm run test:isolation` | raiz | Ciclo de vida e isolamento em cópias descartáveis | Docker | Containers das cópias descartáveis | 0 (29/29 e 26/26 no Passo 17) |
+| `npm run test:isolation:adversarial` | raiz | Validação adversarial do isolamento (37 cenários, 4 cópias descartáveis); rode ao mudar `harness/env/` | Docker; ~20–35 min | Cópias e recursos de controle próprios, removidos ao fim | 0 (35 PASS e 2 NOT RUN de Windows nos Passos 16, 17 e 18) |
 | `npm run test:regression` | raiz | Regressão integrada da cópia: tipos, build, unitários, integração, funcional por HTTP (`harness/regression/functional.mjs`), caixa-preta, front no navegador (Playwright da máquina; sem ele `NOT RUN`) e gates; `-- --up` sobe antes, `-- --full` inclui as suítes longas e o kit | Ambiente no ar (ou `-- --up`) | Cria dados de teste identificáveis no banco da cópia; evidências em `.balcao/regression/` | 0 · 1 falha · 2 camada bloqueada ou não executada |
 | `bash kit-gates/verificar.sh . "npm run gates"` | raiz | Kit oficial (19 violações) | `git status` limpo, gates aprovados, dependências | Planta e desfaz arquivos na própria cópia | 0 só se tudo `barrada` |
 | `npm run db:migrate`, `npm run seed`, `npm run worker`, `npm run dev` | `api/` | Subida manual (uma cópia só, portas padrão) | `api/.env` | Processos não gerenciados por `npm run down`; `npm run up` se recusa a subir com eles no ar | — (alternativa; prefira `npm run up`) |
@@ -65,7 +65,7 @@ Não existem: `npm run migrate`, `npm run dev` na raiz, `npm test` na raiz, past
 - Faça staging seletivo (`git add <arquivo>`), revise `git diff --staged` e o hook roda no commit. Nunca `--no-verify`.
 - Para desfazer algo **que você criou nesta tarefa**, aja só nesse arquivo (`rm <arquivo>` para arquivo novo seu; `git checkout -- <arquivo>` só se o arquivo estava limpo antes de você mexer). Nada de `git reset --hard`, `git clean -fd`, `git checkout -- .` ou `git stash` como "recuperação".
 - Commit e push só quando o humano pedir. Publicação do fork é etapa própria do projeto.
-- Hook: no Windows, versione com `git update-index --chmod=+x .githooks/pre-commit` (R-80).
+- Hook: no Windows, versione com `git update-index --chmod=+x .githooks/pre-commit` (R-80). Na revisão `11c9c48` o arquivo ainda está com modo `100644` e o Git o ignora no Linux/macOS (INC-010, ACT-017): a subida avisa, e o commit que corrige o modo cabe ao humano.
 
 ## 7. Segurança
 

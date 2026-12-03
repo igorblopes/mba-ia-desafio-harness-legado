@@ -74,4 +74,6 @@ npm run test:isolation:adversarial -- --skip-gates-matrix   # pula GAT-002 (25 v
 npm run test:isolation:adversarial -- --keep --out <pasta>  # mantém as cópias / grava evidências
 ```
 
+`--only` roda só os cenários pedidos, mas alguns dependem do estado criado pelos anteriores (cópias no ar, registros de processo): ISO-ADV-ART-001 sozinho falha por pré-condição (`Cannot read properties of null`), sem relação com o produto (Passo 18, EVD-P18-081). Para revalidar um cenário desses, rode a suíte inteira.
+
 A suíte cria tudo numa pasta temporária própria, só usa os comandos do harness nas cópias que criou, desce todas com `down --purge` ao fim (inclusive em erro) e confere que o controle ficou intacto e que não sobrou container nem processo. Nunca usa `docker system prune`, `docker volume prune`, `kill` por porta ou nome.

@@ -1,6 +1,8 @@
 # 06 — Como demonstrar uma violação de cada regra própria
 
-> Passo 11. Procedimentos **executados exatamente como estão escritos** na revisão final (EVD-P11-205). Os arquivos de exemplo ficam versionados em [`harness/violacoes/`](../../../harness/violacoes/), fora do código de produção (extensão `.modelo`, que nenhuma ferramenta analisa). Resumo no [README](../../../README.md#gates-próprios).
+> **Passo 18 (2026-12-03):** os seis exemplos foram executados de novo, um a um, exatamente como descritos aqui e no README §7, sobre `11c9c48`: detecção pela regra esperada, código 1, restauração com `rm` e volta ao código 0 em todos ([delivery/05](../../delivery/05-documentation-validation.md)).
+
+> Passo 11. Procedimentos **executados exatamente como estão escritos** na revisão final (EVD-P11-205). Os arquivos de exemplo ficam versionados em [`harness/violacoes/`](../../../harness/violacoes/), fora do código de produção (extensão `.modelo`, que nenhuma ferramenta analisa). Resumo no [README](../../../README.md#6-gates-próprios-b1b3).
 
 Pré-condições comuns: na raiz de um clone (ou worktree) com as dependências instaladas (`npm run up` já instala; para só rodar os gates basta `npm ci` na raiz, em `api/` e em `web/`), `git status` limpo. O ambiente da aplicação **não** precisa estar no ar.
 

@@ -74,3 +74,6 @@ Mudanças: ACT-022..026 → VALIDATED (commit `c9387aa`; `test:adversarial` 72/7
 ## 6. Atualização do Passo 17 (2026-12-03)
 
 Mudanças: ACT-027 (INC-013) e ACT-028 (INC-014) → **VALIDATED** (commit `c77b700`; `test:isolation:adversarial` na regressão do Passo 17: PRT-001/002 e PRC-002 PASS). Nova: **ACT-029** (INC-015, corretiva, baixa): oráculo de `semTmpBalcao` comparado com o estado anterior; IMPLEMENTED sem commit, validada com controle positivo e negativo. ACT-017 continua PLANNED: o hook ainda está `100644` em `c77b700` (o `npm run up` avisa a cada subida).
+
+
+Atualização do Passo 18 (2026-12-03): **ACT-029** (INC-015) → **VALIDATED** (commit `11c9c48`; suíte adversarial do isolamento completa com `/tmp/balcao` preexistente, ISO-ADV-ART-001 PASS, EVD-P18-082). ACT-017 e ACT-018 (INC-010) continuam PLANNED: o hook segue `100644` em `11c9c48`. ACT-011 (INC-006) sem mudança.

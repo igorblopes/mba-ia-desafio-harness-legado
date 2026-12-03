@@ -180,3 +180,11 @@ Gaps novos:
 |---|---|---|---|---|---|---|---|---|---|---|
 | GAP-036 | FUNCTIONAL | Nome de anexo não ASCII preservado no upload | REG-FUNC-009 XFAIL na candidata e no original (PRE-REG-001) | IMPL (preexistente) | Médio (nome exibido e baixado corrompido) | Alta (qualquer nome com acento) | Média | Cenário XFAIL que reprova quando corrigido (XPASS) | Decisão Q-P17-01 | Aberto |
 | GAP-037 | TESTING | Regressão funcional e de front fora de gate, hook e CI | ADR-019 | CONF | Médio | Média | Média | `npm run test:regression` + instrução em `governanca.md §5` | Decisão Q-P17-02 | Aberto |
+
+## Atualização do Passo 18 (2026-12-03)
+
+Sem gaps de enforcement ou de isolamento novos: a documentação final foi validada contra a implementação de `11c9c48` e a única divergência relevante era documental (corrigida). GAP-030 (`blackbox/`), GAP-032/033, GAP-034/035, GAP-036 (nome de anexo com acento) e GAP-037 (regressão fora de gate) seguem como estavam; consolidados em [delivery/07](../delivery/07-limitations-risks-and-pending.md).
+
+| ID | Categoria | Propriedade desprotegida | Evidência | Natureza | Impacto | Prob. recorrência | Severidade | Proteção atual | Tratamento | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GAP-038 | DOCUMENTATION | Números e estados citados no README e nos contextos (incidentes, contagens de testes) não são conferidos por nenhuma verificação | README do Passo 17 dizia "10 incidentes" com 15 registrados | CONF | Baixo | Alta | Baixa | `check-docs` confere links, caminhos e comandos, não números | Citar o passo de cada número; revalidar nos Passos 19/20 | Aceito (R-114) |

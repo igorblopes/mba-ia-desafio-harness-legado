@@ -1,5 +1,7 @@
 # 03 — Catálogo de Gates
 
+> **Estado atual:** §8 (Passo 11) com as unidades do §7 (Passo 15); as seções 2 e 7 guardam os estados de quando foram escritas. Visão consolidada para avaliação: [delivery/04](../delivery/04-gate-catalog.md) (Passo 18).
+>
 > Arquivo: [`harness/gates/registry.mjs`](../../harness/gates/registry.mjs). Validação: [`lib/catalog.mjs`](../../harness/gates/lib/catalog.mjs). Contrato dos campos: [02](02-gate-execution-contract.md).
 
 ## 1. Estratégia

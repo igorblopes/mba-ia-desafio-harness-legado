@@ -361,3 +361,11 @@ Continuam abertas, sem mudança: Q-P14-02 (proteger `blackbox/`), Q-P15-01..04 e
 | <a id="q-p17-01"></a>Q-P17-01 | Corrigir o nome de anexo com acento (chega como `RelatÃ³rio`, também no original `e515681`)? É mudança de comportamento da API. | PRE-REG-001, REG-FUNC-009, GAP-036 | Médio | Corrigir em passo próprio (decodificar `originalname` como UTF-8 no upload) com o XFAIL virando PASS; não corrigir no Passo 17 (o brief só manda corrigir regressão) | Não | Aberta |
 | <a id="q-p17-02"></a>Q-P17-02 | Aprova `npm run test:regression` (`harness/regression/`), o ADR-019, a correção do ISO-ADV-ART-001 (INC-015) e as linhas novas em `AGENTS.md`/`docs/context`? | ADR-019, INC-015 | Médio | Aprovar e commitar juntos (uma entrega; kit reexecutado sobre ela) | Não | Aberta |
 | <a id="q-p17-03"></a>Q-P17-03 | Playwright continua opcional (da máquina) ou vira `devDependency` da raiz? | R-111 | Baixo | Opcional até o Passo 18; como dependência muda manifest e lockfile e baixa navegador no `npm ci` do avaliador | Não | Aberta |
+
+## Atualização do Passo 18 (2026-12-03)
+
+Revisão `11c9c48` (o Igor commitou a entrega do Passo 17 sem alterações, o que responde à parte "commitar" de Q-P17-02; o ADR-019 continua "Proposto"). Continuam abertas, sem mudança: Q-P14-01..06, Q-P15-01..04, Q-P16-01/02, Q-P17-01 e Q-P17-03, Q-P12-03 (status dos ADRs) e as anteriores. Nenhuma foi decidida na documentação final: o README e [delivery/07](../delivery/07-limitations-risks-and-pending.md) as registram como pendências ou limitações.
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p18-01"></a>Q-P18-01 | Aprova a documentação final do Passo 18 (README reescrito, `docs/README.md`, `docs/delivery/`, correções em `docs/incidentes.md`, `docs/context/operacao.md` e índices) e a commita? | Passo 18 | Médio | Aprovar e commitar num commit só de documentação; o hook (ACT-017) num commit separado, antes ou depois | Não (o Passo 19 precisa de uma revisão commitada) | Aberta |

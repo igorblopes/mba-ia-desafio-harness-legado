@@ -366,3 +366,18 @@ Riscos novos:
 | R-111 | Camada de navegador depende de Playwright instalado fora do repositório | ADR-019; `frontend.mjs` sai `NOT RUN` sem ele | Baixo | `NOT RUN` explícito, nunca aprovado; decisão Q-P17-03 | Front sem teste na máquina sem Playwright | P17 | Aceito (pendente de decisão) |
 | R-112 | Dados de teste `reg-*`/`e2e-*` acumulam no banco de desenvolvimento da cópia | ADR-019 | Baixo | Prefixo identificável; oráculos não dependem da população (TDD-REG-03); `down --purge` apaga | Lista de chamados cresce na cópia de dev | P17 | Aceito |
 | R-113 | Falha de transporte intermitente (`UND_ERR_SOCKET`, keep-alive) nas suítes longas | 1 nova tentativa em `test:isolation` e 1 no adversarial na R1 (conhecida desde P6/P9) | Baixo | Nova tentativa já existente nas suítes; registrada como intermitente, não como regressão | Ruído ocasional | P17 | Aceito |
+
+## Atualização do Passo 18 (2026-12-03)
+
+| Risco | Situação anterior | O que o Passo 18 fez | Evidência | Situação |
+|---|---|---|---|---|
+| R-80 (hook `100644`) | Materializado / aberto | Reproduzido em clone limpo de `11c9c48`; documentado como **bloqueio** no README (topo, §1, §5.4, §12, §13) e em [delivery/07](../delivery/07-limitations-risks-and-pending.md) | EVD-P18-040 | Materializado / aberto |
+| R-108 (isolamento sem Windows/WSL) | Aberto | Declarado no README como não testado (com macOS) | — | Aberto |
+| Documentação divergente da implementação (README dizia 10 incidentes; faltavam `test:regression`, `test:isolation:adversarial`; contagens antigas; hook descrito como funcional) | Implícito | Corrigida e validada por execução ([delivery/01](../delivery/01-documentation-audit.md)) | EVD-P18-010..070 | Mitigado |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-114 | Os números "último resultado" do README e de `docs/context/operacao.md` desatualizam a cada mudança de código | Passo 18 corrigiu vários números antigos | Baixo | Cada número cita o passo em que foi obtido; o índice de evidências diz a revisão | Leitor confiar num número de revisão antiga | Passo 19/20 revalidam | Aceito |
+| R-115 | A experiência do avaliador foi revisada só pelo autor da documentação | [delivery/05](../delivery/05-documentation-validation.md) | Médio | Passo 19 segue só o README num clone completamente novo | Passo faltante ou ambíguo descoberto tarde | Passo 19 | Aberto |

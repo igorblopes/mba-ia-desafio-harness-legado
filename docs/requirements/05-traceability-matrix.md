@@ -536,3 +536,22 @@ Regressão funcional integrada sobre `c77b700` + alterações do Passo 17, compa
 | Gates e kit (RF-08, RF-10) | `npm run gates`, kit no clone limpo | Ver [regression/05](../regression/05-operacional-isolamento-e-enforcement.md) | ATENDIDO |
 | Windows/WSL (Q-27, Q-41) | — | NOT RUN | NÃO VERIFICADO |
 | Hook bloqueia commit (Fluxo 7) | — | `c77b700` ainda com `100644` | **NÃO ATENDIDO** (ACT-017) |
+
+## Atualização do Passo 18 (2026-12-03)
+
+Revisão `11c9c48` + documentação do Passo 18. Cadeia: requisito → decisão (ADR) → implementação → verificação → evidência → documentação de uso. Os requisitos documentais (RE-03..RE-07, RG-01..RG-10) estão detalhados em [delivery/02](../delivery/02-official-delivery-requirements.md); os 11 passos do avaliador, em [delivery/03](../delivery/03-evaluator-guide.md). Um requisito não passou a "atendido" por ter ganhado uma seção no README: o status vem da verificação.
+
+| Requisito | Implementação | Documentação de uso | Evidência (Passo 18) | Status |
+|---|---|---|---|---|
+| RF-01..04 subida, endereços, repetição | `harness/env/up.mjs` (ADR-001..007) | README §2.2–2.4 | EVD-P18-010/011 | ATENDIDO (Linux) |
+| RF-05 derrubada só da cópia | `harness/env/down.mjs` (ADR-005) | README §2.8 | EVD-P18-070 | ATENDIDO (Linux) |
+| RO-01..05 duas cópias | `harness/env/lib/` (ADR-002..006) | README §4 | EVD-P18-070, EVD-P18-082 | ATENDIDO (Linux) |
+| RN-02 contas da seed | `api/prisma/seed.ts` | README §2.6 | EVD-P18-013 | ATENDIDO |
+| RF-08..12 gates G1–G10 | `harness/gates/` + configurações (ADR-009, 010, 012, 018) | README §5, [delivery/04](../delivery/04-gate-catalog.md) | EVD-P18-020/021, EVD-P18-090 | ATENDIDO |
+| RF-13, RG-09/10 regras próprias e exemplos | B1–B3 (ADR-016), `harness/violacoes/` | README §6, §7 | EVD-P18-030 | ATENDIDO |
+| RF-14 hook bloqueia commit (Fluxo 7) | `.githooks/pre-commit` (ADR-011) | README §5.4 | EVD-P18-040 | **NÃO ATENDIDO** (modo `100644`, ACT-017) |
+| RG-01..05 `AGENTS.md`/`CLAUDE.md` | ADR-013, ADR-017 | README §8.4, §9 | EVD-P18-050, EVD-P18-062 | ATENDIDO |
+| RG-06..08 registro de incidentes | `docs/incidentes.md` (ADR-014) | README §10 | EVD-P18-050 (9 hashes) | ATENDIDO |
+| RE-03..07 seções do README | README | — | [delivery/02](../delivery/02-official-delivery-requirements.md) (19/19) | ATENDIDO |
+| RE-01/02 fork público, tudo na `main` | `igorblopes/mba-ia-desafio-harness-legado` | — | `main` = `origin/main` = `11c9c48`; Passo 18 ainda sem commit | PARCIAL (falta commitar o Passo 18 e o ACT-017) |
+| Windows/WSL (Q-27, Q-41) | — | README §2.1, §13 | — | NÃO VERIFICADO |
