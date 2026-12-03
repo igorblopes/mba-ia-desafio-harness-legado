@@ -36,6 +36,12 @@ const LINT_PROBES = [
   'web/src/config/__sonda__.ts',
   'web/src/nova-pasta/__sonda__.tsx',
   'web/src/api/__sonda__.ts',
+  // JavaScript também é código de api/ e web/ (Passo 15, DEF-ADV-01): as regras precisam valer.
+  'api/src/services/__sonda__.js',
+  'api/src/nova-pasta/__sonda__.mjs',
+  'api/src/jobs/__sonda__.cjs',
+  'web/src/pages/__sonda__.jsx',
+  'web/src/nova-pasta/__sonda__.js',
 ]
 // Regras obrigatórias: [regra do ESLint, regra do enunciado, escopo (prefixos de caminho)].
 const LINT_REQUIRED = [
@@ -116,6 +122,13 @@ async function checkEslint(rules) {
     ['B3', 'web/src/pages/__canario__.tsx', "export const f = () => window.fetch('/x')\nexport const t = () => localStorage.getItem('t')\n", ['balcao/b3-rede-fora-da-camada-api']],
     ['B3', 'web/src/nova-pasta/__canario__.ts', "import { API_URL } from '../config/env'\nexport const u = API_URL\n", ['balcao/b3-rede-fora-da-camada-api']],
     ['B3', 'web/src/api/__canario__.ts', "export const f = () => fetch('/x')\nexport const t = () => localStorage.getItem('t')\n", [], ['balcao/b3-rede-fora-da-camada-api']],
+    // Passo 15: as mesmas violações em JavaScript (DEF-ADV-01) e nas formas equivalentes que as
+    // regras passaram a reconhecer (DEF-ADV-05/06/07). Se a regra perder a forma, o canário acusa.
+    ['G2', 'api/src/services/__canario__.js', 'export function f(a) {\n  const naoUsada = 1\n  return a\n}\n', ['@typescript-eslint/no-unused-vars']],
+    ['G5', 'api/src/services/__canario__.mjs', "export const a = process.env.X\nexport const b = Reflect.get(process, 'env')\n", ['balcao/g5-env-access']],
+    ['G5', 'web/src/pages/__canario__.jsx', 'export const C = () => <p>{import.meta.env.MODE}</p>\n', ['balcao/g5-env-access']],
+    ['B1', 'api/src/nova-pasta/__canario2__.ts', "const P = 4000\nexport const u = 'http://localhost:' + P\n", ['balcao/b1-valor-de-instancia-fixo']],
+    ['B3', 'web/src/pages/__canario2__.jsx', "const w = window\nexport const f = () => w.fetch('/x')\n", ['balcao/b3-rede-fora-da-camada-api']],
   ]
   for (const [rule, probe, code, must, mustNot = []] of canaries) {
     if (!rules.includes(rule)) continue
@@ -276,7 +289,13 @@ async function checkDepcruise(rules, tmp) {
 // knip.json só pode dizer ONDE começa o grafo (entry) e QUAIS arquivos são do projeto (project).
 // Qualquer chave de exceção (ignore*, rules, exclude, include, tags...) esconde achados da G10.
 const KNIP_ALLOWED = new Set(['$schema', 'entry', 'project'])
-const KNIP_REQUIRED_PROJECT = { api: ['src/', 'prisma/', 'test/'], web: ['src/'] }
+// "project" precisa cobrir a APLICAÇÃO INTEIRA (o enunciado diz "em api/ e em web/"), não só
+// src/prisma/test: TypeScript em qualquer pasta e JavaScript em src/ (Passo 15, DEF-ADV-02).
+// JavaScript fora de src/ não entra para não acusar saída de build (web/dist/*.js).
+const KNIP_REQUIRED_PROJECT = [
+  ['**/*.', ['ts', 'tsx', 'mts', 'cts'], 'TypeScript em qualquer pasta da aplicação'],
+  ['src/**/*.', ['js', 'jsx', 'mjs', 'cjs'], 'JavaScript em src/'],
+]
 const KNIP_ARGS = ['--config', 'knip.json', '--reporter', 'json', '--no-progress', '--no-gitignore', '--no-config-hints', '--include', 'files,dependencies,exports,nsExports,types,nsTypes,namespaceMembers']
 
 async function checkKnip(tmp) {
@@ -295,8 +314,9 @@ async function checkKnip(tmp) {
     }
     for (const k of Object.keys(cfg)) if (!KNIP_ALLOWED.has(k)) problem('G10', `${app}/knip.json`, `chave "${k}" não é permitida (só entry e project; exceções escondem achados da G10)`)
     const project = [].concat(cfg.project || [])
-    for (const dir of KNIP_REQUIRED_PROJECT[app]) {
-      if (!project.some((p) => p.startsWith(`${dir}**/*.`) && p.includes('ts'))) problem('G10', `${app}/knip.json`, `"project" precisa cobrir ${app}/${dir}** (arquivos .ts/.tsx)`)
+    const exts = (p, prefix) => (p.startsWith(prefix) ? p.slice(prefix.length).replace(/^\{|\}$/g, '').split(',') : [])
+    for (const [prefix, need, what] of KNIP_REQUIRED_PROJECT) {
+      if (!project.some((p) => need.every((e) => exts(p, prefix).includes(e)))) problem('G10', `${app}/knip.json`, `"project" precisa cobrir ${what}: ${prefix}{${need.join(',')}} (DEF-ADV-02)`)
     }
     for (const p of project) if (p.startsWith('!')) problem('G10', `${app}/knip.json`, `padrão de exclusão em project: ${p}`)
     for (const f of fs.readdirSync(path.join(root, app))) {
@@ -319,6 +339,10 @@ async function checkKnip(tmp) {
     fs.writeFileSync(path.join(dir, entry), "import { usado } from './canario-usado'\nconsole.log(usado)\n")
     fs.writeFileSync(path.join(dir, path.dirname(entry), 'canario-usado.ts'), 'export const usado = 1\nexport const canarioSemUso = 2\nexport type CanarioTipo = number\n')
     fs.writeFileSync(path.join(dir, path.dirname(entry), 'canario-orfao.ts'), 'export const orfao = 3\n')
+    // Passo 15 (DEF-ADV-02): órfão em JavaScript dentro de src/ e órfão TS numa pasta nova fora de src/.
+    fs.writeFileSync(path.join(dir, path.dirname(entry), 'canario-orfao-js.js'), 'export const orfaoJs = 4\n')
+    fs.mkdirSync(path.join(dir, 'canario-pasta-nova'), { recursive: true })
+    fs.writeFileSync(path.join(dir, 'canario-pasta-nova', 'canario-fora.ts'), 'export const fora = 5\n')
     const r = spawnSync(process.execPath, [bin, ...KNIP_ARGS], { cwd: dir, encoding: 'utf8' })
     let issues = []
     try {
@@ -330,6 +354,8 @@ async function checkKnip(tmp) {
     const has = (type, name) => issues.some((i) => (i[type] || []).some((x) => x.name === name || (type === 'files' && x.name && x.name.endsWith(name))))
     const base = path.posix.join(path.posix.dirname(entry), '')
     if (!has('files', `${base}/canario-orfao.ts`.replace(/^\.\//, ''))) problem('G10', `${app}/knip.json`, 'canário: arquivo órfão não foi acusado (entry abrangente demais ou project incompleto)')
+    if (!has('files', `${base}/canario-orfao-js.js`.replace(/^\.\//, ''))) problem('G10', `${app}/knip.json`, 'canário: arquivo JavaScript órfão em src/ não foi acusado (project sem .js)')
+    if (!has('files', 'canario-pasta-nova/canario-fora.ts')) problem('G10', `${app}/knip.json`, 'canário: arquivo órfão em pasta nova fora de src/ não foi acusado (project limitado a src)')
     if (!has('exports', 'canarioSemUso')) problem('G10', `${app}/knip.json`, 'canário: export sem uso não foi acusado')
     if (!has('types', 'CanarioTipo')) problem('G10', `${app}/knip.json`, 'canário: tipo exportado sem uso não foi acusado')
     if (!issues.some((i) => (i.dependencies || []).length + (i.devDependencies || []).length > 0)) problem('G10', `${app}/knip.json`, 'canário: nenhuma dependência declarada sem uso foi acusada')

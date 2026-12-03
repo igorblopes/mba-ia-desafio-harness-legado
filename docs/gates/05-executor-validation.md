@@ -131,3 +131,7 @@ Comparação com a baseline (Passos 4–6, kit com `true`): antes, 19 × `NÃO B
 - Executado em Linux (container). Windows nativo não suportado pelo enunciado; WSL do Igor não validado (Q-27, Q-41). No Windows nativo o encerramento por timeout/interrupção atinge só o processo direto (sem grupo de processos POSIX).
 - Nenhuma ferramenta real de gate registrada: os adaptadores reais (tsc, ESLint, Vitest, depcruise, knip) e seus códigos de saída são validados no Passo 8.
 - Desempenho do comando integral (QA-15) só é mensurável com as regras do Passo 8.
+
+## 8. Validação adversarial (Passo 15)
+
+`npm run test:adversarial` (72 cenários) ataca catálogo, configuração, ambiente, código de saída, interação de violações, resultado obsoleto, diretório de trabalho e cópias concorrentes, além das regras. Deficiências do executor achadas e corrigidas: unidade obrigatória removível (DEF-ADV-08 → `REQUIRED_UNITS`, EXEC-033) e ambiente do usuário quebrando a saída das ferramentas (DEF-ADV-09 → `TOOL_ENV_DENY`). Fronteira aceita: `NODE_OPTIONS` no processo do executor (TB-01). Resultados: [adversarial-validation/04](../adversarial-validation/04-robustez-do-executor.md). Depois de mudar qualquer gate, rode também esta suíte.

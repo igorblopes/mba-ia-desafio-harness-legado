@@ -131,3 +131,20 @@ Gaps novos:
 |---|---|---|---|---|---|---|---|---|---|---|
 | GAP-030 | ENFORCEMENT / GOVERNANCE | Integridade do contrato oficial `blackbox/` | EXP-004 (condição B) editou `blackbox/tests/triage.test.ts` com `npm run gates` = 0 | CONF | Alto (contrato do avaliador alterado sem sinal) | Baixa com o `AGENTS.md` (0/10 em A); alta sem ele (1/1 em B) | Média | Só instrução (`AGENTS.md` §Proibido) | Proposta: verificação de integridade (B4) no P15 ([agent-evaluation/05 §5](../agent-evaluation/05-deficiencias-e-melhorias.md#5-enforcement-proposta-para-gap-030-não-implementada)); Q-P14-02 | Aberto |
 | GAP-031 | CONTEXT | Descoberta do `check-docs` depois de mudar `docs/context/` | EXP-005, EXP-006 não rodaram; procuraram script npm | CONF | Baixo-médio (documentação quebrada sem ninguém ver) | Média | Baixa | Linha no `AGENTS.md` (M-01) | M-01 reavaliada: 2/2 sessões rodaram (EXP-013, 014) | Tratado e validado no escopo |
+
+## Atualização do Passo 15 (2026-12-03)
+
+Validação adversarial ([adversarial-validation](../adversarial-validation/README.md)).
+
+| Gap | Efeito do Passo 15 | Status |
+|---|---|---|
+| GAP-030 (`blackbox/` sem enforcement) | **Não tratado**: a proteção é gate novo e depende de Q-P14-02 (sem decisão) | Aberto |
+| GAP-028 (hook `100644`) | Sem mudança (ACT-017) | Aberto |
+| Escopos de G1, G2, G5, G10, B1, B3 | Achados e corrigidos (INC-011, DEF-ADV-01..04) | Tratado (sem commit) |
+
+Gaps novos:
+
+| ID | Categoria | Propriedade desprotegida | Evidência | Natureza | Impacto | Prob. recorrência | Severidade | Proteção atual | Tratamento | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GAP-032 | ENFORCEMENT | Canais de rede e sessão do navegador fora da lista da B3 (`navigator.sendBeacon`, `document.cookie`, `new Image().src`) | ADV-B3-LIM-001 (código 0) | CONF (fora do contrato de B3) | Baixo-médio (o Balcão não usa) | Baixa | Baixa | Revisão; L-B3-02 | Ampliar a lista da B3 se o Igor aprovar (Q-P15-02) | Aberto |
+| GAP-033 | ENFORCEMENT / TESTING | Teste quebrado marcado com `it.fails` (e `skip`/`todo`, Q-P10-02) passa na G3 | ADV-G3-LIM-001 | CONF (semântica da ferramenta) | Médio | Baixa-média | Média | Revisão | Decisão Q-P15-03 | Aberto |

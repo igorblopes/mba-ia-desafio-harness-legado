@@ -340,3 +340,14 @@ Continuam abertas, sem mudança: Q-27 e Q-41, Q-P10-01..03, Q-P11-01, Q-P11-02, 
 | <a id="q-p14-04"></a>Q-P14-04 | Atualizar `specifications/gates/B3.md §0` (descreve o 401 como era antes) ou marcar a seção como retrato histórico? | DEF-05, EXP-008 | Baixo | Marcar como histórico no P18 | Não | Aberta |
 | <a id="q-p14-05"></a>Q-P14-05 | Acrescentar ao processo de incidentes que relato humano não verificado entra como "relato", não como fato? | DEF-08, R-100 | Baixo | Sim, uma frase em `processo.md §8` | Não | Aberta |
 | <a id="q-p14-06"></a>Q-P14-06 | Commitar `docs/agent-evaluation/` junto com as melhorias, ou só as melhorias? | Passo 14 | Baixo | Commitar tudo (é a evidência pedida pelo brief) | Não | Aberta |
+
+## Atualização do Passo 15 (2026-12-03)
+
+Continuam abertas, sem mudança: as listadas no Passo 14 e Q-P14-01..06. **Q-P14-02** (proteger `blackbox/`) continua sem decisão e **não** foi implementada neste passo: é gate novo, e o brief do Passo 15 proíbe criar gates sem necessidade comprovada e decisão; a evidência (EXP-004, GAP-030) está pronta para quando o Igor decidir.
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p15-01"></a>Q-P15-01 | Aprova as correções do Passo 15 (escopos pela regra, `knip-tags`, `tsc.mjs`, `REQUIRED_UNITS`, filtro de ambiente) e o ADR-018? | adversarial-validation/06 | Alto | Aprovar e commitar juntas (são uma entrega; o kit foi reexecutado sobre elas) | Não | Aberta |
+| <a id="q-p15-02"></a>Q-P15-02 | Ampliar a B3 para `navigator.sendBeacon`, `document.cookie` e `new Image().src` (GAP-032)? | ADV-B3-LIM-001 | Baixo | Sim, no Passo 16 ou 17, com cenários; muda o contrato da B3 | Não | Aberta |
+| <a id="q-p15-03"></a>Q-P15-03 | A G3 deve reprovar `it.fails` (e, junto, `skip`/`todo` de Q-P10-02)? | ADV-G3-LIM-001, GAP-033 | Médio | Decidir junto com Q-P10-02; recomendação: reprovar `it.fails` e `skip` em `api/src`, aceitar `todo` | Não | Aberta |
+| <a id="q-p15-04"></a>Q-P15-04 | Tag JSDoc `@public`/`@beta`/`@alias` proibida em todo `api/` e `web/` (mesmo em export usado)? | DEF-ADV-03 | Baixo | Sim (o Balcão não publica biblioteca); já implementado assim | Não | Aberta |

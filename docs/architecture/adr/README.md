@@ -40,3 +40,9 @@ DP-05 deixa de estar "não tomada": está **proposta** no ADR-016, aguardando ap
 | [ADR-017](ADR-017-arquitetura-de-contexto-para-agentes.md) | Arquitetura de contexto para agentes (`AGENTS.md` como nível 0, `CLAUDE.md` com `@AGENTS.md`, `docs/context/`) | Proposto (2026-12-02); implementado e validado estruturalmente no Passo 12; validação comportamental no Passo 14 |
 
 ADR-013 recebeu nota de implementação. Observação: a pasta `docs/evidence/` citada no ciclo de vida acima não existe; as evidências de cada passo ficam fora do repositório e nos documentos de validação de cada pasta (Q-P12-03).
+
+## Atualização do Passo 15 (2026-12-03)
+
+| ADR | Título | Status |
+|---|---|---|
+| [ADR-018](ADR-018-validacao-adversarial-e-unidades-obrigatorias.md) | Validação adversarial do enforcement, escopo pela regra e unidades obrigatórias | Proposto (2026-12-03); implementado e validado no Passo 15, sem commit |

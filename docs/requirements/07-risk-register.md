@@ -311,3 +311,22 @@ Riscos novos:
 | R-98 | Viés do avaliador que construiu o harness e escolheu as tarefas | [agent-evaluation/07 §3](../agent-evaluation/07-conclusoes.md#3-revisão-crítica-do-próprio-experimento) | Médio | Tarefas congeladas antes (hash); evidência bruta no pacote | Revisão humana | — | Aceito |
 | R-99 | Regra só em documento de nível 2, sem gatilho no nível 0, é ignorada | DEF-01, DEF-06 | Médio | M-01; revisar `governanca.md` no P17 | Outras regras de `governanca.md` | P17 | Mitigado parcialmente |
 | R-100 | Agente registra como fato um relato humano não verificado | DEF-08 (EXP-009) | Médio | Processo pede evidência; Q-P14-05 | Depende de revisão | — | Aberto |
+
+## Atualização do Passo 15 (2026-12-03)
+
+| Risco | Status anterior | Efeito do Passo 15 | Evidência | Status |
+|---|---|---|---|---|
+| R-78 (falsa sensação de proteção) | Aberto | Formas testadas; L-B1-01/02 e L-B3-01 corrigidas; Mutation Score 35,4% → 95,9% | [adversarial-validation/05](../adversarial-validation/05-mutacao-e-precisao.md) | Mitigado parcialmente |
+| R-96 (`blackbox/` editável) | Aberto | Não tratado (Q-P14-02 sem decisão) | — | Aberto |
+| R-80 (hook `100644`) | Materializado / aberto | Sem mudança | INC-010 | Materializado / aberto |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-101 | Forma sintática nova escapar das regras AST (G5, B1, B3) | DEF-ADV-05..07 | Médio | Avaliação de valor compartilhada; `npm run test:adversarial` versionado | Análise estática nunca é completa | P16+ | Aberto |
+| R-102 | `NODE_OPTIONS`/`PATH` adulterados no processo do executor forçam código 0 | EVD-P15-030 | Alto (se o ambiente for hostil) | Fronteira TB-01; kit e avaliador em ambiente próprio | Não corrigível no executor | — | Aceito |
+| R-103 | Catálogo e `REQUIRED_UNITS` alterados juntos | TB-02 | Médio | Diff visível; `AGENTS.md` §Proibido; EXEC-033 | Depende de revisão | — | Aceito |
+| R-104 | `it.fails`/`skip`/`todo` escondendo teste quebrado | ADV-G3-LIM-001 | Médio | GAP-033, Q-P15-03 | — | P16/P17 | Aberto |
+| R-105 | Barrel só de tipo entre `http/` e `repositories/` | ADV-G4-LIM-001 | Baixo | L-ADV-04 | Só tipo | — | Aceito |
+| R-106 | Segunda passada do `tsc` encarecer a G1 se surgirem muitos `.d.ts` próprios | `tsc.mjs` | Baixo | Medir no Passo 16 | — | P16 | Aceito |

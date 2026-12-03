@@ -110,6 +110,7 @@ npm run test:gates               # testes do próprio executor
 npm run test:mandatory           # efetividade de G1–G10 (131 cenários numa cópia descartável)
 npm run test:custom              # efetividade de B1–B3 (59 cenários + duas cópias concorrentes)
 npm run gates:exemplos           # os seis exemplos de violação de B1–B3, julgados pelo kit-gates/verificar.sh
+npm run test:adversarial         # validação adversarial (72 cenários: formas equivalentes, JS, .d.ts, tags, catálogo, ambiente)
 ```
 
 Códigos: `0` aprovado, `1` violações, `2` incompleto ou erro operacional (ferramenta ausente, configuração inválida, regra não implementada), `130`/`143` interrompido. O comando não instala nada, não altera arquivos e não precisa do ambiente no ar.

@@ -31,6 +31,8 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 | [INC-008](incidentes/INC-008.md) | `npx vitest` na raiz apagou a seed da cópia | TESTING | SEV-3 | RESOLVED | `7e65e4c` |
 | [INC-009](incidentes/INC-009.md) | `CLAUDE.md` "só aponta" não carregaria o `AGENTS.md` | CONTEXT | SEV-3 | CLOSED | `7e65e4c` |
 | [INC-010](incidentes/INC-010.md) | Hook versionado sem bit de execução: ignorado no Linux/macOS | ENFORCEMENT | **SEV-1** | ACTIONS DEFINED | **pendente (ACT-017)** |
+| [INC-011](incidentes/INC-011.md) | Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip | ENFORCEMENT | SEV-2 | VALIDATING | pendente (commit do Passo 15) |
+| [INC-012](incidentes/INC-012.md) | Catálogo aceitava remover unidade obrigatória (G1 sem o front) | ENFORCEMENT | SEV-2 | VALIDATING | pendente (commit do Passo 15) |
 
 ## 4. Entradas (o que aconteceu → o que impede a repetição → commit)
 
@@ -54,10 +56,15 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 
 **INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). O hash entra aqui quando o commit existir. Passo 14: reconfirmado por três sessões novas de agente sobre `8863be3`; comentário falso de `harness/env/lib/hooks.mjs` corrigido (ACT-021).
 
+**INC-011 — Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip.** A validação adversarial do Passo 15 plantou `.js`/`.jsx`/`.mjs`/`.cjs`, um `.d.ts` próprio, arquivos em pastas novas e exports com `/** @public */`: G1, G2, G5, G10, B1 e B3 davam código 0. Nenhum código real usava essas classes. **Mudança no harness:** escopos iguais à regra (`eslint.config.mjs`, `api/knip.json`, `web/knip.json`), unidade `knip-tags`, `harness/gates/checks/tsc.mjs`, sondas e canários novos em `config-integrity.mjs` e a suíte `npm run test:adversarial`. **Commit:** pendente (Passo 15 entregue sem commit). A mutação plantada não é o incidente; o incidente é o escopo errado que ela revelou.
+
+**INC-012 — Catálogo aceitava remover unidade obrigatória.** Sem a unidade `tsc-web` no catálogo, a G1 aprovava um erro de tipo no front; sem `config-eslint`, a integridade do ESLint sumia com código 0. **Mudança no harness:** `REQUIRED_UNITS` em `harness/gates/lib/catalog.mjs` e o teste EXEC-033. **Commit:** pendente (Passo 15).
+
 ## 5. Padrões e aprendizados
 
 | Padrão | Incidentes | Causa compartilhada | Proteção | Situação |
 |---|---|---|---|---|
+| Escopo do gate derivado do código existente, não da regra | INC-003, INC-011, INC-012 | Conferência compara a configuração com ela mesma | Sondas em extensão e pasta novas; `REQUIRED_UNITS`; suíte adversarial | **Confirmado** (3 casos) |
 | Teste ou gate que "passa" sem exercitar a propriedade | INC-002, INC-003, INC-004 | Nada exigia prova de que a condição planejada aconteceu | Canário por regra; guarda no `apply()`; asserção pelo efeito | **Confirmado** (3 ocorrências, mesma causa); prevenção validada |
 | Teste acoplado ao texto do código | INC-006 (2×), OC-P11-02 | Asserções estruturais | ACT-011 | Confirmado (reincidente); prevenção pendente |
 | Defeito conhecido adiado volta a custar | INC-007, INC-010 | Achado registrado sem dono nem verificação que falhe | Ações com entrega responsável neste backlog | Indício (2 casos) |
@@ -68,9 +75,9 @@ Aprendizados incorporados às instruções dos agentes (fontes canônicas): AP-1
 
 ## 6. Ações pendentes
 
-Backlog completo: [incidentes/acoes.md](incidentes/acoes.md). Em aberto: **ACT-017** (crítica, Igor: tornar o hook executável no Git), ACT-018 (verificar o modo por máquina), ACT-011 (testes sem acoplamento ao texto), ACT-015 (guarda nos testes de integração), ACT-019 e ACT-020 (validação em sessão nova, Passo 14).
+Backlog completo: [incidentes/acoes.md](incidentes/acoes.md). Em aberto: **ACT-017** (crítica, Igor: tornar o hook executável no Git), ACT-022..026 (Passo 15, implementadas sem commit), ACT-018 (verificar o modo por máquina), ACT-011 (testes sem acoplamento ao texto), ACT-015 (guarda nos testes de integração), ACT-019 e ACT-020 (validação em sessão nova, Passo 14).
 
-## 7. Indicadores (corte 2026-12-02)
+## 7. Indicadores (corte 2026-12-02; atualização do Passo 15 abaixo)
 
 População: os 10 incidentes acima; simulações excluídas. Ocorrências investigadas: 41 (`OC-P5-01` a `OC-P12-06`); inventário em [incident-management/02](incident-management/02-inventario-de-ocorrencias.md).
 
@@ -89,6 +96,8 @@ População: os 10 incidentes acima; simulações excluídas. Ocorrências inves
 | Taxa de encerramento | 6 / 10 = 60% |
 | Taxa de validação das ações preventivas | 5 / 11 = 45% |
 | Taxa de reabertura | 0 / 6 = 0% (sem reaberturas desde o registro, que é de hoje) |
+
+Atualização do Passo 15 (2026-12-03): **12 registrados** (SEV-1: 1 · SEV-2: 3 · SEV-3: 5 · SEV-4: 3); ENFORCEMENT 4; estados CLOSED 6 · RESOLVED 2 · ACTIONS DEFINED 2 · VALIDATING 2; abertos 4 (INC-006, 010, 011, 012); detecção de INC-011/012: validação adversarial planejada. As 49 mutações plantadas no Passo 15 **não** são contadas como incidentes ([adversarial-validation/05](adversarial-validation/05-mutacao-e-precisao.md)).
 
 ## 8. Processo
 

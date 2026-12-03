@@ -80,9 +80,9 @@ As dez regras estão `implemented`, cada uma com unidade real. O estado do Passo
 | G7 | `depcruise`, `config-depcruise` | dependency-cruiser | Implementado | 9, kit 1/1 | FAIL |
 | G8 | `depcruise`, `config-depcruise` | dependency-cruiser | Implementado | 7, kit 1/1 | FAIL |
 | G9 | `depcruise`, `config-depcruise` | dependency-cruiser | Implementado | 9, kit 2/2 | FAIL |
-| G10 | `knip-api`, `knip-web`, `config-knip` | knip 6.50.0 | Implementado | 14, kit 3/3 | FAIL |
+| G10 | `knip-api`, `knip-web`, `knip-tags` (Passo 15), `config-knip` | knip 6.50.0 | Implementado | 14, kit 3/3 | FAIL |
 
-Ordem das unidades no catálogo: `tsc-api`, `tsc-web`, `eslint`, `config-eslint`, `vitest-api`, `depcruise`, `config-depcruise`, `knip-api`, `knip-web`, `config-knip`. Unidades de integridade (`config-*`) usam `tool.script` e o adaptador `adapters/config.mjs`: problema de configuração → ERROR das regras que alimentam.
+Ordem das unidades no catálogo: `tsc-api`, `tsc-web`, `eslint`, `config-eslint`, `vitest-api`, `depcruise`, `config-depcruise`, `knip-api`, `knip-web`, `knip-tags`, `config-knip`. **Passo 15:** `tsc-api`/`tsc-web` rodam `harness/gates/checks/tsc.mjs` (`tool.script` com `package: 'typescript'`, que mantém BLOCKED quando o TypeScript falta) e as 11 unidades estão congeladas em `REQUIRED_UNITS` (`harness/gates/lib/catalog.mjs`): remover ou alterar uma é erro de catálogo (código 2) — [ADR-018](../architecture/adr/ADR-018-validacao-adversarial-e-unidades-obrigatorias.md). Unidades de integridade (`config-*`) usam `tool.script` e o adaptador `adapters/config.mjs`: problema de configuração → ERROR das regras que alimentam.
 
 ## 8. Estado oficial no Passo 11 (2026-12-02)
 

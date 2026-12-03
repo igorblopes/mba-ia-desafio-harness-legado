@@ -38,13 +38,21 @@ function populateDeps() {
 }
 
 // Executa o comando oficial na cópia. Devolve código, saída, lista final e estado das regras.
-function gates(rules, name) {
-  const r = spawnSync(process.execPath, [path.join(copy, 'harness', 'gates', 'run.mjs'), '--only', rules.join(',')], { cwd: copy, encoding: 'utf8', timeout: 600_000 })
+// Opções (Passo 15, cenários adversariais): integral (sem --only, como o kit e o avaliador),
+// env (variáveis acrescentadas ao ambiente do comando) e npm (via `npm run gates`, para conferir
+// a propagação do código de saída pelo npm).
+function gates(rules, name, { integral = false, env = null, npm = false } = {}) {
+  const sel = integral ? [] : ['--only', rules.join(',')]
+  const [file, args, shown] = npm
+    ? ['npm', ['run', '--silent', 'gates', ...(sel.length ? ['--', ...sel] : [])], `npm run --silent gates${sel.length ? ` -- ${sel.join(' ')}` : ''}`]
+    : [process.execPath, [path.join(copy, 'harness', 'gates', 'run.mjs'), ...sel], `node harness/gates/run.mjs ${sel.join(' ')}`.trim()]
+  const r = spawnSync(file, args, { cwd: copy, encoding: 'utf8', timeout: 600_000, env: env ? { ...process.env, ...env } : process.env })
   const out = `${r.stdout}${r.stderr}`
   const status = {}
   for (const m of out.matchAll(/^\[(G\d+|B\d+)\]\s+(PASS|FAIL|ERROR|BLOCKED|NOT RUN|NOT IMPLEMENTED|SKIPPED)\b/gm)) status[m[1]] = m[2]
   const res = { code: r.status, out, lines: violationsOf(out) || [], status }
-  if (evid && name) fs.writeFileSync(path.join(evid, 'cenarios', `${name}.log`), `$ node harness/gates/run.mjs --only ${rules.join(',')}\ncódigo ${r.status}\n\n${out}`)
+  const envText = env ? `${Object.entries(env).map(([k, v]) => `${k}=${JSON.stringify(v)}`).join(' ')} ` : ''
+  if (evid && name) fs.writeFileSync(path.join(evid, 'cenarios', `${name}.log`), `$ ${envText}${shown}\ncódigo ${r.status}\n\n${out}`)
   return res
 }
 
@@ -95,7 +103,8 @@ after(() => {
   if (evid) {
     fs.writeFileSync(path.join(evid, 'matriz.json'), JSON.stringify({ meta, baseline: Object.fromEntries(Object.entries(baseline).map(([k, v]) => [k, { ...v, lines: [...v.lines] }])), matrix }, null, 2))
     const md = ['| ID | Regra(s) | Tipo | Cenário | Esperado | Observado | Status |', '|---|---|---|---|---|---|---|']
-    for (const m of matrix) md.push(`| ${m.id} | ${m.rules.join(', ')} | ${m.kind} | ${m.title.replace(/\|/g, '\\|')} | ${m.expected.replace(/\|/g, '\\|')} | ${m.observed.replace(/\|/g, '\\|')} | ${m.ok ? 'APROVADO' : 'REPROVADO'} |`)
+    const cell = (t) => String(t ?? '(não registrado: o teste parou antes)').replace(/\|/g, '\\|')
+    for (const m of matrix) md.push(`| ${m.id} | ${m.rules.join(', ')} | ${m.kind} | ${cell(m.title)} | ${cell(m.expected)} | ${cell(m.observed)} | ${m.ok ? 'APROVADO' : 'REPROVADO'} |`)
     fs.writeFileSync(path.join(evid, 'matriz.md'), `${md.join('\n')}\n`)
   }
   fs.rmSync(work, { recursive: true, force: true })
@@ -107,7 +116,7 @@ describe(title, () => {
       const undo = apply(sc)
       let res
       try {
-        res = gates(sc.rules, sc.id)
+        res = gates(sc.rules, sc.id, { integral: sc.integral, env: typeof sc.env === 'function' ? sc.env(copy) : sc.env, npm: sc.npm })
       } finally {
         const dirty = restore(undo)
         assert.equal(dirty, '', `a cópia não voltou limpa depois de ${sc.id}:\n${dirty}`)
@@ -115,6 +124,9 @@ describe(title, () => {
       const fresh = (r) => res.lines.filter((l) => l.startsWith(`${r} `) && !baseline[r].lines.has(l))
       const entry = { id: sc.id, rules: sc.rules, kind: sc.kind, title: sc.title, code: res.code, status: res.status, newLines: sc.rules.flatMap(fresh), ok: false }
       matrix.push(entry)
+      // expectPass (Passo 15): regras que precisam continuar PASS no mesmo cenário (ex.: a G4,
+      // cujo contrato é só import direto, enquanto a B2 acusa o barrel).
+      for (const r of sc.expectPass || []) assert.equal(res.status[r], 'PASS', `${sc.id}: ${r} em ${res.status[r]} (esperado PASS)\n${res.out.slice(-3000)}`)
       if (sc.kind === 'neg' || sc.kind === 'gen') {
         entry.expected = `código 1; ${sc.expect.join(' · ')}`
         entry.observed = `código ${res.code}; ${sc.rules.map((r) => `${r} ${res.status[r]}`).join(', ')}; novas: ${entry.newLines.join(' · ') || 'nenhuma'}`
@@ -131,7 +143,9 @@ describe(title, () => {
         entry.expected = `código 2; ${sc.rules.join(', ')} em ${sc.expectStatus || 'ERROR/BLOCKED'}`
         entry.observed = `código ${res.code}; ${sc.rules.map((r) => `${r} ${res.status[r]}`).join(', ')}`
         assert.equal(res.code, 2, `${sc.id}: código ${res.code} (esperado 2)\n${res.out.slice(-3000)}`)
-        for (const r of sc.rules) assert.ok((sc.expectStatus ? [sc.expectStatus] : ['ERROR', 'BLOCKED']).includes(res.status[r]), `${sc.id}: ${r} em ${res.status[r]}`)
+        // errRules (Passo 15): só estas regras precisam ficar não verificadas; as demais do
+        // cenário seguem o próprio resultado (ex.: violação real listada junto com o erro).
+        for (const r of sc.errRules || sc.rules) assert.ok((sc.expectStatus ? [sc.expectStatus] : ['ERROR', 'BLOCKED']).includes(res.status[r]), `${sc.id}: ${r} em ${res.status[r]}`)
         if (sc.expectText) assert.match(res.out, sc.expectText, `${sc.id}: diagnóstico sem ${sc.expectText}`)
       } else if (sc.kind === 'ind') {
         // Independência (Passo 11): G1..G10 aprovam e só a regra própria reprova, com exatamente
@@ -142,6 +156,27 @@ describe(title, () => {
         assert.equal(res.code, 1, `${sc.id}: código ${res.code}\n${res.out.slice(-3000)}`)
         for (const r of sc.rules) assert.equal(res.status[r], own.includes(r) ? 'FAIL' : 'PASS', `${sc.id}: ${r} em ${res.status[r]}\n${res.out.slice(-3000)}`)
         assert.deepEqual(res.lines, sc.expect, `${sc.id}: lista final diferente`)
+      } else if (sc.kind === 'lim') {
+        // Limitação documentada (Passo 15): comportamento proibido, ou fora do contrato, que a
+        // regra NÃO detecta por desenho ou por limite da ferramenta. O teste fixa o comportamento
+        // atual para que a limitação continue visível (mutação SURVIVED/EQUIVALENT na métrica);
+        // se a regra passar a detectar, o teste avisa para atualizar o registro de limitações.
+        entry.expected = `limitação registrada: ${sc.rules.join(', ')} aceita (${sc.limitation})`
+        entry.observed = `código ${res.code}; ${sc.rules.map((r) => `${r} ${res.status[r]}`).join(', ')}; novas: ${entry.newLines.join(' · ') || 'nenhuma'}`
+        assert.deepEqual(entry.newLines, [], `${sc.id}: a limitação ${sc.limitation} deixou de existir (${entry.newLines.join(', ')}); atualize o registro`)
+      } else if (sc.kind === 'cat') {
+        // Catálogo inválido (Passo 15): nada é executado, código 2, mensagem acionável.
+        entry.expected = `código 2; catálogo inválido (${sc.expectText})`
+        entry.observed = `código ${res.code}; ${(res.out.match(/^ERRO \[catálogo\].*$/m) || ['sem erro de catálogo'])[0]}`
+        assert.equal(res.code, 2, `${sc.id}: código ${res.code} (esperado 2)\n${res.out.slice(-3000)}`)
+        assert.match(res.out, /ERRO \[catálogo\]/, `${sc.id}: o catálogo não foi recusado`)
+        assert.match(res.out, sc.expectText, `${sc.id}: diagnóstico sem ${sc.expectText}`)
+      } else if (sc.kind === 'ok') {
+        // Execução que precisa APROVAR (código 0) apesar da condição introduzida (ex.: variável de
+        // ambiente do usuário que não pode mudar o resultado).
+        entry.expected = 'código 0; todas as regras do escopo PASS'
+        entry.observed = `código ${res.code}; ${Object.entries(res.status).filter(([, v]) => v !== 'SKIPPED').map(([k, v]) => `${k} ${v}`).join(', ')}`
+        assert.equal(res.code, 0, `${sc.id}: código ${res.code} (esperado 0)\n${res.out.slice(-3000)}`)
       } else throw new Error(`tipo de cenário desconhecido: ${sc.kind}`)
       entry.ok = true
     })

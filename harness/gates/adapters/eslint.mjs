@@ -14,7 +14,7 @@
 // (ignorado por configuração) → exceção → unidade ERROR.
 import fs from 'node:fs'
 import path from 'node:path'
-import { assertCovered, listFiles, rel } from './scope.mjs'
+import { CODE_EXT, assertCovered, listFiles, rel } from './scope.mjs'
 
 export const ESLINT_SCOPE = ['api/src', 'web/src']
 
@@ -48,6 +48,6 @@ export function parseEslint({ tmp, cwd, root }) {
       })
     }
   }
-  assertCovered(ESLINT_SCOPE.flatMap((d) => listFiles(root, d)), analyzed, 'eslint')
+  assertCovered(ESLINT_SCOPE.flatMap((d) => listFiles(root, d, CODE_EXT)), analyzed, 'eslint')
   return { findings, scanned: results.length }
 }

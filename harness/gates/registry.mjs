@@ -19,6 +19,7 @@ import { parseConfigCheck } from './adapters/config.mjs'
 import { parseDepcruise } from './adapters/depcruise.mjs'
 import { parseEslint } from './adapters/eslint.mjs'
 import { parseKnip } from './adapters/knip.mjs'
+import { parseTags } from './adapters/tags.mjs'
 import { parseTsc } from './adapters/tsc.mjs'
 import { parseVitest } from './adapters/vitest.mjs'
 
@@ -50,11 +51,13 @@ export const rules = [
 // argumentos sem shell, diretório, códigos da ferramenta e adaptador da saída (adapters/).
 // Nenhuma usa --fix/--write; relatórios e caches temporários só em {tmp}.
 export const units = [
-  // G1 (8.1) — o type checker de cada aplicação, com o tsconfig dela (sem afrouxar nada).
+  // G1 (8.1) — o type checker de cada aplicação, com o tsconfig dela (sem afrouxar nada), pelo
+  // invólucro checks/tsc.mjs (Passo 15, DEF-ADV-04): mesmo tsc do node_modules da aplicação e mesma
+  // passada de antes, mais os erros dos .d.ts PRÓPRIOS, que o skipLibCheck do tsconfig pulava.
   {
     id: 'tsc-api',
     rules: ['G1'],
-    tool: { package: 'typescript', bin: 'tsc', from: 'api' },
+    tool: { script: 'harness/gates/checks/tsc.mjs', package: 'typescript', from: 'api' },
     args: ['-p', 'tsconfig.json', '--noEmit', '--pretty', 'false', '--listFiles'],
     cwd: 'api',
     requires: ['api/tsconfig.json'],
@@ -65,7 +68,7 @@ export const units = [
   {
     id: 'tsc-web',
     rules: ['G1'],
-    tool: { package: 'typescript', bin: 'tsc', from: 'web' },
+    tool: { script: 'harness/gates/checks/tsc.mjs', package: 'typescript', from: 'web' },
     args: ['-p', 'tsconfig.json', '--noEmit', '--pretty', 'false', '--listFiles'],
     cwd: 'web',
     requires: ['web/tsconfig.json'],
@@ -148,6 +151,19 @@ export const units = [
     timeoutMs: 300_000,
     parse: parseKnip,
   })),
+  // G10 — tags JSDoc que o knip trata como exceção (@public, @beta, @alias): supressão que o
+  // knip.json não controla (Passo 15, DEF-ADV-03; checks/knip-tags.mjs).
+  {
+    id: 'knip-tags',
+    rules: ['G10'],
+    tool: { script: 'harness/gates/checks/knip-tags.mjs' },
+    args: [],
+    cwd: '.',
+    requires: ['api/package.json', 'web/package.json'],
+    exitCodes: { pass: [0], violation: [1] },
+    timeoutMs: 60_000,
+    parse: parseTags,
+  },
   // Integridade do knip.json (só entry/project) e canário com órfão, export e dependência sem uso.
   {
     id: 'config-knip',

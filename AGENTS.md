@@ -31,7 +31,7 @@ Contas da seed (públicas, só para desenvolvimento): `admin@balcao.dev` / `Admi
 
 ## Proibido
 
-- Esconder violação: `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, `git commit --no-verify`, excluir arquivo da análise ou mexer em `eslint.config.mjs`, `.dependency-cruiser.cjs`, `api/knip.json`, `web/knip.json` ou `harness/gates/` para o código passar. Corrija o código.
+- Esconder violação: `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `@ts-nocheck`, tag JSDoc `@public`/`@beta`/`@alias`, `git commit --no-verify`, excluir arquivo da análise (trocar a extensão para JS ou mudar de pasta também não tira) ou mexer em `eslint.config.mjs`, `.dependency-cruiser.cjs`, `api/knip.json`, `web/knip.json` ou `harness/gates/` para o código passar. Corrija o código.
 - Editar `kit-gates/` ou `blackbox/`; mudar o comportamento da API; mover as pastas fixas listadas em `ENUNCIADO.md`.
 - `npm install` ou `npm update` sem pedido do humano (reescrevem `package-lock.json`); instale com `npm ci` ou `npm run up`.
 - Encerrar processo pela porta (`kill -9`), `docker compose down -v`, remover container ou volume que não é desta cópia, mexer em outra cópia.

@@ -9,7 +9,7 @@
 // não mapeada) ou arquivo de api/src ou web/src que não foi analisado → exceção → unidade ERROR.
 import fs from 'node:fs'
 import path from 'node:path'
-import { assertCovered, listFiles } from './scope.mjs'
+import { CODE_EXT, assertCovered, listFiles } from './scope.mjs'
 
 export const DEPCRUISE_SCOPE = ['api/src', 'web/src']
 
@@ -53,6 +53,6 @@ export function parseDepcruise({ tmp, root }) {
       message: `${name}: importa ${target}${typesOf(deps && deps.dependencyTypes)}${deps && deps.module && deps.module !== target ? ` (escrito "${deps.module}")` : ''}${guidance.has(name) ? ` — ${guidance.get(name)}` : ''}`,
     })
   }
-  assertCovered(DEPCRUISE_SCOPE.flatMap((d) => listFiles(root, d)), data.modules.map((m) => m.source), 'dependency-cruiser')
+  assertCovered(DEPCRUISE_SCOPE.flatMap((d) => listFiles(root, d, CODE_EXT)), data.modules.map((m) => m.source), 'dependency-cruiser')
   return { findings, scanned: data.summary.totalCruised }
 }

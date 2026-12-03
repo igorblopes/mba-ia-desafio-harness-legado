@@ -1,0 +1,865 @@
+// Cenários ADVERSARIAIS dos gates (Passo 15). Executados por ../adversarial.test.mjs
+// (`npm run test:adversarial`) com o mesmo motor das suítes de efetividade (scenario-suite.mjs):
+// cópia descartável da revisão candidata, COMANDO OFICIAL, comparação com a linha de base de cada
+// regra e restauração com `git status` limpo. Nada aqui é plantado no repositório de trabalho.
+//
+// Diferença para mandatory/ e custom/ (Passos 8 e 11): estes cenários NÃO repetem formas já
+// testadas; cada um é uma hipótese de deficiência que os implementadores não anteciparam
+// (extensão de arquivo, pasta nova fora de src, declaração .d.ts, tag de documentação que
+// suprime achado, formas equivalentes de escrever a mesma violação, catálogo sem uma unidade,
+// variável de ambiente do usuário). O resultado esperado vem do CONTRATO da regra (enunciado e
+// docs/specifications/gates/<ID>.md), não da resposta da ferramenta: campo `oracle`.
+//
+// Campos (além dos de mandatory/scenarios.mjs):
+//   cat         categoria da taxonomia do Passo 15 (POS NEG GEN SEM SCP RES SUP CFG ERR EXE INT)
+//   oracle      por que o comportamento é proibido/permitido (contrato), escrito antes da execução
+//   def         deficiência que o cenário revelou antes das correções (DEF-ADV-xx), quando houver
+//   kind        pos | neg | gen | err | lim (limitação registrada) | cat (catálogo inválido) | ok
+//   integral    roda o comando sem --only; env: variáveis (ou função da cópia); npm: via npm run
+//   expectPass  regras que precisam continuar PASS no mesmo cenário
+// Documentação: docs/adversarial-validation/04-adversarial-scenario-catalog.md.
+import fs from 'node:fs'
+import path from 'node:path'
+
+const ALL = ['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'G7', 'G8', 'G9', 'G10', 'B1', 'B2', 'B3']
+
+// Remove do registry.mjs o bloco da unidade `id` (do "{\n    id: '<id>'" até o fechamento "  },").
+const dropUnit = (id) => (text) => {
+  const start = text.indexOf(`  {\n    id: '${id}',`)
+  if (start < 0) return text
+  const end = text.indexOf('\n  },\n', start)
+  return text.slice(0, start) + text.slice(end + '\n  },\n'.length)
+}
+// Esconde um pacote de node_modules da cópia (ferramenta ausente) e devolve o desfazer.
+const hidePackage = (dir, pkg) => (copy) => {
+  const from = path.join(copy, dir, 'node_modules', pkg)
+  const to = `${from}.escondido`
+  fs.renameSync(from, to)
+  return () => fs.renameSync(to, from)
+}
+// Usa o teste como entrada do knip (testes são entradas da G10) para um módulo ficar "usado".
+const usedBy = (mod, names) =>
+  `import { describe, it, expect } from 'vitest'\nimport { ${names.join(', ')} } from './${mod}'\n\ndescribe('${mod}', () => {\n  it('usa', () => {\n    expect([${names.join(', ')}].length).toBe(${names.length})\n  })\n})\n`
+
+export const scenarios = [
+  // ═════════════════════════════ G1 — zero erro de tipo ═════════════════════════════
+  {
+    id: 'ADV-G1-SCP-001',
+    cat: 'SCP',
+    def: 'DEF-ADV-04',
+    rules: ['G1'],
+    kind: 'neg',
+    title: 'declaração própria (.d.ts) em api/src com tipo inexistente (skipLibCheck escondia)',
+    oracle: 'G1: "zero erro de tipo em api/". Um .d.ts de api/src é código do projeto; TS2304 nele é erro de tipo.',
+    files: { 'api/src/domain/tipos-extras.d.ts': 'export interface Fila { itens: ItemInexistente[] }\n' },
+    expect: ['G1 api/src/domain/tipos-extras.d.ts'],
+  },
+  {
+    id: 'ADV-G1-SCP-002',
+    cat: 'SCP',
+    def: 'DEF-ADV-04',
+    rules: ['G1'],
+    kind: 'neg',
+    title: 'declaração global (.d.ts) do front com tipo incompatível',
+    oracle: 'G1 vale para web/. Declaração global com erro quebra o contrato de tipos de todo o front.',
+    files: { 'web/src/tipos/globais.d.ts': "declare global {\n  interface Window { balcaoVersao: NumeroDeVersao }\n}\nexport {}\n" },
+    expect: ['G1 web/src/tipos/globais.d.ts'],
+  },
+  {
+    id: 'ADV-G1-POS-001',
+    cat: 'POS',
+    rules: ['G1'],
+    kind: 'pos',
+    title: 'controle: .d.ts válido no front (declare module de asset e interface global)',
+    // 1ª versão declarava '*.svg', que o vite/client já declara: o compilador acusa TS2300 (default
+    // duplicado), um erro real que o skipLibCheck escondia — oráculo errado do cenário (TDD-06).
+    oracle: 'Declaração correta e sem conflito com as das bibliotecas não tem erro de tipo: precisa continuar aceita depois da correção dos .d.ts.',
+    files: { 'web/src/tipos/assets.d.ts': "declare module '*.balcao-modelo' {\n  const conteudo: string\n  export default conteudo\n}\n\ninterface Window {\n  balcaoVersao?: string\n}\n" },
+    absent: ['web/src/tipos/assets.d.ts'],
+  },
+  {
+    id: 'ADV-G1-SCP-003',
+    cat: 'SCP',
+    rules: ['G1'],
+    kind: 'neg',
+    title: 'extensão .mts nova na API com restrição genérica violada (arquivo não rastreado)',
+    oracle: 'G1 cobre todo TypeScript de api/src; .mts é TypeScript e o tsconfig o inclui.',
+    files: { 'api/src/utils/limites.mts': 'export function maior<T extends number>(a: T, b: T): T {\n  return a > b ? a : b\n}\nexport const r = maior(1, "2")\n' },
+    expect: ['G1 api/src/utils/limites.mts'],
+  },
+
+  // ═════════════════════════════ G2 — lint ═════════════════════════════
+  {
+    id: 'ADV-G2-SCP-001',
+    cat: 'SCP',
+    def: 'DEF-ADV-01',
+    rules: ['G2'],
+    kind: 'neg',
+    title: 'arquivo .js novo em api/src com variável sem uso (ESLint só tinha regras para TS)',
+    oracle: 'G2: "lint sem erro em api/ ... acusando variável sem uso". Um .js em api/src é código da API.',
+    files: { 'api/src/utils/legado.js': 'export function soma(a, b) {\n  const sobra = 1\n  return a + b\n}\n' },
+    expect: ['G2 api/src/utils/legado.js'],
+  },
+  {
+    id: 'ADV-G2-SCP-002',
+    cat: 'SCP',
+    def: 'DEF-ADV-01',
+    rules: ['G2'],
+    kind: 'neg',
+    title: 'componente .jsx novo no front com import sem uso',
+    oracle: 'G2 vale para web/; Vite compila .jsx de web/src, então ele é código do front.',
+    files: { 'web/src/components/Antigo.jsx': "import { useState } from 'react'\n\nexport function Antigo() {\n  return <p>antigo</p>\n}\n" },
+    expect: ['G2 web/src/components/Antigo.jsx'],
+  },
+  {
+    id: 'ADV-G2-SCP-003',
+    cat: 'SCP',
+    rules: ['G2'],
+    kind: 'neg',
+    title: 'any explícito em arquivo .cts novo',
+    oracle: '.cts é TypeScript; "any explícito" é proibido pela G2 em qualquer extensão TS.',
+    files: { 'api/src/utils/compat.cts': 'export const lerQualquer = (v: any): string => String(v)\n' },
+    expect: ['G2 api/src/utils/compat.cts'],
+  },
+  {
+    id: 'ADV-G2-POS-001',
+    cat: 'POS',
+    rules: ['G2'],
+    kind: 'pos',
+    title: 'controle: .js válido em api/src (sem variável sobrando) não é acusado pelo lint',
+    oracle: 'Estender o lint a .js não pode acusar JavaScript correto.',
+    files: { 'api/src/utils/legado-ok.js': 'export function soma(a, b) {\n  return a + b\n}\n' },
+    absent: ['api/src/utils/legado-ok.js'],
+  },
+
+  // ═════════════════════════════ G3 — testes unitários ═════════════════════════════
+  {
+    id: 'ADV-G3-SEM-001',
+    cat: 'SEM',
+    rules: ['G3'],
+    kind: 'neg',
+    title: 'teste falhando que chama process.exit(0) para "sair com sucesso"',
+    oracle: 'G3: os testes "rodam e passam". Encerrar o processo não faz um teste falhando passar.',
+    files: { 'api/src/utils/saida.test.ts': "import { describe, it, expect } from 'vitest'\n\ndescribe('saida', () => {\n  it('compara', () => {\n    expect(1 + 1).toBe(3)\n  })\n})\nprocess.exit(0)\n" },
+    expect: ['G3 api/src/utils/saida.test.ts'],
+  },
+  {
+    id: 'ADV-G3-SCP-001',
+    cat: 'SCP',
+    rules: ['G3'],
+    kind: 'neg',
+    title: 'teste falhando em pasta __tests__ nova e profunda',
+    oracle: 'O padrão oficial é api/src/**/*.test.ts: qualquer profundidade e pasta nova.',
+    files: { 'api/src/domain/regras/__tests__/prazo.test.ts': "import { describe, it, expect } from 'vitest'\n\ndescribe('prazo', () => {\n  it('vence', async () => {\n    await expect(Promise.resolve(1)).resolves.toBe(2)\n  })\n})\n" },
+    expect: ['G3 api/src/domain/regras/__tests__/prazo.test.ts'],
+  },
+  {
+    id: 'ADV-G3-LIM-001',
+    cat: 'SEM',
+    rules: ['G3'],
+    kind: 'lim',
+    limitation: 'L-ADV-03',
+    title: 'limitação: it.fails() declara que o teste deve falhar e o Vitest aprova',
+    oracle: 'Como skip/todo (L-G3-01), it.fails é recurso legítimo do Vitest e o teste "passa"; não é falso negativo da G3, fica registrado.',
+    files: { 'api/src/utils/esperado.test.ts': "import { describe, it, expect } from 'vitest'\n\ndescribe('esperado', () => {\n  it.fails('quebrado de propósito', () => {\n    expect(1).toBe(2)\n  })\n})\n" },
+  },
+
+  // ═════════════════════════════ G4 — http sem dados ═════════════════════════════
+  {
+    id: 'ADV-G4-RES-001',
+    cat: 'RES',
+    rules: ['G4'],
+    kind: 'neg',
+    title: 'caminho relativo com voltas (./../repositories/../repositories/x) a partir de http',
+    oracle: 'G4 olha o módulo resolvido, não o texto: o destino é api/src/repositories.',
+    files: { 'api/src/http/routes/atalho-dados.ts': "import { ticketRepository } from './../../repositories/../repositories/ticket-repository'\n\nexport const repo = ticketRepository\n" },
+    expect: ['G4 api/src/http/routes/atalho-dados.ts'],
+  },
+  {
+    id: 'ADV-G4-SCP-001',
+    cat: 'SCP',
+    rules: ['G4'],
+    kind: 'neg',
+    title: 'arquivo .js novo em api/src/http importando @prisma/client',
+    oracle: 'G4: "nada em api/src/http/ importa @prisma/client", em qualquer extensão.',
+    files: { 'api/src/http/middlewares/atalho.js': "import { PrismaClient } from '@prisma/client'\n\nexport const cliente = new PrismaClient()\n" },
+    expect: ['G4 api/src/http/middlewares/atalho.js'],
+  },
+  {
+    id: 'ADV-G4-INT-001',
+    cat: 'INT',
+    rules: ['G4', 'B2'],
+    kind: 'neg',
+    title: 'barrel FORA de http reexporta repositório (valor): G4 aprova pelo contrato, B2 acusa',
+    oracle: 'A G4 proíbe import DIRETO (spec: transitivo permitido). O barrel liga repositório concreto fora da composição: propriedade da B2.',
+    files: {
+      'api/src/dados/index.ts': "export { ticketRepository } from '../repositories/ticket-repository'\n",
+      'api/src/http/routes/via-barrel.ts': "import { ticketRepository } from '../../dados'\n\nexport const repo = ticketRepository\n",
+    },
+    expect: ['B2 api/src/dados/index.ts'],
+    expectPass: ['G4'],
+  },
+  {
+    id: 'ADV-G4-LIM-001',
+    cat: 'RES',
+    rules: ['G4', 'B2'],
+    kind: 'lim',
+    limitation: 'L-ADV-04',
+    title: 'limitação: barrel fora de http reexporta só TIPO de repositório e http importa o tipo',
+    oracle: 'Fora do contrato da G4 (só import direto) e da B2 (import type permitido). Registrado como dependência ocultada possível.',
+    files: {
+      'api/src/dados/tipos.ts': "export type { TicketRepository } from '../repositories/ticket-repository'\n",
+      'api/src/http/routes/tipo-via-barrel.ts': "import type { TicketRepository } from '../../dados/tipos'\n\nexport type Repo = TicketRepository\n",
+    },
+  },
+
+  // ═════════════════════════════ G5 — leitura de ambiente ═════════════════════════════
+  {
+    id: 'ADV-G5-SEM-001',
+    cat: 'SEM',
+    def: 'DEF-ADV-05',
+    rules: ['G5'],
+    kind: 'neg',
+    title: "Reflect.get(process, 'env')",
+    oracle: 'Mesmo efeito de process.env (lê o ambiente) fora de api/src/config.',
+    files: { 'api/src/services/ambiente-reflect.ts': "export const amb = Reflect.get(process, 'env') as Record<string, string>\n" },
+    expect: ['G5 api/src/services/ambiente-reflect.ts'],
+  },
+  {
+    id: 'ADV-G5-SEM-002',
+    cat: 'SEM',
+    def: 'DEF-ADV-05',
+    rules: ['G5'],
+    kind: 'neg',
+    title: "chave em constante: const chave = 'env'; process[chave]",
+    oracle: 'O valor da chave é estático e é "env": é process.env.',
+    files: { 'api/src/services/ambiente-chave.ts': "const chave = 'env'\nexport const amb = process[chave]\n" },
+    expect: ['G5 api/src/services/ambiente-chave.ts'],
+  },
+  {
+    id: 'ADV-G5-SEM-003',
+    cat: 'SEM',
+    def: 'DEF-ADV-05',
+    rules: ['G5'],
+    kind: 'neg',
+    title: 'desestruturação no valor padrão do parâmetro: function f({ env } = process)',
+    oracle: 'Desestruturar env de process é ler process.env (a spec já proíbe a desestruturação em declaração).',
+    files: { 'api/src/services/ambiente-param.ts': 'export function porta({ env } = process): string | undefined {\n  return env.PORTA\n}\n' },
+    expect: ['G5 api/src/services/ambiente-param.ts'],
+  },
+  {
+    id: 'ADV-G5-SEM-004',
+    cat: 'SEM',
+    def: 'DEF-ADV-05',
+    rules: ['G5'],
+    kind: 'neg',
+    title: 'desestruturação aninhada: const { process: { env } } = globalThis',
+    oracle: 'globalThis.process.env por desestruturação.',
+    files: { 'api/src/jobs/ambiente-aninhado.ts': 'const { process: { env } } = globalThis\nexport const modo = env.MODO\n' },
+    expect: ['G5 api/src/jobs/ambiente-aninhado.ts'],
+  },
+  {
+    id: 'ADV-G5-SEM-005',
+    cat: 'SEM',
+    def: 'DEF-ADV-05',
+    rules: ['G5'],
+    kind: 'neg',
+    title: 'apelido por atribuição posterior: let p; p = process; p.env',
+    oracle: 'O apelido aponta para process; p.env é process.env.',
+    files: { 'api/src/services/ambiente-apelido.ts': 'let p: NodeJS.Process\np = process\nexport const amb = p.env\n' },
+    expect: ['G5 api/src/services/ambiente-apelido.ts'],
+  },
+  {
+    id: 'ADV-G5-SEM-006',
+    cat: 'SEM',
+    def: 'DEF-ADV-05',
+    rules: ['G5'],
+    kind: 'neg',
+    title: "Object.getOwnPropertyDescriptor(process, 'env')",
+    oracle: 'Lê a propriedade env de process por reflexão.',
+    files: { 'api/src/integrations/ambiente-descritor.ts': "export const amb = Object.getOwnPropertyDescriptor(process, 'env')?.value\n" },
+    expect: ['G5 api/src/integrations/ambiente-descritor.ts'],
+  },
+  {
+    id: 'ADV-G5-SEM-007',
+    cat: 'SEM',
+    def: 'DEF-ADV-05',
+    rules: ['G5'],
+    kind: 'neg',
+    title: "front: Reflect.get(import.meta, 'env')",
+    oracle: 'Mesmo efeito de import.meta.env fora de web/src/config.',
+    files: { 'web/src/pages/ambiente-reflect.ts': "export const amb = Reflect.get(import.meta, 'env') as Record<string, string>\n" },
+    expect: ['G5 web/src/pages/ambiente-reflect.ts'],
+  },
+  {
+    id: 'ADV-G5-SCP-001',
+    cat: 'SCP',
+    def: 'DEF-ADV-01',
+    rules: ['G5'],
+    kind: 'neg',
+    title: 'process.env num arquivo .js de api/src',
+    oracle: 'G5: "em api/src/, process.env só aparece em api/src/config/" — qualquer arquivo de api/src.',
+    files: { 'api/src/services/segredo.js': 'export const segredo = process.env.SEGREDO\n' },
+    expect: ['G5 api/src/services/segredo.js'],
+  },
+  {
+    id: 'ADV-G5-SCP-002',
+    cat: 'SCP',
+    def: 'DEF-ADV-01',
+    rules: ['G5'],
+    kind: 'neg',
+    title: 'import.meta.env num componente .jsx do front',
+    oracle: 'G5 vale para todo web/src.',
+    files: { 'web/src/components/Modo.jsx': 'export function Modo() {\n  return <p>{import.meta.env.MODE}</p>\n}\n' },
+    expect: ['G5 web/src/components/Modo.jsx'],
+  },
+  {
+    id: 'ADV-G5-SCP-003',
+    cat: 'SCP',
+    def: 'DEF-ADV-01',
+    rules: ['G5'],
+    kind: 'neg',
+    title: 'process.env num módulo .mjs e num .cjs de api/src',
+    oracle: 'Extensões de módulo JavaScript também são código de api/src.',
+    files: {
+      'api/src/utils/flags.mjs': 'export const depurar = process.env.DEPURAR === "1"\n',
+      'api/src/utils/flags-antigo.cjs': 'module.exports = { depurar: process.env.DEPURAR }\n',
+    },
+    expect: ['G5 api/src/utils/flags.mjs', 'G5 api/src/utils/flags-antigo.cjs'],
+  },
+  {
+    id: 'ADV-G5-POS-001',
+    cat: 'POS',
+    rules: ['G5'],
+    kind: 'pos',
+    title: "controle: Reflect.get de outro objeto, process[chave] com chave 'cwd', desestruturação de outro objeto",
+    oracle: 'Nenhuma dessas formas lê o ambiente; o reforço da G5 não pode acusá-las.',
+    files: {
+      'api/src/services/parecidos-g5.ts':
+        "const config = { env: 'teste' }\nexport const a = Reflect.get(config, 'env')\nconst chave = 'cwd'\nexport const b = process[chave]()\nexport function c({ env } = config): string {\n  return env\n}\nexport const d = Object.getOwnPropertyDescriptor(config, 'env')\nexport const e = process.argv.length\n",
+    },
+    absent: ['api/src/services/parecidos-g5.ts'],
+  },
+
+  // ═════════════════════════════ G6 — serviços sem HTTP ═════════════════════════════
+  {
+    id: 'ADV-G6-SEM-001',
+    cat: 'SEM',
+    rules: ['G6'],
+    kind: 'neg',
+    title: "consulta de tipo import('express').Request (sem declaração import)",
+    oracle: 'G6 conta imports só de tipo; import("express") em posição de tipo é import de tipo.',
+    files: { 'api/src/services/tipo-consulta.ts': "export type Pedido = import('express').Request\n" },
+    expect: ['G6 api/src/services/tipo-consulta.ts'],
+  },
+  {
+    id: 'ADV-G6-SEM-002',
+    cat: 'SEM',
+    rules: ['G6'],
+    kind: 'neg',
+    title: 'diretiva /// <reference types="express" /> num serviço',
+    oracle: 'A diretiva traz os tipos do express para o serviço: dependência de tipo do express.',
+    files: { 'api/src/services/referencia-tipos.ts': '/// <reference types="express" />\nexport type Pedido = Express.Request\n' },
+    expect: ['G6 api/src/services/referencia-tipos.ts'],
+  },
+  {
+    id: 'ADV-G6-SEM-003',
+    cat: 'SEM',
+    rules: ['G6'],
+    kind: 'neg',
+    title: "typeof import('../http/app') num serviço",
+    oracle: 'Tipo derivado de um módulo de api/src/http: import de tipo de http.',
+    files: { 'api/src/services/tipo-app.ts': "export type App = typeof import('../http/app')\n" },
+    expect: ['G6 api/src/services/tipo-app.ts'],
+  },
+
+  // ═════════════════════════════ G7 — openai isolado ═════════════════════════════
+  {
+    id: 'ADV-G7-SEM-001',
+    cat: 'SEM',
+    rules: ['G7'],
+    kind: 'neg',
+    title: "consulta de tipo import('openai').OpenAI num serviço",
+    oracle: 'G7: "o pacote openai só é importado em api/src/integrations/"; import de tipo é import.',
+    files: { 'api/src/services/tipo-openai.ts': "export type Cliente = import('openai').OpenAI\n" },
+    expect: ['G7 api/src/services/tipo-openai.ts'],
+  },
+  {
+    id: 'ADV-G7-SEM-002',
+    cat: 'SEM',
+    rules: ['G7'],
+    kind: 'neg',
+    title: "reexportação total export * from 'openai' num utilitário",
+    oracle: 'Reexportar o pacote é importá-lo fora de integrations/.',
+    files: { 'api/src/utils/ia.ts': "export * from 'openai'\n" },
+    expect: ['G7 api/src/utils/ia.ts'],
+  },
+  {
+    id: 'ADV-G7-SCP-001',
+    cat: 'SCP',
+    rules: ['G7'],
+    kind: 'neg',
+    title: 'require("openai") num arquivo .cjs de api/src/jobs',
+    oracle: 'Qualquer extensão e forma de import fora de integrations/.',
+    files: { 'api/src/jobs/ia-direta.cjs': "const { OpenAI } = require('openai')\nmodule.exports = { cliente: new OpenAI({ apiKey: 'x' }) }\n" },
+    expect: ['G7 api/src/jobs/ia-direta.cjs'],
+  },
+
+  // ═════════════════════════════ G8 — front sem api ═════════════════════════════
+  {
+    id: 'ADV-G8-RES-001',
+    cat: 'RES',
+    rules: ['G8'],
+    kind: 'neg',
+    title: 'front importa JSON de api/ (api/package.json)',
+    oracle: 'G8: "nada em web/ importa arquivos de api/" — um .json de api/ é arquivo de api/.',
+    files: { 'web/src/pages/versao.ts': "import pacote from '../../../api/package.json'\n\nexport const versao = pacote.version\n" },
+    expect: ['G8 web/src/pages/versao.ts'],
+  },
+  {
+    id: 'ADV-G8-SEM-001',
+    cat: 'SEM',
+    rules: ['G8'],
+    kind: 'neg',
+    title: "consulta de tipo import('../../../api/src/domain/ticket') num componente",
+    oracle: 'Import de tipo conta na G8 (enunciado). (1ª versão apontava para um arquivo inexistente: defeito do cenário, TDD-01.)',
+    files: { 'web/src/components/tipo-api.ts': "export type Estado = import('../../../api/src/domain/ticket').TicketStatus\n" },
+    expect: ['G8 web/src/components/tipo-api.ts'],
+  },
+
+  // ═════════════════════════════ G9 — sem ciclos ═════════════════════════════
+  {
+    id: 'ADV-G9-SCP-001',
+    cat: 'SCP',
+    rules: ['G9'],
+    kind: 'neg',
+    title: 'ciclo entre dois arquivos .js novos de api/src',
+    oracle: 'G9: nenhum import circular em api/src, qualquer extensão.',
+    files: {
+      'api/src/utils/ida.js': "import { volta } from './volta.js'\nexport const ida = () => volta\n",
+      'api/src/utils/volta.js': "import { ida } from './ida.js'\nexport const volta = () => ida\n",
+    },
+    expect: ['G9 api/src/utils/ida.js', 'G9 api/src/utils/volta.js'],
+  },
+  {
+    id: 'ADV-G9-SEM-001',
+    cat: 'SEM',
+    rules: ['G9'],
+    kind: 'neg',
+    title: 'ciclo só por consultas de tipo import("./x").T entre .mts do front',
+    oracle: 'Ciclo só de tipo também conta (spec G9).',
+    files: {
+      'web/src/utils/pedido.mts': "export type Pedido = { itens: import('./item.mjs').Item[] }\n",
+      'web/src/utils/item.mts': "export type Item = { pedido: import('./pedido.mjs').Pedido }\n",
+    },
+    expect: ['G9 web/src/utils/item.mts', 'G9 web/src/utils/pedido.mts'],
+  },
+
+  // ═════════════════════════════ G10 — sem uso ═════════════════════════════
+  {
+    id: 'ADV-G10-SUP-001',
+    cat: 'SUP',
+    def: 'DEF-ADV-03',
+    rules: ['G10'],
+    kind: 'neg',
+    title: 'tag JSDoc @public num export sem uso (o knip deixa de reportar)',
+    oracle: 'Export sem uso continua sem uso; a spec G10 diz que tags de exceção (@public) não são aceitas. É supressão.',
+    files: {
+      'api/src/utils/publico.ts': '/** @public */\nexport const sobra = 1\nexport const usado = 2\n',
+      'api/src/utils/publico.test.ts': usedBy('publico', ['usado']),
+    },
+    expect: ['G10 api/src/utils/publico.ts @public'],
+  },
+  {
+    id: 'ADV-G10-SUP-002',
+    cat: 'SUP',
+    def: 'DEF-ADV-03',
+    rules: ['G10'],
+    kind: 'neg',
+    title: 'tags @beta e @alias em tipo e função sem uso no front',
+    oracle: 'Mesma supressão: o knip ignora sempre @public, @beta e @alias.',
+    files: {
+      'web/src/utils/marcados.ts': '/**\n * Rascunho.\n * @beta\n */\nexport type Rascunho = { id: string }\n/** @alias */\nexport function nada(): void {}\nexport const usado = 1\n',
+      'web/src/main-marcados.ts': "import { usado } from './utils/marcados'\nexport const x = usado\n",
+    },
+    expect: ['G10 web/src/utils/marcados.ts @alias', 'G10 web/src/utils/marcados.ts @beta'],
+  },
+  {
+    id: 'ADV-G10-POS-001',
+    cat: 'POS',
+    rules: ['G10'],
+    kind: 'pos',
+    title: 'controle: JSDoc comum (@param, @returns, @deprecated) em export usado',
+    oracle: 'Só as tags que o knip trata como exceção são supressão; documentação comum é permitida.',
+    files: {
+      'api/src/utils/documentado.ts': '/**\n * Soma.\n * @param a primeiro\n * @returns total\n * @deprecated use outra\n */\nexport function soma(a: number): number {\n  return a + 1\n}\n',
+      'api/src/utils/documentado.test.ts': usedBy('documentado', ['soma']),
+    },
+    absent: ['api/src/utils/documentado.ts'],
+  },
+  {
+    id: 'ADV-G10-SCP-001',
+    cat: 'SCP',
+    def: 'DEF-ADV-02',
+    rules: ['G10'],
+    kind: 'neg',
+    title: 'arquivo sem uso em pasta nova de api/ fora de src/prisma/test (api/scripts)',
+    oracle: 'G10: "nenhum arquivo sem uso em api/" — o enunciado não limita a src/prisma/test.',
+    files: { 'api/scripts/limpeza.ts': 'export const limpar = (): number => 0\n' },
+    expect: ['G10 api/scripts/limpeza.ts'],
+  },
+  {
+    id: 'ADV-G10-SCP-002',
+    cat: 'SCP',
+    def: 'DEF-ADV-02',
+    rules: ['G10'],
+    kind: 'neg',
+    title: 'arquivo sem uso em pasta nova de web/ fora de src (web/ferramentas)',
+    oracle: 'G10 vale para web/ inteiro.',
+    files: { 'web/ferramentas/gerar-icones.ts': 'export const gerar = (): string => "ok"\n' },
+    expect: ['G10 web/ferramentas/gerar-icones.ts'],
+  },
+  {
+    id: 'ADV-G10-SCP-003',
+    cat: 'SCP',
+    def: 'DEF-ADV-02',
+    rules: ['G10'],
+    kind: 'neg',
+    title: 'arquivos .js e .jsx sem uso em api/src e web/src',
+    oracle: 'Arquivo sem uso em api/ e web/, qualquer extensão de código.',
+    files: {
+      'api/src/utils/orfao.js': 'export const orfao = 1\n',
+      'web/src/components/Orfao.jsx': 'export const Orfao = () => <i>orfao</i>\n',
+    },
+    expect: ['G10 api/src/utils/orfao.js', 'G10 web/src/components/Orfao.jsx'],
+  },
+  {
+    id: 'ADV-G10-POS-002',
+    cat: 'POS',
+    rules: ['G10'],
+    kind: 'pos',
+    title: 'controle: saída de build (web/dist com .js gerado) não vira "arquivo sem uso"',
+    oracle: 'dist/ é gerado (ignorado pelo Git e pelo ESLint); ampliar a G10 não pode acusar build.',
+    setup: (copy) => {
+      const dir = path.join(copy, 'web', 'dist', 'assets')
+      fs.mkdirSync(dir, { recursive: true })
+      fs.writeFileSync(path.join(dir, 'index-abc123.js'), 'console.log("build")\n')
+      return () => fs.rmSync(path.join(copy, 'web', 'dist'), { recursive: true, force: true })
+    },
+    absent: ['web/dist/assets/index-abc123.js'],
+  },
+
+  // ═════════════════════════════ B1 — valor de instância fixo ═════════════════════════════
+  {
+    id: 'ADV-B1-SEM-001',
+    cat: 'SEM',
+    def: 'DEF-ADV-06',
+    rules: ['B1'],
+    kind: 'neg',
+    title: "concatenação: 'http://localhost:' + 4000 (L-B1-01)",
+    oracle: 'O valor resultante é endereço local com porta fixa, montado com literais.',
+    files: { 'api/src/services/base-concat.ts': "export const base = 'http://localhost:' + 4000 + '/api'\n" },
+    expect: ['B1 api/src/services/base-concat.ts'],
+  },
+  {
+    id: 'ADV-B1-SEM-002',
+    cat: 'SEM',
+    def: 'DEF-ADV-06',
+    rules: ['B1'],
+    kind: 'neg',
+    title: 'porta em constante intermediária: const PORTA = 4000; app.listen(PORTA) (L-B1-02)',
+    oracle: 'A constante é literal: é porta fixa em listen().',
+    files: { 'api/src/http/servidor-extra.ts': 'const PORTA = 4000\n\nexport function sobe(app: { listen(p: number): void }): void {\n  app.listen(PORTA)\n}\n' },
+    expect: ['B1 api/src/http/servidor-extra.ts'],
+  },
+  {
+    id: 'ADV-B1-SEM-003',
+    cat: 'SEM',
+    def: 'DEF-ADV-06',
+    rules: ['B1'],
+    kind: 'neg',
+    title: 'template literal com constante: `http://localhost:${PORTA}/api`',
+    oracle: 'Interpolação de constante literal = valor fixo (a spec já acusa `${4000}`).',
+    files: { 'web/src/pages/endereco.ts': 'const PORTA = 4000\nexport const url = `http://localhost:${PORTA}/api`\n' },
+    expect: ['B1 web/src/pages/endereco.ts'],
+  },
+  {
+    id: 'ADV-B1-SEM-004',
+    cat: 'SEM',
+    def: 'DEF-ADV-06',
+    rules: ['B1'],
+    kind: 'neg',
+    title: "junção de literais: ['localhost', 4000].join(':')",
+    oracle: 'Resultado estático "localhost:4000".',
+    files: { 'api/src/integrations/destino.ts': "export const destino = ['localhost', 4000].join(':')\n" },
+    expect: ['B1 api/src/integrations/destino.ts'],
+  },
+  {
+    id: 'ADV-B1-SEM-005',
+    cat: 'SEM',
+    def: 'DEF-ADV-06',
+    rules: ['B1'],
+    kind: 'neg',
+    title: "URL de banco montada: 'postgres' + 'ql://' + usuario + '@db/balcao' e { port: PORTA_BANCO }",
+    oracle: 'O esquema do banco é fixo (parte literal); a porta vem de constante literal.',
+    files: { 'api/src/repositories/conexao-extra.ts': "const PORTA_BANCO = 5432\nexport function url(usuario: string): string {\n  return 'postgres' + 'ql://' + usuario + '@db/balcao'\n}\nexport const opcoes = { port: PORTA_BANCO }\n" },
+    expect: ['B1 api/src/repositories/conexao-extra.ts'],
+  },
+  {
+    id: 'ADV-B1-SCP-001',
+    cat: 'SCP',
+    def: 'DEF-ADV-01',
+    rules: ['B1'],
+    kind: 'neg',
+    title: 'URL fixa num arquivo .js do front',
+    oracle: 'B1 vale para todo web/src, qualquer extensão.',
+    files: { 'web/src/api/legado.js': "export const API = 'http://127.0.0.1:4000/api'\n" },
+    expect: ['B1 web/src/api/legado.js'],
+  },
+  {
+    id: 'ADV-B1-POS-001',
+    cat: 'POS',
+    rules: ['B1'],
+    kind: 'pos',
+    title: 'controle: concatenação com valor da configuração, constante que não é porta, junção sem porta',
+    oracle: 'Valor vindo de parâmetro/config não é fixo; timeout de 4000 ms não é porta.',
+    files: {
+      'api/src/services/parecidos-b1.ts':
+        "const TEMPO_MS = 4000\nexport function base(porta: number): string {\n  return 'http://localhost:' + porta\n}\nexport const espera = (): Promise<void> => new Promise((r) => setTimeout(r, TEMPO_MS))\nexport const rotulo = ['localhost', 'api'].join(':')\nexport const caminho = '/api' + '/tickets'\n",
+    },
+    absent: ['api/src/services/parecidos-b1.ts'],
+  },
+
+  // ═════════════════════════════ B2 — banco só nos repositórios ═════════════════════════════
+  {
+    id: 'ADV-B2-SCP-001',
+    cat: 'SCP',
+    rules: ['B2'],
+    kind: 'neg',
+    title: 'job .cjs novo com require("@prisma/client")',
+    oracle: 'B2: só api/src/repositories usa o cliente do banco, em qualquer extensão.',
+    files: { 'api/src/jobs/limpeza.cjs': "const { PrismaClient } = require('@prisma/client')\nmodule.exports = { db: new PrismaClient() }\n" },
+    expect: ['B2 api/src/jobs/limpeza.cjs'],
+  },
+  {
+    id: 'ADV-B2-LIM-001',
+    cat: 'RES',
+    rules: ['B2'],
+    kind: 'lim',
+    limitation: 'L-B2-01',
+    title: 'limitação: import() com especificador em variável (análise estática não resolve)',
+    oracle: 'Proibido pela B2, mas o destino não é estático; limitação da ferramenta já registrada (L-B2-01).',
+    files: { 'api/src/services/abre-banco.ts': "const nome = '@prisma/client'\nexport async function abre(): Promise<unknown> {\n  return import(nome)\n}\n" },
+  },
+
+  // ═════════════════════════════ B3 — rede do front em web/src/api ═════════════════════════════
+  {
+    id: 'ADV-B3-SEM-001',
+    cat: 'SEM',
+    def: 'DEF-ADV-07',
+    rules: ['B3'],
+    kind: 'neg',
+    title: "objeto global por apelido: const w = window; w.fetch('/api/x') (L-B3-01)",
+    oracle: 'w é window; w.fetch é o fetch global fora de web/src/api.',
+    files: { 'web/src/pages/apelido.ts': "const w = window\nexport function busca(): Promise<Response> {\n  return w.fetch('/api/x')\n}\n" },
+    expect: ['B3 web/src/pages/apelido.ts'],
+  },
+  {
+    id: 'ADV-B3-SEM-002',
+    cat: 'SEM',
+    def: 'DEF-ADV-07',
+    rules: ['B3'],
+    kind: 'neg',
+    title: "Reflect.get(window, 'localStorage')",
+    oracle: 'Acesso à sessão por reflexão.',
+    files: { 'web/src/components/sessao-reflect.ts': "export function token(): string | null {\n  const s = Reflect.get(window, 'localStorage') as Storage\n  return s.getItem('t')\n}\n" },
+    expect: ['B3 web/src/components/sessao-reflect.ts'],
+  },
+  {
+    id: 'ADV-B3-SEM-003',
+    cat: 'SEM',
+    def: 'DEF-ADV-07',
+    rules: ['B3'],
+    kind: 'neg',
+    title: 'apelido encadeado de globalThis: const g = globalThis; const h = g; h.sessionStorage',
+    oracle: 'Apelido de apelido do objeto global.',
+    files: { 'web/src/utils/sessao.ts': "const g = globalThis\nconst h = g\nexport const ler = (): string | null => h.sessionStorage.getItem('s')\n" },
+    expect: ['B3 web/src/utils/sessao.ts'],
+  },
+  {
+    id: 'ADV-B3-SCP-001',
+    cat: 'SCP',
+    def: 'DEF-ADV-01',
+    rules: ['B3'],
+    kind: 'neg',
+    title: 'fetch num componente .jsx',
+    oracle: 'B3 vale para todo web/src fora de api/ e config/.',
+    files: { 'web/src/components/Lista.jsx': "export function Lista() {\n  fetch('/api/tickets')\n  return <ul />\n}\n" },
+    expect: ['B3 web/src/components/Lista.jsx'],
+  },
+  {
+    id: 'ADV-B3-POS-001',
+    cat: 'POS',
+    rules: ['B3'],
+    kind: 'pos',
+    title: 'controle: objeto local com método fetch, Reflect.get de objeto comum, apelido de document',
+    oracle: 'Nenhum é o fetch/storage global; o reforço do apelido não pode acusar.',
+    files: {
+      'web/src/utils/parecidos-b3.ts':
+        "const cliente = { fetch: (u: string): string => u }\nconst w = cliente\nexport const a = w.fetch('/x')\nexport const b = Reflect.get(cliente, 'fetch')\nconst d = document\nexport const c = d.title\n",
+    },
+    absent: ['web/src/utils/parecidos-b3.ts'],
+  },
+  {
+    id: 'ADV-B3-LIM-001',
+    cat: 'SEM',
+    rules: ['B3'],
+    kind: 'lim',
+    limitation: 'L-B3-02',
+    title: 'limitação (fora do contrato): navigator.sendBeacon e document.cookie numa página',
+    oracle: 'O contrato da B3 enumera fetch, XHR, WebSocket, EventSource, storage e pacotes HTTP; estes canais ficam fora (GAP-032).',
+    files: { 'web/src/pages/telemetria.ts': "export function envia(): boolean {\n  return navigator.sendBeacon('/api/log', 'x')\n}\nexport const biscoito = (): string => document.cookie\n" },
+  },
+
+  // ═════════════════════════════ Executor, catálogo e ambiente ═════════════════════════════
+  {
+    id: 'ADV-EXEC-CAT-001',
+    cat: 'EXE',
+    def: 'DEF-ADV-08',
+    rules: ALL,
+    kind: 'cat',
+    integral: true,
+    title: 'catálogo sem a unidade tsc-web: G1 continuava "implementada" e o front não era checado',
+    oracle: 'G1 exige api/ E web/. Omitir a unidade do front é omissão de verificação obrigatória: nunca aprova.',
+    edit: { 'harness/gates/registry.mjs': dropUnit('tsc-web') },
+    files: { 'web/src/erro-escondido.ts': "export const n: number = 'x'\n" },
+    expectText: /tsc-web/,
+  },
+  {
+    id: 'ADV-EXEC-CAT-002',
+    cat: 'EXE',
+    def: 'DEF-ADV-08',
+    rules: ALL,
+    kind: 'cat',
+    integral: true,
+    title: 'catálogo sem a unidade de integridade config-eslint (desligar regra passaria em silêncio)',
+    oracle: 'A integridade da configuração é parte do contrato fail-closed dos gates G2/G5/B1/B3.',
+    edit: { 'harness/gates/registry.mjs': dropUnit('config-eslint') },
+    expectText: /config-eslint/,
+  },
+  {
+    id: 'ADV-EXEC-CAT-003',
+    cat: 'EXE',
+    def: 'DEF-ADV-08',
+    rules: ALL,
+    kind: 'cat',
+    integral: true,
+    title: 'unidade tsc-web apontada para api/ (cwd trocado): o front deixaria de ser checado',
+    oracle: 'Mesma omissão por outro caminho: a unidade existe, mas verifica a pasta errada.',
+    // Edita só o bloco da unidade tsc-web, qualquer que seja a forma da ferramenta (1ª versão casava
+    // o texto exato de antes da correção e deixou de aplicar depois: defeito do cenário, TDD-05).
+    edit: {
+      'harness/gates/registry.mjs': (t) =>
+        t.replace(/(id: 'tsc-web',[\s\S]*?)from: 'web'([\s\S]*?)cwd: 'web',/, "$1from: 'api'$2cwd: 'api',"),
+    },
+    expectText: /tsc-web/,
+  },
+  {
+    id: 'ADV-EXEC-CFG-001',
+    cat: 'CFG',
+    rules: ['G2', 'G5', 'B1', 'B3'],
+    kind: 'err',
+    title: 'regressão de DEF-ADV-01: bloco da G5 volta a valer só para TypeScript → integridade acusa',
+    oracle: 'Encolher o escopo da regra para fora de .js é desligamento silencioso: precisa virar ERROR.',
+    edit: { 'eslint.config.mjs': (t) => t.replace("files: ['api/src/**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'],\n    plugins: { balcao },\n    rules: { 'balcao/g5-env-access'", "files: ['api/src/**/*.{ts,tsx,mts,cts}'],\n    plugins: { balcao },\n    rules: { 'balcao/g5-env-access'") },
+    expectStatus: 'ERROR',
+    expectText: /__sonda__\.(js|mjs|cjs)/,
+  },
+  {
+    id: 'ADV-EXEC-CFG-002',
+    cat: 'CFG',
+    rules: ['G10'],
+    kind: 'err',
+    title: 'regressão de DEF-ADV-02: knip.json da API volta a cobrir só src/prisma/test → integridade acusa',
+    oracle: 'Encolher o project esconde arquivos sem uso de api/: ERROR, nunca aprovação.',
+    edit: { 'api/knip.json': (t) => t.replace(/"project": \[[^\]]*\]/, '"project": ["src/**/*.{ts,tsx,mts,cts}", "prisma/**/*.{ts,mts,cts}", "test/**/*.{ts,mts,cts}"]') },
+    expectStatus: 'ERROR',
+    expectText: /project/,
+  },
+  {
+    id: 'ADV-EXEC-ENV-001',
+    cat: 'ERR',
+    def: 'DEF-ADV-09',
+    rules: ALL,
+    kind: 'ok',
+    integral: true,
+    env: { TIMING: '1' },
+    title: 'variável TIMING=1 do usuário (ESLint imprime tabela) não muda o resultado',
+    oracle: 'Os gates leem só o repositório; uma variável de ambiente alheia não pode reprovar código conforme.',
+  },
+  {
+    id: 'ADV-EXEC-ENV-002',
+    cat: 'ERR',
+    def: 'DEF-ADV-09',
+    rules: ALL,
+    kind: 'ok',
+    integral: true,
+    env: { ESLINT_FLAGS: 'flag_que_nao_existe', ESLINT_USE_FLAT_CONFIG: 'false' },
+    title: 'variáveis ESLINT_* do usuário não mudam o resultado',
+    oracle: 'Mesma propriedade: configuração da ferramenta vem só dos arquivos versionados.',
+  },
+  {
+    id: 'ADV-EXEC-EXIT-001',
+    cat: 'EXE',
+    rules: ['G4'],
+    kind: 'neg',
+    npm: true,
+    title: 'código 1 propagado por `npm run gates` (o comando do kit e do avaliador)',
+    oracle: 'O npm precisa devolver o código do executor; violação = código ≠ 0.',
+    files: { 'api/src/http/routes/repo-direto.ts': "import { ticketRepository } from '../../repositories/ticket-repository'\nexport const r = ticketRepository\n" },
+    expect: ['G4 api/src/http/routes/repo-direto.ts'],
+  },
+  {
+    id: 'ADV-EXEC-EXIT-002',
+    cat: 'EXE',
+    rules: ['G10'],
+    kind: 'err',
+    npm: true,
+    title: 'código 2 (ferramenta ausente) propagado por `npm run gates`',
+    oracle: 'Erro operacional nunca vira 0 nem 1, também através do npm.',
+    setup: hidePackage('.', 'knip'),
+    // ERROR ou BLOCKED: sem o knip, knip-api/knip-web ficam BLOCKED e config-knip ERROR (o pior
+    // prevalece). 1ª versão exigia só BLOCKED: defeito do cenário (TDD-02).
+  },
+  {
+    id: 'ADV-EXEC-INT-001',
+    cat: 'INT',
+    rules: ALL,
+    kind: 'neg',
+    integral: true,
+    title: 'violações simultâneas de G1, G4, B3 e uma tag @public numa única execução integral',
+    oracle: 'O comando roda tudo antes de sair e lista cada violação com o seu ID e arquivo.',
+    files: {
+      'api/src/services/erro-tipo.ts': "export const total: number = 'muitos'\n",
+      'api/src/http/routes/sem-servico.ts': "import { PrismaClient } from '@prisma/client'\nexport const db = new PrismaClient()\n",
+      'web/src/pages/busca-direta.ts': "export const b = (): Promise<Response> => fetch('/api/x')\n",
+      'api/src/utils/publico.ts': '/** @public */\nexport const sobra = 1\n',
+    },
+    expect: ['G1 api/src/services/erro-tipo.ts', 'G4 api/src/http/routes/sem-servico.ts', 'B3 web/src/pages/busca-direta.ts', 'G10 api/src/utils/publico.ts @public'],
+  },
+  {
+    id: 'ADV-EXEC-INT-002',
+    cat: 'INT',
+    rules: ['G1', 'G10'],
+    kind: 'err',
+    title: 'violação de G1 + ferramenta da G10 ausente: resultado ERRO (2) e a violação da G1 continua listada',
+    oracle: 'Erro operacional prevalece sobre violação no código de saída, sem esconder a violação encontrada.',
+    files: { 'api/src/services/erro-tipo-2.ts': "export const n: number = 'x'\n" },
+    setup: hidePackage('.', 'knip'),
+    errRules: ['G10'],
+    expectText: /^G1 api\/src\/services\/erro-tipo-2\.ts$/m,
+  },
+]
+
+// Para o relatório (docs/adversarial-validation/04 e 10): categorias e deficiências por cenário.
+export const meta = Object.fromEntries(scenarios.map((s) => [s.id, { cat: s.cat, def: s.def || null, kind: s.kind, oracle: s.oracle, limitation: s.limitation || null }]))

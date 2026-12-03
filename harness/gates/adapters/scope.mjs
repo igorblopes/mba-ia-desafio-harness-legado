@@ -5,7 +5,12 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+// TypeScript (o que o tsc da G1 precisa ter no programa) e código em geral (TypeScript e
+// JavaScript: o que ESLint e dependency-cruiser precisam ter analisado). Passo 15 (DEF-ADV-01):
+// antes só havia a lista de TypeScript, e um .js em api/src ou web/src ficava fora de G2/G5/B1/B3
+// sem que a verificação de cobertura acusasse.
 export const SOURCE_EXT = /\.(ts|tsx|mts|cts)$/
+export const CODE_EXT = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/
 
 // Lista (relativa a `base`, com "/") os arquivos de `dir` cujo nome casa com `re`.
 // Não entra em node_modules nem segue links simbólicos de diretório.

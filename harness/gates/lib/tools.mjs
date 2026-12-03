@@ -24,8 +24,27 @@ export function resolveTool(tool, root) {
     if (!fs.existsSync(file)) return { ok: false, reason: `script ${tool.script} não existe`, fix: 'restaure o arquivo versionado (git status)' }
     const real = fs.realpathSync(file)
     if (!within(realRoot, real)) return { ok: false, reason: `script ${tool.script} aponta para fora da cópia (${real})`, fix: 'remova o link simbólico' }
-    return { ok: true, file: real, label: `node ${tool.script}` }
+    if (!tool.package) return { ok: true, file: real, label: `node ${tool.script}` }
+    // Script que usa uma ferramenta local (Passo 15): a ferramenta passa pelo mesmo preflight.
+    const dep = localPackage(tool, root, realRoot)
+    if (!dep.ok) return dep
+    return { ok: true, file: real, label: `node ${tool.script} (${tool.package}@${dep.manifest.version}, ${dep.where})` }
   }
+  const dep = localPackage(tool, root, realRoot)
+  if (!dep.ok) return dep
+  const { manifest, realPkgDir, where, missing } = dep
+  // "bin" pode ser um texto (o executável tem o nome do pacote, sem escopo) ou um mapa nome → arquivo.
+  const bin = typeof manifest.bin === 'string' ? (String(manifest.name).split('/').pop() === tool.bin ? manifest.bin : null) : manifest.bin?.[tool.bin]
+  if (!bin) return { ok: false, reason: `${tool.package}@${manifest.version} não declara o executável "${tool.bin}"`, fix: 'confira tool.bin no catálogo' }
+  const file = path.resolve(realPkgDir, bin)
+  if (!fs.existsSync(file)) return { ok: false, reason: `executável ${tool.bin} de ${tool.package} não encontrado (${file})`, fix: missing.fix }
+  const realFile = fs.realpathSync(file)
+  if (!within(realRoot, realFile)) return { ok: false, reason: `${tool.bin} aponta para fora da cópia (${realFile})`, fix: missing.fix }
+  return { ok: true, file: realFile, label: `${tool.package}@${manifest.version} (${tool.bin}, ${where})` }
+}
+
+// Pacote local da cópia: <raiz>/<from>/node_modules/<pacote>, dentro da raiz (realpath).
+function localPackage(tool, root, realRoot) {
   const from = tool.from || '.'
   const where = from === '.' ? 'node_modules' : `${from}/node_modules`
   const pkgDir = path.resolve(root, from, 'node_modules', tool.package)
@@ -40,20 +59,11 @@ export function resolveTool(tool, root) {
   if (!within(realRoot, realPkgDir)) {
     return { ok: false, reason: `${where}/${tool.package} aponta para fora da cópia (${realPkgDir})`, fix: 'reinstale as dependências desta cópia com "npm run up"' }
   }
-  let manifest
   try {
-    manifest = JSON.parse(fs.readFileSync(pkgJson, 'utf8'))
+    return { ok: true, manifest: JSON.parse(fs.readFileSync(pkgJson, 'utf8')), realPkgDir, where, missing }
   } catch (e) {
     return { ok: false, reason: `package.json de ${tool.package} ilegível: ${e.message}`, fix: missing.fix }
   }
-  // "bin" pode ser um texto (o executável tem o nome do pacote, sem escopo) ou um mapa nome → arquivo.
-  const bin = typeof manifest.bin === 'string' ? (String(manifest.name).split('/').pop() === tool.bin ? manifest.bin : null) : manifest.bin?.[tool.bin]
-  if (!bin) return { ok: false, reason: `${tool.package}@${manifest.version} não declara o executável "${tool.bin}"`, fix: 'confira tool.bin no catálogo' }
-  const file = path.resolve(realPkgDir, bin)
-  if (!fs.existsSync(file)) return { ok: false, reason: `executável ${tool.bin} de ${tool.package} não encontrado (${file})`, fix: missing.fix }
-  const realFile = fs.realpathSync(file)
-  if (!within(realRoot, realFile)) return { ok: false, reason: `${tool.bin} aponta para fora da cópia (${realFile})`, fix: missing.fix }
-  return { ok: true, file: realFile, label: `${tool.package}@${manifest.version} (${tool.bin}, ${where})` }
 }
 
 // Substitui os marcadores {tmp} e {root} (os únicos aceitos pelo catálogo) sem passar por shell.

@@ -475,7 +475,9 @@ export const scenarios = [
     rules: ['B3'],
     kind: 'err',
     title: 'bloco da B3 restrito a .tsx (files) → ERROR (sondas .ts sem a regra)',
-    edit: { 'eslint.config.mjs': (t) => t.replace("name: 'balcao/b3',\n    files: ['web/src/**/*.{ts,tsx,mts,cts}'],", "name: 'balcao/b3',\n    files: ['web/src/**/*.tsx'],") },
+    // Por padrão do bloco, não pelo texto exato da lista de extensões (o Passo 15 acrescentou as
+    // extensões JS e a versão anterior deixou de casar: INC-006, TDD-07).
+    edit: { 'eslint.config.mjs': (t) => t.replace(/(name: 'balcao\/b3',\n    files: \[)'web\/src\/\*\*\/\*\.\{[a-z,]+\}'\]/, "$1'web/src/**/*.tsx']") },
     expectText: /b3-rede-fora-da-camada-api precisa estar em "error" \(está ausente\)/,
   },
   {

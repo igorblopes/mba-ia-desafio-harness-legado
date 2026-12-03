@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { describe, test } from 'node:test'
-import { OFFICIAL_RULES, REQUIRED_OWN_RULES, REQUIRED_RULES, compareRuleIds, planRun, validateCatalog } from '../lib/catalog.mjs'
+import { OFFICIAL_RULES, REQUIRED_OWN_RULES, REQUIRED_RULES, REQUIRED_UNITS, compareRuleIds, planRun, validateCatalog } from '../lib/catalog.mjs'
 import { resolveContext } from '../lib/context.mjs'
 import { parseArgs } from '../lib/engine.mjs'
 import { runProcess } from '../lib/process.mjs'
@@ -135,6 +135,20 @@ describe('catálogo (Gate Registry + validação)', () => {
       assert.deepEqual(pend.errors, [])
       const rr = aggregateRules(pend.rules, pend.rules.map((r) => r.id), new Map(pend.units.map((u) => [u.id, { status: STATUS.PASS, findings: [] }])))
       assert.deepEqual([overallResult(rr, REQUIRED_RULES).verdict, overallResult(rr, REQUIRED_RULES).exitCode], ['INCOMPLETO', 2])
+    }
+  })
+  test('EXEC-033 unidades obrigatórias (Passo 15, DEF-ADV-08): o catálogo oficial confere; remover ou alterar uma unidade nunca aprova', () => {
+    const opts = { root: repoRoot, official: REQUIRED_RULES, requiredUnits: REQUIRED_UNITS }
+    assert.deepEqual(validateCatalog({ rules: registry.rules, units: registry.units }, opts).errors, [])
+    for (const id of Object.keys(REQUIRED_UNITS)) {
+      const e = validateCatalog({ rules: registry.rules, units: registry.units.filter((u) => u.id !== id) }, opts).errors
+      assert.ok(e.some((x) => x.startsWith('[omissão]') && x.includes(`unidade obrigatória ${id} ausente`)), `${id}: ${e.join(' | ')}`)
+    }
+    // Mesma unidade, escopo reduzido (ex.: tsc-web rodando na api, ESLint sem web/): erro de configuração.
+    const mut = (id, f) => registry.units.map((u) => (u.id === id ? f(u) : u))
+    for (const units of [mut('tsc-web', (u) => ({ ...u, cwd: 'api' })), mut('eslint', (u) => ({ ...u, args: u.args.filter((a) => a !== 'web') })), mut('knip-tags', (u) => ({ ...u, rules: [] }))]) {
+      const e = validateCatalog({ rules: registry.rules, units }, opts).errors
+      assert.ok(e.some((x) => x.startsWith('[configuração]') && x.includes('unidade obrigatória')), e.join(' | '))
     }
   })
   test('ordem natural dos IDs e não limitada a dez regras', () => {

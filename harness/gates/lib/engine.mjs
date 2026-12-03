@@ -45,7 +45,7 @@ export function parseArgs(argv) {
 //   catalog  — { rules, units } (registry.mjs em produção)
 //   official — conjunto de regras que não pode faltar (OFFICIAL_RULES em produção)
 //   signal   — AbortSignal; reason "SIGINT"/"SIGTERM" quando o usuário interrompe
-export async function runGates({ ctx, catalog, official = OFFICIAL_RULES, argv = [], signal, write = (l) => process.stdout.write(`${l}\n`), env = process.env }) {
+export async function runGates({ ctx, catalog, official = OFFICIAL_RULES, requiredUnits = null, argv = [], signal, write = (l) => process.stdout.write(`${l}\n`), env = process.env }) {
   const parsed = parseArgs(argv)
   if (parsed.error) {
     write(`ERRO [uso]: ${parsed.error}`)
@@ -66,7 +66,7 @@ export async function runGates({ ctx, catalog, official = OFFICIAL_RULES, argv =
     return EXIT.INCOMPLETE
   }
 
-  const valid = validateCatalog(catalog, { root: ctx.root, official })
+  const valid = validateCatalog(catalog, { root: ctx.root, official, requiredUnits })
   if (valid.errors.length) {
     report.catalogErrors(write, valid.errors)
     return EXIT.INCOMPLETE
@@ -88,7 +88,7 @@ export async function runGates({ ctx, catalog, official = OFFICIAL_RULES, argv =
   // Diretório temporário exclusivo desta execução (nunca um nome fixo; nunca dentro do
   // working tree). Cada unidade recebe uma subpasta, oferecida como {tmp}.
   const runTmp = fs.mkdtempSync(path.join(os.tmpdir(), `balcao-gates-${ctx.instanceId}-`))
-  const childEnv = { ...env, NO_COLOR: '1', FORCE_COLOR: '0' }
+  const childEnv = toolEnv(env)
   const unitResults = new Map()
   let tmpNote = ''
   try {
@@ -131,9 +131,22 @@ export async function runGates({ ctx, catalog, official = OFFICIAL_RULES, argv =
   return overall.exitCode
 }
 
+// Ambiente das ferramentas (Passo 15, DEF-ADV-09): o do usuário, sem as variáveis que mudam o
+// comportamento ou a SAÍDA das ferramentas dos gates (TIMING faz o ESLint imprimir uma tabela no
+// stdout e a verificação de integridade virava ERROR; ESLINT_FLAGS/ESLINT_USE_FLAT_CONFIG mudam como
+// o ESLint lê a configuração). A configuração dos gates vem só dos arquivos versionados.
+// NODE_OPTIONS NÃO é removido: o próprio executor já roda com ele (fronteira de confiança, ver
+// docs/adversarial-validation/17).
+export const TOOL_ENV_DENY = /^(TIMING|ESLINT_[A-Z_]+|DEBUG|DEPCRUISE_[A-Z_]+|KNIP_[A-Z_]+|VITEST_[A-Z_]+|TSC_[A-Z_]+)$/
+export function toolEnv(env) {
+  const out = {}
+  for (const [k, v] of Object.entries(env)) if (!TOOL_ENV_DENY.test(k)) out[k] = v
+  return { ...out, NO_COLOR: '1', FORCE_COLOR: '0' }
+}
+
 // Ponto de entrada de processo: tratamento de sinais e de saída fechada, código de saída.
 // Usado por run.mjs (catálogo oficial) e pelo CLI de testes (catálogos controlados).
-export async function runCli({ ctx, catalog, official }) {
+export async function runCli({ ctx, catalog, official, requiredUnits = null }) {
   // Saída fechada antes do fim (ex.: `npm run gates | head`) não vira exceção nem sucesso.
   process.stdout.on('error', (e) => {
     if (e.code !== 'EPIPE') throw e
@@ -148,7 +161,7 @@ export async function runCli({ ctx, catalog, official }) {
     })
   }
   try {
-    process.exitCode = await runGates({ ctx, catalog, official, argv: process.argv.slice(2), signal: controller.signal })
+    process.exitCode = await runGates({ ctx, catalog, official, requiredUnits, argv: process.argv.slice(2), signal: controller.signal })
   } catch (e) {
     // Erro interno fora de uma unidade: nunca 0 nem 1 (que significaria "violações").
     process.stdout.write(`\nERRO [interno]: ${e && e.stack ? e.stack : e}\nResultado: ERRO (código ${EXIT.INCOMPLETE})\n`)

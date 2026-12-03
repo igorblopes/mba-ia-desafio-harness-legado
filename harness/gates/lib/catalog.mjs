@@ -25,6 +25,28 @@ export const OWN_RULE_RE = /^B[1-9][0-9]*$/
 export const REQUIRED_OWN_RULES = Object.freeze(['B1', 'B2', 'B3'])
 // Conjunto exigido pelo comando oficial (run.mjs): as dez do enunciado + as próprias selecionadas.
 export const REQUIRED_RULES = Object.freeze([...OFFICIAL_RULES, ...REQUIRED_OWN_RULES])
+// Unidades EXIGIDAS do catálogo oficial (Passo 15, DEF-ADV-08). A completude por REGRA não basta:
+// tirar a unidade tsc-web deixava a G1 "implementada" (por tsc-api) e o front sem checagem de tipo;
+// tirar config-eslint desligava a integridade da configuração sem nenhum aviso. Cada unidade
+// abaixo precisa existir no registry.mjs com as mesmas regras, ferramenta, diretório e argumentos.
+// Fica aqui, e não no catálogo, pelo mesmo motivo de OFFICIAL_RULES: o catálogo é o que se testa.
+// Mudar uma unidade de propósito = mudar os dois lugares (e rodar o kit), nunca um só.
+const TSC_ARGS = ['-p', 'tsconfig.json', '--noEmit', '--pretty', 'false', '--listFiles']
+const KNIP_UNIT_ARGS = ['--config', 'knip.json', '--reporter', 'json', '--no-progress', '--no-gitignore', '--no-config-hints', '--include', 'files,dependencies,exports,nsExports,types,nsTypes,namespaceMembers']
+const CHECK = 'harness/gates/checks/config-integrity.mjs'
+export const REQUIRED_UNITS = Object.freeze({
+  'tsc-api': { rules: ['G1'], cwd: 'api', tool: { script: 'harness/gates/checks/tsc.mjs', package: 'typescript', from: 'api' }, args: TSC_ARGS },
+  'tsc-web': { rules: ['G1'], cwd: 'web', tool: { script: 'harness/gates/checks/tsc.mjs', package: 'typescript', from: 'web' }, args: TSC_ARGS },
+  eslint: { rules: ['G2', 'G5', 'B1', 'B3'], cwd: '.', tool: { package: 'eslint', bin: 'eslint', from: '.' }, args: ['--config', 'eslint.config.mjs', '--max-warnings', '0', '--format', 'json', '--output-file', '{tmp}/eslint.json', 'api', 'web'] },
+  'config-eslint': { rules: ['G2', 'G5', 'B1', 'B3'], cwd: '.', tool: { script: CHECK }, args: ['eslint', 'G2,G5,B1,B3'] },
+  'vitest-api': { rules: ['G3'], cwd: 'api', tool: { package: 'vitest', bin: 'vitest', from: 'api' }, args: ['run', '--config', 'vitest.config.mts', '--reporter=json', '--outputFile={tmp}/vitest.json', '--allowOnly=false', '--passWithNoTests=false'] },
+  depcruise: { rules: ['G4', 'G6', 'G7', 'G8', 'G9', 'B2'], cwd: '.', tool: { script: 'harness/gates/checks/depcruise.mjs' }, args: ['{tmp}/depcruise.json', '--config', '.dependency-cruiser.cjs', '--no-progress', 'api', 'web'] },
+  'config-depcruise': { rules: ['G4', 'G6', 'G7', 'G8', 'G9', 'B2'], cwd: '.', tool: { script: CHECK }, args: ['depcruise', 'G4,G6,G7,G8,G9,B2', '{tmp}'] },
+  'knip-api': { rules: ['G10'], cwd: 'api', tool: { package: 'knip', bin: 'knip', from: '.' }, args: KNIP_UNIT_ARGS },
+  'knip-web': { rules: ['G10'], cwd: 'web', tool: { package: 'knip', bin: 'knip', from: '.' }, args: KNIP_UNIT_ARGS },
+  'knip-tags': { rules: ['G10'], cwd: '.', tool: { script: 'harness/gates/checks/knip-tags.mjs' }, args: [] },
+  'config-knip': { rules: ['G10'], cwd: '.', tool: { script: CHECK }, args: ['knip', 'G10', '{tmp}'] },
+})
 const UNIT_ID_RE = /^[a-z0-9][a-z0-9-]{0,39}$/
 const PLACEHOLDER_RE = /\{([a-z_]+)\}/g
 const PLACEHOLDERS = new Set(['tmp', 'root'])
@@ -63,7 +85,7 @@ const isIntArray = (v) => Array.isArray(v) && v.every((n) => Number.isInteger(n)
 //   [configuração]  campo inválido, duplicado, caminho inexistente, ferramenta mal declarada
 //   [estado]        status incoerente com as unidades registradas
 // Retorna { errors, rules, units } com valores normalizados (defaults aplicados).
-export function validateCatalog(catalog, { root, official = OFFICIAL_RULES }) {
+export function validateCatalog(catalog, { root, official = OFFICIAL_RULES, requiredUnits = null }) {
   const errors = []
   const err = (cat, msg) => errors.push(`[${cat}] ${msg}`)
   const rules = []
@@ -120,12 +142,18 @@ export function validateCatalog(catalog, { root, official = OFFICIAL_RULES }) {
     let tool = null
     if (!t || typeof t !== 'object') err('configuração', `${where}: "tool" obrigatório`)
     else if (t.script !== undefined) {
-      const extra = Object.keys(t).filter((k) => k !== 'script')
+      // { script, package?, from? }: script versionado que usa uma ferramenta LOCAL (Passo 15: o
+      // invólucro do tsc). O pacote é conferido no preflight como nas unidades { package, bin }:
+      // ausente = BLOCKED, fora da cópia = BLOCKED.
+      const extra = Object.keys(t).filter((k) => !['script', 'package', 'from'].includes(k))
       const abs = insideRoot(root, t.script)
       if (extra.length) err('configuração', `${where}: tool.script não aceita ${extra.join(', ')}`)
       else if (!abs) err('configuração', `${where}: tool.script deve ser um caminho relativo dentro da cópia`)
       else if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) err('configuração', `${where}: script ${t.script} não existe`)
-      else tool = { script: t.script }
+      else if (t.package !== undefined && (typeof t.package !== 'string' || !t.package)) err('configuração', `${where}: tool.package deve ser o nome de um pacote`)
+      else if (t.from !== undefined && t.package === undefined) err('configuração', `${where}: tool.from só vale com tool.package`)
+      else if (t.from !== undefined && t.from !== '.' && !insideRoot(root, t.from)) err('configuração', `${where}: tool.from deve ser uma pasta relativa dentro da cópia`)
+      else tool = t.package ? { script: t.script, package: t.package, from: t.from || '.' } : { script: t.script }
     } else {
       const extra = Object.keys(t).filter((k) => !['package', 'bin', 'from'].includes(k))
       if (extra.length) err('configuração', `${where}: tool não aceita ${extra.join(', ')}`)
@@ -190,6 +218,25 @@ export function validateCatalog(catalog, { root, official = OFFICIAL_RULES }) {
       parse: u.parse,
     })
   })
+
+  // Unidades exigidas (só no comando oficial; os testes do executor usam catálogos próprios).
+  if (requiredUnits) {
+    const byUnit = new Map(units.map((u) => [u.id, u]))
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+    for (const [id, want] of Object.entries(requiredUnits)) {
+      const got = byUnit.get(id)
+      if (!got) {
+        err('omissão', `unidade obrigatória ${id} ausente do catálogo (verifica ${want.rules.join(', ')} em ${want.cwd}; sem ela parte do escopo deixaria de ser analisada)`)
+        continue
+      }
+      const diff = []
+      if (!same([...got.rules].sort(), [...want.rules].sort())) diff.push(`regras ${got.rules.join(',')} (exigidas ${want.rules.join(',')})`)
+      if (got.cwd !== want.cwd) diff.push(`cwd ${got.cwd} (exigido ${want.cwd})`)
+      if (got.tool && !same(got.tool, want.tool)) diff.push(`ferramenta ${JSON.stringify(got.tool)} (exigida ${JSON.stringify(want.tool)})`)
+      if (!same(got.args, want.args)) diff.push(`argumentos ${JSON.stringify(got.args)} (exigidos ${JSON.stringify(want.args)})`)
+      if (diff.length) err('configuração', `unidade obrigatória ${id} alterada: ${diff.join('; ')} — mude também REQUIRED_UNITS em harness/gates/lib/catalog.mjs se a mudança for intencional, e rode o kit`)
+    }
+  }
 
   for (const u of units) for (const id of u.rules) byRule.get(id).units.push(u.id)
   for (const r of rules) {

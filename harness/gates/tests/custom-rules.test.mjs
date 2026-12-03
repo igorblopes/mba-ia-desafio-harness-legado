@@ -56,7 +56,9 @@ describe('B1 — balcao/b1-valor-de-instancia-fixo (opções reais de eslint.con
   test('RuleTester', () => {
     tester.run('b1-valor-de-instancia-fixo', balcao.rules['b1-valor-de-instancia-fixo'], {
       valid: [
-        ok('api/src/main.ts', 'const port = 1\nconsole.log(`API rodando em http://localhost:${port}`)\n'),
+        // Como em api/src/main.ts: a porta vem da configuração. (Até o Passo 14 este caso usava
+        // `const port = 1`, a forma de L-B1-02; desde o Passo 15 ela é violação: ver o inválido abaixo.)
+        ok('api/src/main.ts', 'const port = serverConfig.port\nconsole.log(`API rodando em http://localhost:${port}`)\n'),
         ok('web/src/api/tickets.ts', "apiFetch('/tickets')\nconst u = '/api/tickets/1'\n"),
         ok('api/src/services/x.ts', "export const exemplo = 'servidor sem porta: localhost'\n"),
         ok('api/src/config/novo.ts', "export const a = 'http://localhost:9999'\nexport const d = '/tmp/balcao/uploads'\n"),
@@ -84,6 +86,7 @@ describe('B1 — balcao/b1-valor-de-instancia-fixo (opções reais de eslint.con
         bad('web/src/x.ts', 'export const o = { port: 5173 }\nexport const p = { PORT: "4000" }\n', 2),
         bad('api/src/x.ts', 'opcoes.port = 4000\n'),
         bad('api/src/var.ts', "export const d = '/var/lib/balcao'\n"),
+        bad('api/src/main-fixo.ts', 'const port = 1\nconsole.log(`API rodando em http://localhost:${port}`)\n'),
       ],
     })
   })

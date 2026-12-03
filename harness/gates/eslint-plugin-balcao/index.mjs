@@ -40,6 +40,72 @@ function propName(m) {
 const isRequireOf = (n, mods) =>
   n && n.type === 'CallExpression' && n.callee.type === 'Identifier' && n.callee.name === 'require' && n.arguments[0] && n.arguments[0].type === 'Literal' && mods.has(n.arguments[0].value)
 
+// Passo 15 (validação adversarial): resolução de valores ESTÁTICOS e de apelidos, para que as
+// regras reconheçam formas equivalentes de escrever a mesma violação (DEF-ADV-05/06/07):
+//   - variável de escopo (getScope) → declaração;
+//   - staticValue: literal, template, concatenação com "+", constante (const) com valor estático
+//     e [..].join(sep) de literais; o que não é estático devolve undefined (nunca adivinha).
+function findVariableIn(sourceCode, id) {
+  let s = sourceCode.getScope(id)
+  while (s) {
+    const v = s.set.get(id.name)
+    if (v) return v
+    s = s.upper
+  }
+  return null
+}
+const constInit = (v) => {
+  if (!v || v.defs.length !== 1) return null
+  const d = v.defs[0]
+  if (d.type !== 'Variable' || d.parent.kind !== 'const' || d.node.id.type !== 'Identifier' || !d.node.init) return null
+  return d.node.init
+}
+function staticValue(sourceCode, node, depth = 0) {
+  const n = unwrap(node)
+  if (!n || depth > 8) return undefined
+  if (n.type === 'Literal') return typeof n.value === 'string' || typeof n.value === 'number' ? n.value : undefined
+  if (n.type === 'TemplateLiteral') {
+    let t = n.quasis[0].value.cooked ?? ''
+    for (let i = 0; i < n.expressions.length; i++) {
+      const v = staticValue(sourceCode, n.expressions[i], depth + 1)
+      if (v === undefined) return undefined
+      t += String(v) + (n.quasis[i + 1].value.cooked ?? '')
+    }
+    return t
+  }
+  if (n.type === 'BinaryExpression' && n.operator === '+') {
+    const l = staticValue(sourceCode, n.left, depth + 1)
+    const r = l === undefined ? undefined : staticValue(sourceCode, n.right, depth + 1)
+    if (l === undefined || r === undefined) return undefined
+    return typeof l === 'number' && typeof r === 'number' ? l + r : `${l}${r}`
+  }
+  if (n.type === 'Identifier') {
+    const init = constInit(findVariableIn(sourceCode, n))
+    return init ? staticValue(sourceCode, init, depth + 1) : undefined
+  }
+  if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && !n.callee.computed && n.callee.property.name === 'join') {
+    const arr = unwrap(n.callee.object)
+    if (!arr || arr.type !== 'ArrayExpression' || arr.elements.some((e) => !e || e.type === 'SpreadElement')) return undefined
+    const parts = arr.elements.map((e) => staticValue(sourceCode, e, depth + 1))
+    if (parts.some((x) => x === undefined)) return undefined
+    const sep = n.arguments.length ? staticValue(sourceCode, n.arguments[0], depth + 1) : ','
+    return sep === undefined ? undefined : parts.join(String(sep))
+  }
+  return undefined
+}
+// Chamada de reflexão que lê uma propriedade pelo nome: Reflect.get(obj, k),
+// Reflect.getOwnPropertyDescriptor(obj, k), Object.getOwnPropertyDescriptor(obj, k).
+// Devolve { object, key } (key estática ou undefined) ou null.
+function reflectiveRead(sourceCode, call) {
+  const c = unwrap(call.callee)
+  if (!c || c.type !== 'MemberExpression') return null
+  const o = unwrap(c.object)
+  const m = propName(c)
+  const ok = o && o.type === 'Identifier' && ((o.name === 'Reflect' && (m === 'get' || m === 'getOwnPropertyDescriptor')) || (o.name === 'Object' && m === 'getOwnPropertyDescriptor'))
+  if (!ok || call.arguments.length < 2) return null
+  return { object: call.arguments[0], key: staticValue(sourceCode, call.arguments[1]) }
+}
+
 const relPath = (cwd, file) => path.relative(cwd, file).split(path.sep).join('/')
 const inside = (rel, dir) => rel === dir || rel.startsWith(`${dir}/`)
 
@@ -66,15 +132,7 @@ const g5EnvAccess = {
     const sourceCode = context.sourceCode
     const isProcessTarget = target === 'process.env'
 
-    const findVariable = (id) => {
-      let s = sourceCode.getScope(id)
-      while (s) {
-        const v = s.set.get(id.name)
-        if (v) return v
-        s = s.upper
-      }
-      return null
-    }
+    const findVariable = (id) => findVariableIn(sourceCode, id)
 
     // O nó (já sem conversões de tipo) é o objeto cujo ".env" é o ambiente?
     // process | globalThis.process | require('process') | import.meta | apelido de um deles.
@@ -96,22 +154,52 @@ const g5EnvAccess = {
           if (def.type === 'Variable' && def.node.id.type === 'Identifier' && def.node.init && isBase(def.node.init, depth + 1)) return true
           if (isProcessTarget && def.type === 'ImportBinding' && PROCESS_MODULES.has(def.parent.source.value) && def.node.type !== 'ImportSpecifier') return true
         }
+        // Passo 15 (DEF-ADV-05): apelido por atribuição posterior (let p; p = process).
+        if (v.references.some((r) => r.writeExpr && r.writeExpr !== node && isBase(r.writeExpr, depth + 1))) return true
       }
       return false
     }
+    // Objeto global cujo ".process" é o processo (para a desestruturação aninhada).
+    const isGlobalObject = (node) => {
+      const n = unwrap(node)
+      return n && n.type === 'Identifier' && GLOBAL_OBJECTS.has(n.name) && !findVariable(n)?.defs.length
+    }
 
     const report = (node, how) => context.report({ node, messageId: 'access', data: { target, allow, how } })
-    const patternHasEnv = (p) => p && p.type === 'ObjectPattern' && p.properties.some((pr) => pr.type === 'Property' && ((!pr.computed && pr.key.type === 'Identifier' && pr.key.name === 'env') || (pr.key.type === 'Literal' && pr.key.value === 'env')))
+    const keyOf = (pr) => (pr.type !== 'Property' ? null : !pr.computed && pr.key.type === 'Identifier' ? pr.key.name : staticValue(sourceCode, pr.key))
+    const patternHasEnv = (p) => p && p.type === 'ObjectPattern' && p.properties.some((pr) => keyOf(pr) === 'env')
+    // Passo 15 (DEF-ADV-05): { process: { env } } = globalThis (desestruturação aninhada).
+    const nestedProcessEnv = (p, init) =>
+      isProcessTarget && p && p.type === 'ObjectPattern' && isGlobalObject(init) && p.properties.some((pr) => keyOf(pr) === 'process' && patternHasEnv(pr.value.type === 'AssignmentPattern' ? pr.value.left : pr.value))
+    const destructures = (pattern, init) => init && ((patternHasEnv(pattern) && isBase(init)) || nestedProcessEnv(pattern, init))
 
     const handlers = {
       MemberExpression(node) {
-        if (propName(node) === 'env' && isBase(node.object)) report(node, 'acesso direto')
+        const name = propName(node)
+        if (name === 'env' && isBase(node.object)) return report(node, 'acesso direto')
+        // Passo 15 (DEF-ADV-05): chave calculada. Constante com valor estático é resolvida
+        // (process[chave] com chave = 'env'); chave que não dá para resolver é tratada como
+        // possível leitura do ambiente (fail-closed), porque process[x] dinâmico não tem outro uso legítimo aqui.
+        if (name === null && node.computed && isBase(node.object)) {
+          const key = staticValue(sourceCode, node.property)
+          if (key === 'env') report(node, 'chave calculada')
+          else if (key === undefined) report(node, 'chave dinâmica (pode ser env)')
+        }
       },
       VariableDeclarator(node) {
-        if (patternHasEnv(node.id) && node.init && isBase(node.init)) report(node, 'desestruturação')
+        if (destructures(node.id, node.init)) report(node, 'desestruturação')
       },
       AssignmentExpression(node) {
-        if (patternHasEnv(node.left) && isBase(node.right)) report(node, 'desestruturação')
+        if (destructures(node.left, node.right)) report(node, 'desestruturação')
+      },
+      // Passo 15 (DEF-ADV-05): valor padrão de parâmetro, function f({ env } = process).
+      AssignmentPattern(node) {
+        if (destructures(node.left, node.right)) report(node, 'desestruturação no valor padrão')
+      },
+      // Passo 15 (DEF-ADV-05): Reflect.get(process, 'env') e afins.
+      CallExpression(node) {
+        const r = reflectiveRead(sourceCode, node)
+        if (r && r.key === 'env' && isBase(r.object)) report(node, 'leitura por reflexão')
       },
     }
     if (isProcessTarget) {
@@ -158,12 +246,8 @@ const DB_URL_RE = /\bpostgres(?:ql)?:\/\//i
 const DATA_DIR_RE = /^\/(tmp|var)(\/|$)/
 const PORT_KEYS = new Set(['port', 'PORT'])
 
-const isPortNumber = (n) => {
-  const v = unwrap(n)
-  if (!v || v.type !== 'Literal') return false
-  if (typeof v.value === 'number') return Number.isInteger(v.value) && v.value > 0 && v.value <= 65535
-  return typeof v.value === 'string' && /^\d{2,5}$/.test(v.value)
-}
+// Passo 15 (DEF-ADV-06): o valor pode vir de constante (const PORTA = 4000); staticValue resolve.
+const isPortValue = (v) => (typeof v === 'number' ? Number.isInteger(v) && v > 0 && v <= 65535 : typeof v === 'string' && /^\d{2,5}$/.test(v))
 
 function classifyText(text) {
   if (DB_URL_RE.test(text)) return 'URL de conexão de banco'
@@ -199,6 +283,13 @@ const b1ValorDeInstanciaFixo = {
     const app = scope.find((d) => inside(rel, d)) || scope[0]
     const allowHere = allow.find((a) => a.startsWith(`${app.split('/')[0]}/`)) || allow.join(' ou ')
     const report = (node, value, kind) => context.report({ node, messageId: 'fixed', data: { value: show(String(value)), kind, allow: allowHere } })
+    const sourceCode = context.sourceCode
+    const sv = (n) => staticValue(sourceCode, n)
+    const portOf = (n) => {
+      const v = sv(n)
+      return isPortValue(v) ? v : undefined
+    }
+    const isStaticPlus = (n) => n && n.type === 'BinaryExpression' && n.operator === '+' && sv(n) !== undefined
     return {
       Literal(node) {
         if (typeof node.value !== 'string') return
@@ -206,27 +297,47 @@ const b1ValorDeInstanciaFixo = {
         if (kind) report(node, node.value, kind)
       },
       TemplateLiteral(node) {
+        // Partes fixas + interpolações estáticas (número literal ou constante, Passo 15); o resto
+        // vira o marcador HOLE (valor que vem de fora: permitido).
         let text = node.quasis[0].value.cooked ?? ''
         node.expressions.forEach((e, i) => {
-          const x = unwrap(e)
-          const lit = x && x.type === 'Literal' && (typeof x.value === 'number' || typeof x.value === 'string') ? String(x.value) : HOLE
-          text += lit + (node.quasis[i + 1].value.cooked ?? '')
+          const v = sv(e)
+          text += (v === undefined ? HOLE : String(v)) + (node.quasis[i + 1].value.cooked ?? '')
         })
         const kind = classifyText(text)
         if (kind) report(node, text, kind)
       },
+      // Passo 15 (DEF-ADV-06, L-B1-01): concatenação de partes fixas ('http://localhost:' + 4000,
+      // 'postgres' + 'ql://'). Só a expressão estática mais externa é avaliada, e só quando
+      // nenhuma parte literal já foi acusada sozinha (sem diagnóstico duplicado).
+      BinaryExpression(node) {
+        if (node.operator !== '+' || isStaticPlus(node.parent)) return
+        const v = sv(node)
+        if (typeof v !== 'string') return
+        const kind = classifyText(v)
+        if (!kind) return
+        const parts = [node.left, node.right].map(unwrap)
+        if (parts.some((p) => p && p.type === 'Literal' && typeof p.value === 'string' && classifyText(p.value))) return
+        report(node, v, kind)
+      },
       CallExpression(node) {
         const c = unwrap(node.callee)
         const name = c && (c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' ? propName(c) : null)
-        if (name === 'listen' && node.arguments[0] && isPortNumber(node.arguments[0])) report(node.arguments[0], unwrap(node.arguments[0]).value, 'porta fixa em listen()')
+        if (name === 'listen' && node.arguments[0] && portOf(node.arguments[0]) !== undefined) report(node.arguments[0], portOf(node.arguments[0]), 'porta fixa em listen()')
+        // Passo 15 (DEF-ADV-06): ['localhost', 4000].join(':').
+        if (name === 'join') {
+          const v = sv(node)
+          const kind = typeof v === 'string' ? classifyText(v) : null
+          if (kind) report(node, v, kind)
+        }
       },
       Property(node) {
         const key = !node.computed && node.key.type === 'Identifier' ? node.key.name : node.key.type === 'Literal' ? node.key.value : null
-        if (PORT_KEYS.has(key) && node.value && isPortNumber(node.value)) report(node.value, unwrap(node.value).value, 'porta fixa')
+        if (PORT_KEYS.has(key) && node.value && portOf(node.value) !== undefined) report(node.value, portOf(node.value), 'porta fixa')
       },
       AssignmentExpression(node) {
         const l = unwrap(node.left)
-        if (l && l.type === 'MemberExpression' && PORT_KEYS.has(propName(l)) && isPortNumber(node.right)) report(node.right, unwrap(node.right).value, 'porta fixa')
+        if (l && l.type === 'MemberExpression' && PORT_KEYS.has(propName(l)) && portOf(node.right) !== undefined) report(node.right, portOf(node.right), 'porta fixa')
       },
     }
   },
@@ -285,9 +396,14 @@ const b3RedeForaDaCamadaApi = {
       }
       return true
     }
-    const isHostObject = (n) => {
+    // Objeto global do navegador (window/globalThis/self) ou apelido dele por constante
+    // (const w = window; const h = w) — Passo 15, DEF-ADV-07 (L-B3-01).
+    const isHostObject = (n, depth = 0) => {
       const x = unwrap(n)
-      return x && x.type === 'Identifier' && HOST_OBJECTS.has(x.name) && isGlobalRef(x)
+      if (!x || x.type !== 'Identifier' || depth > 8) return false
+      if (HOST_OBJECTS.has(x.name) && isGlobalRef(x)) return true
+      const init = constInit(findVariableIn(sourceCode, x))
+      return init ? isHostObject(init, depth + 1) : false
     }
     const fromConfig = (src) => {
       if (typeof src !== 'string' || !src.startsWith('.')) return false
@@ -317,7 +433,7 @@ const b3RedeForaDaCamadaApi = {
         }
       },
       MemberExpression(node) {
-        const name = propName(node)
+        const name = propName(node) ?? (node.computed ? staticValue(sourceCode, node.property) : null)
         if (name && NETWORK_GLOBALS.has(name) && isHostObject(node.object)) report(node, name, `via ${unwrap(node.object).name}`)
       },
       VariableDeclarator(node) {
@@ -355,6 +471,9 @@ const b3RedeForaDaCamadaApi = {
         }
       },
       CallExpression(node) {
+        // Passo 15 (DEF-ADV-07): Reflect.get(window, 'localStorage') e afins.
+        const r = reflectiveRead(sourceCode, node)
+        if (r && NETWORK_GLOBALS.has(r.key) && isHostObject(r.object)) report(node, r.key, 'leitura por reflexão')
         if (isRequireOf(node, { has: (v) => typeof v === 'string' && (isHttpPackage(v) || fromConfig(v)) })) {
           const v = node.arguments[0].value
           if (isHttpPackage(v)) checkSource(node, v, 'require()')
@@ -366,7 +485,7 @@ const b3RedeForaDaCamadaApi = {
 }
 
 export default {
-  meta: { name: 'eslint-plugin-balcao', version: '1.1.0' },
+  meta: { name: 'eslint-plugin-balcao', version: '1.2.0' },
   rules: {
     'g5-env-access': g5EnvAccess,
     'b1-valor-de-instancia-fixo': b1ValorDeInstanciaFixo,

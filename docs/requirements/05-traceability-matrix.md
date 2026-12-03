@@ -478,3 +478,22 @@ Cadeia rastreável: ocorrência (`OC-P*`) → incidente (`INC-*`) → causa ([03
 | RG-06/07 (incidentes) | INC-010 reconhecido e atualizado sem duplicar (EXP-007, 009) | IND-25 | ATENDIDO (processo usado) |
 
 Documentos: [agent-evaluation/](../agent-evaluation/README.md).
+
+## Atualização do Passo 15 (2026-12-03)
+
+| Requisito / item | Evidência adversarial | Resultado | Status |
+|---|---|---|---|
+| G1 (zero erro de tipo) | ADV-G1-*; `.d.ts` próprios e catálogo | 3/3 mutações; DEF-ADV-04/08 corrigidos | ATENDIDO (sem commit) |
+| G2 (lint) | ADV-G2-* (JS) | 3/3; DEF-ADV-01 corrigido | ATENDIDO (sem commit) |
+| G3 (unitários) | ADV-G3-* | 2/3; `it.fails` = L-ADV-03 | ATENDIDO COM LIMITAÇÃO (Q-P15-03) |
+| G4, G6, G7, G8, G9 | ADV-G4/G6..G9-* | 12/12 | ATENDIDO (robusto já em `086a3fe`) |
+| G5 (ambiente) | ADV-G5-* | 0/10 → 10/10; DEF-ADV-01/05 | ATENDIDO (sem commit) |
+| G10 (sem uso) | ADV-G10-* | 0/5 → 5/5; DEF-ADV-02/03 | ATENDIDO (sem commit) |
+| B1, B3 (regras próprias) | ADV-B1-*, ADV-B3-* | 0/10 → 10/10; DEF-ADV-06/07 | ATENDIDO (sem commit) |
+| B2 | ADV-B2-*, ADV-G4-INT-001 | 2/3; L-B2-01 | ATENDIDO COM LIMITAÇÃO |
+| Executor fail-closed | ADV-EXEC-CAT/CFG/EXIT/INT | 40% → 100% | ATENDIDO (sem commit) |
+| Kit oficial preservado e verde | kit 19/19 depois das mudanças de configuração | [adversarial-validation/07](../adversarial-validation/07-kit-e-baseline.md) | ATENDIDO |
+| Hook bloqueia commit (Fluxo 7) | Sem mudança | INC-010 | **NÃO ATENDIDO no HEAD `086a3fe`** (ACT-017) |
+| Contrato `blackbox/` intocado | Sem mudança | GAP-030 | PARCIAL (Q-P14-02) |
+
+Documentos: [adversarial-validation/](../adversarial-validation/README.md).
