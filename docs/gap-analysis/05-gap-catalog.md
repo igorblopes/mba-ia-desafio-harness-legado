@@ -148,3 +148,19 @@ Gaps novos:
 |---|---|---|---|---|---|---|---|---|---|---|
 | GAP-032 | ENFORCEMENT | Canais de rede e sessão do navegador fora da lista da B3 (`navigator.sendBeacon`, `document.cookie`, `new Image().src`) | ADV-B3-LIM-001 (código 0) | CONF (fora do contrato de B3) | Baixo-médio (o Balcão não usa) | Baixa | Baixa | Revisão; L-B3-02 | Ampliar a lista da B3 se o Igor aprovar (Q-P15-02) | Aberto |
 | GAP-033 | ENFORCEMENT / TESTING | Teste quebrado marcado com `it.fails` (e `skip`/`todo`, Q-P10-02) passa na G3 | ADV-G3-LIM-001 | CONF (semântica da ferramenta) | Médio | Baixa-média | Média | Revisão | Decisão Q-P15-03 | Aberto |
+
+## Atualização do Passo 16 (2026-12-03)
+
+Validação adversarial do isolamento ([isolation-validation](../isolation-validation/README.md)).
+
+| Gap | Efeito do Passo 16 | Status |
+|---|---|---|
+| GAP-028 (hook `100644`) | Sem mudança (ACT-017) | Aberto |
+| GAP-030 (`blackbox/` sem enforcement) | Sem mudança (Q-P14-02) | Aberto |
+
+Gaps novos:
+
+| ID | Categoria | Propriedade desprotegida | Evidência | Natureza | Impacto | Prob. recorrência | Severidade | Proteção atual | Tratamento | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GAP-034 | ISOLATION / OPERATIONS | Readiness pela sondagem HTTP, sem conferir que a porta é escutada pelo processo da cópia | ISO-ADV-PRT-001/002 (antes), INC-013 | IMPL | Médio (READY falso) | Baixa-média | Média | `portListener` na readiness e no status | Corrigido no Passo 16; regressão PRT-001/002 | Tratado (sem commit) |
+| GAP-035 | ISOLATION / TESTING | Suíte adversarial do isolamento fora de gate e hook (Docker, ~20 min) | — | CONF | Baixo-médio | Média | Baixa | Instrução de rodar ao mudar `harness/env/` | Decisão Q-P16-02 | Aberto |

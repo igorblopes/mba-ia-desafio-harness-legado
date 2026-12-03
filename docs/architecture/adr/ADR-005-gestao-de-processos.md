@@ -65,3 +65,11 @@ Status: **Implementado e validado com duas e três cópias** (ISO-010, ISO-015, 
 - Ajuste: a propriedade de um processo exige que o binário registrado esteja **dentro** de `<raiz>/` (com separador). Antes bastava a linha de comando conter o texto da raiz — `/x/copia` aceitaria processos de `/x/copia-2` (prefixo comum). Encontrado na revisão do Passo 6, antes de causar dano.
 - Trava local `.balcao/lock` (O_EXCL) impede `up`/`up` e `up`/`down` simultâneos na mesma cópia; dono morto ou PID reutilizado → trava abandonada. Sem trava global.
 - Registros de PID vindos de outra cópia (diretório copiado) são classificados como "não pertence a esta cópia" e descartados sem sinal (ISO-019b).
+
+## Atualização do Passo 16 (2026-12-03)
+
+Status: **Implementado e validado adversarialmente** em Linux com três cópias simultâneas (A clone, B worktree com o mesmo nome de pasta, C com caminho que tem A como prefixo) — [isolation-validation](../../isolation-validation/README.md).
+
+- **Readiness pelo dono do socket** (DEF-ISO-01, [INC-013](../../incidentes/INC-013.md)): a sondagem HTTP só conta se todo socket em escuta na porta for do grupo de processos do serviço (`portListener` em `harness/env/lib/processes.mjs`: `/proc/net/tcp{,6}` + descritores do grupo no Linux, `lsof` no macOS). Resposta de outro processo = conflito de porta: a subida encerra o processo que ela iniciou e realoca (ou falha, com porta definida por variável). `npm run status` marca FAILED. Alternativas descartadas: alterar `/api/health` para devolver o id da cópia (muda a resposta da API, proibido pelo brief); esperar um tempo fixo e reconferir o processo (frágil, depende de velocidade). Sem `/proc` nem `lsof` o resultado é "desconhecido" e vale o critério anterior (L-ISO-02).
+- **Trava** (DEF-ISO-02, [INC-014](../../incidentes/INC-014.md)): o dono vivo da trava precisa estar em `<raiz>/` com separador, a mesma regra dos processos.
+- Validado: registros forjados com PID de outra cópia e de processo externo, subida morta com SIGKILL, worker interrompido, banco parado por fora — nenhum processo de outra cópia ou externo foi sinalizado (ISO-ADV-PRC-001/003, JOB-002, FLT-001, EXT-001).

@@ -70,3 +70,7 @@ Status: **Implementado com ajuste e validado** (ISO-004, ISO-005, ISO-018, ISO-0
 **Corrida**: a verificação (conexão + bind em 127.0.0.1 e ::) não reserva; a colisão no uso (`EADDRINUSE`, Vite `--strictPort`, "port is already allocated" do Compose) dispara realocação, **até 3 tentativas por serviço**. Porta explícita ocupada nunca é realocada (código 1). Nenhum processo externo é encerrado. Validado com janela de corrida injetada (`BALCAO_TEST_RACE`, só testes) — ISO-018c.
 
 **Consequências**: mesmas URLs entre subidas; primeira subida não usa mais 4000/5173/5432 (o uso manual sem harness continua com esses padrões). Contratos afetados: [architecture/05 §7](../05-operational-architecture.md) (tratamento de corrida: agora ≤ 3 realocações, não 1), [infrastructure/02](../../infrastructure/02-environment-configuration.md). Detalhes: [docs/isolation/04](../../isolation/04-network-and-port-management.md).
+
+## Atualização do Passo 16 (2026-12-03)
+
+Sem mudança de estratégia. A validação adversarial confirmou a sequência por cópia e a realocação no uso, inclusive com porta gravada tomada por outra cópia (ISO-ADV-PRT-003) e com a mesma porta explícita disputada por duas subidas sobrepostas (CON-004: em 3/3 tentativas uma cópia subiu e a outra falhou citando `BALCAO_WEB_PORT`). A detecção da corrida passou a usar também o dono do socket em escuta (ADR-005, DEF-ISO-01), porque um processo que **responde** na porta fazia a sondagem passar antes de o processo da cópia morrer.

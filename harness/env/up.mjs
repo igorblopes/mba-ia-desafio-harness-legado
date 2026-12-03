@@ -174,9 +174,12 @@ async function reconcile(name, triageInterval) {
   out.step('APP', `${name}: iniciado (PID ${started.record.pid}, ${spec.port ? `porta ${spec.port}` : 'sem porta'}); aguardando readiness`)
   const ready = await waitReady(name, config, started, config.timeouts[name], triageInterval)
   if (ready.portConflict) {
+    // o processo desta execução pode ainda estar vivo (a porta foi respondida por outro antes de
+    // ele falhar): encerra o grupo dele, validado pelo registro, antes de realocar (DEF-ISO-01)
+    await stopService(name, config.timeouts.stop)
     removeRecord(name)
     startedThisRun.splice(startedThisRun.indexOf(name), 1)
-    return { portConflict: true, detail: 'tomada entre a alocação e o uso (corrida)' }
+    return { portConflict: true, detail: ready.detail.includes('respondida por outro') ? 'respondida por outro processo: tomada entre a alocação e o uso (corrida)' : 'tomada entre a alocação e o uso (corrida)' }
   }
   if (!ready.ok) {
     throw new OpError(name, `${name} não ficou pronto: ${ready.detail}`, {

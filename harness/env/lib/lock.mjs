@@ -3,6 +3,7 @@
 // Criação atômica (O_EXCL). Trava de processo que já morreu (ou cujo PID foi reutilizado
 // por outro programa) é considerada abandonada e substituída — com no máximo 2 tentativas.
 import fs from 'node:fs'
+import path from 'node:path'
 import { paths } from './context.mjs'
 import { capture } from './exec.mjs'
 import { EXIT, OpError } from './output.mjs'
@@ -20,7 +21,9 @@ function holderAlive(info) {
   const ps = capture('ps', ['-o', 'args=', '-p', String(info.pid)])
   if (ps.code !== 0) return process.platform === 'win32'
   if (!ps.stdout.includes('harness/env/')) return false
-  if (ps.stdout.includes(paths.root)) return true
+  // "<raiz>/" e não só "<raiz>": senão /x/copia tomaria como sua a trava de um comando de
+  // /x/copia-2 (prefixo comum) — mesma regra de processes.mjs (OC-P6-02, DEF-ISO-02)
+  if (ps.stdout.includes(paths.root + path.sep)) return true
   // "npm run up" chama "node harness/env/up.mjs" (caminho relativo): confere o diretório do processo
   try {
     return fs.realpathSync(`/proc/${info.pid}/cwd`) === paths.root

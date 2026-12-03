@@ -212,6 +212,82 @@ function groupAlive(pgid) {
 // Teste de porta: lib/ports.mjs (reexportado para os consumidores do Passo 5).
 export { portInUse } from './ports.mjs'
 
+// Quem está ESCUTANDO a porta? (Passo 16, DEF-ISO-01). Uma sondagem HTTP bem-sucedida não prova
+// que respondeu o processo desta cópia: outro programa pode ter tomado a porta entre a verificação
+// e o uso (o nosso morre com EADDRINUSE logo depois) e responder no lugar dele.
+//   'own'     — todo socket em LISTEN na porta pertence ao grupo de processos `pgid`
+//   'other'   — algum socket em LISTEN na porta é de outro processo (ou de outro usuário)
+//   'none'    — ninguém escuta a porta
+//   'unknown' — o sistema não permite verificar (sem /proc e sem lsof)
+// Linux: /proc/net/tcp{,6} (inode do socket) + /proc/<pid>/fd dos processos do grupo.
+// macOS: lsof. Só leitura; nenhum processo é sinalizado.
+function listenInodes(port) {
+  const hex = port.toString(16).toUpperCase().padStart(4, '0')
+  const inodes = new Set()
+  let readable = false
+  for (const f of ['/proc/net/tcp', '/proc/net/tcp6']) {
+    let text
+    try {
+      text = fs.readFileSync(f, 'utf8')
+      readable = true
+    } catch {
+      continue
+    }
+    for (const line of text.split('\n').slice(1)) {
+      const c = line.trim().split(/\s+/)
+      if (c.length < 10 || c[3] !== '0A' || c[1].split(':').pop() !== hex) continue
+      inodes.add(c[9])
+    }
+  }
+  return readable ? inodes : null
+}
+
+function groupPids(pgid) {
+  const pids = []
+  for (const d of fs.readdirSync('/proc')) {
+    if (!/^\d+$/.test(d)) continue
+    try {
+      const stat = fs.readFileSync(`/proc/${d}/stat`, 'utf8')
+      const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ')
+      if (Number(fields[2]) === pgid) pids.push(Number(d))
+    } catch {
+      // processo encerrou durante a leitura
+    }
+  }
+  return pids
+}
+
+export function portListener(port, pgid) {
+  const inodes = listenInodes(port)
+  if (inodes) {
+    if (!inodes.size) return 'none'
+    const ours = new Set()
+    for (const pid of groupPids(pgid)) {
+      let fds = []
+      try {
+        fds = fs.readdirSync(`/proc/${pid}/fd`)
+      } catch {
+        continue
+      }
+      for (const fd of fds) {
+        try {
+          const m = fs.readlinkSync(`/proc/${pid}/fd/${fd}`).match(/^socket:\[(\d+)\]$/)
+          if (m && inodes.has(m[1])) ours.add(m[1])
+        } catch {
+          // descritor fechado durante a leitura
+        }
+      }
+    }
+    return ours.size === inodes.size ? 'own' : 'other'
+  }
+  const r = capture('lsof', ['-nP', `-iTCP:${port}`, '-sTCP:LISTEN', '-t'])
+  if (r.code !== 0 && r.code !== 1) return 'unknown'
+  const pids = r.stdout.split('\n').map(Number).filter(Boolean)
+  if (!pids.length) return 'none'
+  const groups = pids.map((p) => Number(capture('ps', ['-o', 'pgid=', '-p', String(p)]).stdout.trim()))
+  return groups.every((g) => g === pgid) ? 'own' : 'other'
+}
+
 export async function httpOk(url, check) {
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(2000) })
@@ -268,8 +344,13 @@ export async function waitReady(name, config, { record, offset }, timeoutMs, tri
       return { ok: false, detail: 'processo encerrou durante a inicialização' }
     }
     const r = await probes[name](config)
-    if (r.ok) return { ok: true }
-    last = r.detail
+    if (r.ok) {
+      // a resposta só vale se a porta for escutada pelo processo desta cópia (DEF-ISO-01)
+      const who = portListener(record.port, record.pid)
+      if (who === 'own' || who === 'unknown') return { ok: true, listener: who }
+      if (who === 'other') return { ok: false, portConflict: true, detail: `porta ${record.port} respondida por outro processo (tomada entre a alocação e o uso)` }
+      last = 'resposta sem socket do serviço em escuta'
+    } else last = r.detail
     await sleep(500)
   }
   return { ok: false, detail: `timeout de ${timeoutMs} ms (última sondagem: ${last})` }

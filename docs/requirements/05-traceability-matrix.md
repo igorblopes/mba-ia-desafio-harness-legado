@@ -497,3 +497,23 @@ Documentos: [agent-evaluation/](../agent-evaluation/README.md).
 | Contrato `blackbox/` intocado | Sem mudança | GAP-030 | PARCIAL (Q-P14-02) |
 
 Documentos: [adversarial-validation/](../adversarial-validation/README.md).
+
+## Atualização do Passo 16 (2026-12-03)
+
+| Requisito / item | Evidência adversarial | Resultado | Status |
+|---|---|---|---|
+| RO-05 (duas cópias / worktrees ao mesmo tempo) | ISO-ADV-IDN-001, CON-001 (3 cópias), CON-003 | Ids distintos com mesmo nome de pasta, caminho prefixo e link | ATENDIDO |
+| RO-01 (portas próprias) / RF-02 (saída = recursos reais) | ISO-ADV-PRT-001..003, CON-004 | Antes: READY falso com porta tomada (DEF-ISO-01); depois: realoca | ATENDIDO (sem commit) |
+| RO-02 (banco próprio) | ISO-ADV-DAT-001, LFC-005 | Sem vazamento nos dois sentidos; seed por cópia | ATENDIDO |
+| RO-03 (anexos próprios) | ISO-ADV-ART-001, ISO-013 | Por cópia | ATENDIDO |
+| RO-04 (worker próprio) | ISO-ADV-JOB-001/002 | 9/9 na origem, 0 cruzados | ATENDIDO |
+| RF-17 (front ligado à própria API) | ISO-ADV-CFG-001/002 | Com shell conflitante | ATENDIDO |
+| RF-03 / RO-06 (subir de novo) | ISO-ADV-CON-002/003, PRC-003 | Idempotente; trava coordena | ATENDIDO |
+| RF-04 / RF-05 (derrubar uma não afeta a outra) | ISO-ADV-LFC-001/002/004 | 73 e 69 operações sem falha na outra | ATENDIDO |
+| RF-06 (subir de novo a derrubada) | ISO-ADV-LFC-003 | Mesmas portas e dados | ATENDIDO |
+| Trava por cópia (R-34) | ISO-ADV-PRC-002 | Antes: atribuída a outra cópia (DEF-ISO-02); depois: correta | ATENDIDO (sem commit) |
+| RF-08 (gates por cópia) | ISO-ADV-GAT-001..006 | 36/36 unidades isoladas | ATENDIDO |
+| Windows/WSL (Q-27, Q-41) | ISO-ADV-ENV-001/002 | NOT RUN | NÃO VERIFICADO |
+| Hook bloqueia commit (Fluxo 7) | Sem mudança | INC-010 | **NÃO ATENDIDO no HEAD `c9387aa`** (ACT-017) |
+
+Documentos: [isolation-validation/](../isolation-validation/README.md).

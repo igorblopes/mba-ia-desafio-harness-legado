@@ -31,8 +31,10 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 | [INC-008](incidentes/INC-008.md) | `npx vitest` na raiz apagou a seed da cópia | TESTING | SEV-3 | RESOLVED | `7e65e4c` |
 | [INC-009](incidentes/INC-009.md) | `CLAUDE.md` "só aponta" não carregaria o `AGENTS.md` | CONTEXT | SEV-3 | CLOSED | `7e65e4c` |
 | [INC-010](incidentes/INC-010.md) | Hook versionado sem bit de execução: ignorado no Linux/macOS | ENFORCEMENT | **SEV-1** | ACTIONS DEFINED | **pendente (ACT-017)** |
-| [INC-011](incidentes/INC-011.md) | Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip | ENFORCEMENT | SEV-2 | VALIDATING | pendente (commit do Passo 15) |
-| [INC-012](incidentes/INC-012.md) | Catálogo aceitava remover unidade obrigatória (G1 sem o front) | ENFORCEMENT | SEV-2 | VALIDATING | pendente (commit do Passo 15) |
+| [INC-011](incidentes/INC-011.md) | Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip | ENFORCEMENT | SEV-2 | CLOSED | `c9387aa` |
+| [INC-012](incidentes/INC-012.md) | Catálogo aceitava remover unidade obrigatória (G1 sem o front) | ENFORCEMENT | SEV-2 | CLOSED | `c9387aa` |
+| [INC-013](incidentes/INC-013.md) | Subida anunciava READY com o front (ou a API) de outro processo na porta | ISOLATION | SEV-3 | VALIDATING | pendente (commit do Passo 16) |
+| [INC-014](incidentes/INC-014.md) | Trava da cópia atribuída a um comando de outra cópia (prefixo de caminho) | ISOLATION | SEV-4 | VALIDATING | pendente (commit do Passo 16) |
 
 ## 4. Entradas (o que aconteceu → o que impede a repetição → commit)
 
@@ -56,9 +58,13 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 
 **INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). O hash entra aqui quando o commit existir. Passo 14: reconfirmado por três sessões novas de agente sobre `8863be3`; comentário falso de `harness/env/lib/hooks.mjs` corrigido (ACT-021).
 
-**INC-011 — Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip.** A validação adversarial do Passo 15 plantou `.js`/`.jsx`/`.mjs`/`.cjs`, um `.d.ts` próprio, arquivos em pastas novas e exports com `/** @public */`: G1, G2, G5, G10, B1 e B3 davam código 0. Nenhum código real usava essas classes. **Mudança no harness:** escopos iguais à regra (`eslint.config.mjs`, `api/knip.json`, `web/knip.json`), unidade `knip-tags`, `harness/gates/checks/tsc.mjs`, sondas e canários novos em `config-integrity.mjs` e a suíte `npm run test:adversarial`. **Commit:** pendente (Passo 15 entregue sem commit). A mutação plantada não é o incidente; o incidente é o escopo errado que ela revelou.
+**INC-011 — Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip.** A validação adversarial do Passo 15 plantou `.js`/`.jsx`/`.mjs`/`.cjs`, um `.d.ts` próprio, arquivos em pastas novas e exports com `/** @public */`: G1, G2, G5, G10, B1 e B3 davam código 0. Nenhum código real usava essas classes. **Mudança no harness:** escopos iguais à regra (`eslint.config.mjs`, `api/knip.json`, `web/knip.json`), unidade `knip-tags`, `harness/gates/checks/tsc.mjs`, sondas e canários novos em `config-integrity.mjs` e a suíte `npm run test:adversarial`. **Commit:** `c9387aa` (CLOSED no Passo 16). A mutação plantada não é o incidente; o incidente é o escopo errado que ela revelou.
 
-**INC-012 — Catálogo aceitava remover unidade obrigatória.** Sem a unidade `tsc-web` no catálogo, a G1 aprovava um erro de tipo no front; sem `config-eslint`, a integridade do ESLint sumia com código 0. **Mudança no harness:** `REQUIRED_UNITS` em `harness/gates/lib/catalog.mjs` e o teste EXEC-033. **Commit:** pendente (Passo 15).
+**INC-012 — Catálogo aceitava remover unidade obrigatória.** Sem a unidade `tsc-web` no catálogo, a G1 aprovava um erro de tipo no front; sem `config-eslint`, a integridade do ESLint sumia com código 0. **Mudança no harness:** `REQUIRED_UNITS` em `harness/gates/lib/catalog.mjs` e o teste EXEC-033. **Commit:** `c9387aa` (CLOSED no Passo 16).
+
+**INC-013 — READY com o front de outro processo.** A validação adversarial do Passo 16 ocupou a porta do front de B (e, noutro cenário, a da API) com um servidor que responde HTTP no instante entre a verificação de porta livre e o início do serviço. O Vite de B morria com "Port … is already in use", mas a subida aceitava a resposta do impostor e terminava com `Status: READY` (na API, `api: READY` seguido de um erro de CORS enganoso). **Mudança no harness:** `portListener` em `harness/env/lib/processes.mjs` (dono do socket em escuta), readiness e `npm run status` só aceitam a porta escutada pelo grupo do serviço; senão, encerra o processo desta execução e realoca. Cenários ISO-ADV-PRT-001/002 na suíte `npm run test:isolation:adversarial`. **Commit:** pendente (Passo 16 entregue sem commit).
+
+**INC-014 — Trava atribuída a outra cópia.** `harness/env/lib/lock.mjs` considerava a trava viva se o comando do PID registrado **contivesse** a raiz da cópia; com A em `/w/balcao` e C em `/w/balcao-2`, um comando de C bloqueava A com a orientação de interrompê-lo. Reincidência da classe OC-P6-02 (comparar caminho sem separador), já corrigida em `processes.mjs` no Passo 6. **Mudança no harness:** comparação com `<raiz>/`; cópia C com caminho prefixo e ISO-ADV-PRC-002 na suíte. **Commit:** pendente (Passo 16).
 
 ## 5. Padrões e aprendizados
 
@@ -75,7 +81,7 @@ Aprendizados incorporados às instruções dos agentes (fontes canônicas): AP-1
 
 ## 6. Ações pendentes
 
-Backlog completo: [incidentes/acoes.md](incidentes/acoes.md). Em aberto: **ACT-017** (crítica, Igor: tornar o hook executável no Git), ACT-022..026 (Passo 15, implementadas sem commit), ACT-018 (verificar o modo por máquina), ACT-011 (testes sem acoplamento ao texto), ACT-015 (guarda nos testes de integração), ACT-019 e ACT-020 (validação em sessão nova, Passo 14).
+Backlog completo: [incidentes/acoes.md](incidentes/acoes.md). Em aberto: **ACT-017** (crítica, Igor: tornar o hook executável no Git), ACT-027/028 (Passo 16, implementadas sem commit), ACT-018 (verificar o modo por máquina), ACT-011 (testes sem acoplamento ao texto), ACT-015 (guarda nos testes de integração), ACT-019 e ACT-020 (validação em sessão nova, Passo 14).
 
 ## 7. Indicadores (corte 2026-12-02; atualização do Passo 15 abaixo)
 
@@ -102,3 +108,5 @@ Atualização do Passo 15 (2026-12-03): **12 registrados** (SEV-1: 1 · SEV-2: 3
 ## 8. Processo
 
 [Processo de gerenciamento](incidentes/processo.md) (definição, critérios, taxonomia, severidade, ciclo de vida, causa, ações, encerramento, reabertura, retroalimentação) · [modelo](incidentes/modelo.md) · [ações](incidentes/acoes.md) · decisão: [ADR-014](architecture/adr/ADR-014-incidentes-e-evidencias.md) · registro do Passo 13: [incident-management/](incident-management/01-requisitos-e-fontes.md).
+
+Atualização do Passo 16 (2026-12-03): **14 registrados** (SEV-1: 1 · SEV-2: 3 · SEV-3: 6 · SEV-4: 4); ISOLATION 3; INC-011/012 → CLOSED (prevenção em `c9387aa`, revalidada no Passo 16); estados CLOSED 8 · RESOLVED 2 · ACTIONS DEFINED 2 · VALIDATING 2 (INC-013/014); abertos 4 (INC-006, 010, 013, 014); INC-013/014 detectados por validação adversarial planejada (T-ISO-04, T-ISO-08). INC-014 é reincidência de classe (OC-P6-02). As colisões, falhas e impostores provocados pela suíte do Passo 16 **não** são contados como incidentes; só os dois defeitos que eles revelaram ([isolation-validation/05](isolation-validation/05-deficiencias-e-correcoes.md)).

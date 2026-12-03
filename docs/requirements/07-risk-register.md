@@ -330,3 +330,22 @@ Riscos novos:
 | R-104 | `it.fails`/`skip`/`todo` escondendo teste quebrado | ADV-G3-LIM-001 | Médio | GAP-033, Q-P15-03 | — | P16/P17 | Aberto |
 | R-105 | Barrel só de tipo entre `http/` e `repositories/` | ADV-G4-LIM-001 | Baixo | L-ADV-04 | Só tipo | — | Aceito |
 | R-106 | Segunda passada do `tsc` encarecer a G1 se surgirem muitos `.d.ts` próprios | `tsc.mjs` | Baixo | Medir no Passo 16 | — | P16 | Aceito |
+
+## Atualização do Passo 16 (2026-12-03)
+
+Validação adversarial do isolamento ([isolation-validation](../isolation-validation/README.md)).
+
+| Risco | Status anterior | Efeito do Passo 16 | Evidência | Status |
+|---|---|---|---|---|
+| R-57 (muitas cópias) | Aberto | 3 cópias subindo ao mesmo tempo e 4 instâncias na rodada, sem colisão | ISO-ADV-CON-001 | Mitigado |
+| R-59 (Docker Desktop: portas do host invisíveis ao Linux) | Aberto | Não exercitado (ENV-002 NOT RUN) | — | Aberto |
+| R-106 (custo da segunda passada do `tsc`) | Aceito | Medido: gates em 10,7 s na baseline; 16–17 s com 3 cópias concorrentes | EVD-P16-001, ISO-ADV-GAT-001 | Aceito |
+| R-80 (hook `100644`) | Materializado / aberto | Sem mudança | INC-010 | Materializado / aberto |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-107 | READY falso por porta tomada em sistema sem `/proc` e sem `lsof` (dono da porta `unknown`) | L-ISO-02 | Médio | Critério antigo como recurso; Linux, WSL 2 e macOS têm um dos dois | Raro | — | Aceito |
+| R-108 | Isolamento sem execução real no Windows/WSL e com Docker Desktop | ISO-ADV-ENV-001/002 NOT RUN | Médio | Rodar a suíte no ambiente do Igor (Q-P16-01) | — | P17/P18 | Aberto |
+| R-109 | Comparação de caminho sem separador reaparecer em código novo do harness | DEF-ISO-02 (reincidência de OC-P6-02) | Baixo | Cópia C (caminho prefixo) em toda a suíte; PRC-002 | Só cobre o que a suíte exercita | P16 | Mitigado |

@@ -28,6 +28,7 @@ Todos verificados no Passo 12 (evidências em [context-engineering/05](../contex
 | `npm run test:mandatory` / `npm run test:custom` | raiz | Efetividade de G1–G10 (131 cenários) / de B1–B3 | idem | idem; demoram | 0 (não verificados no Passo 12) |
 | `npm run gates:exemplos` | raiz | Os seis exemplos de B1–B3 julgados pelo kit | idem | Cópia descartável | 0 (não verificado no Passo 12) |
 | `npm run test:env` / `npm run test:isolation` | raiz | Ciclo de vida e isolamento em cópias descartáveis | Docker | Containers das cópias descartáveis | 0 (não verificados no Passo 12) |
+| `npm run test:isolation:adversarial` | raiz | Validação adversarial do isolamento (37 cenários, 4 cópias descartáveis); rode ao mudar `harness/env/` | Docker; ~20–35 min | Cópias e recursos de controle próprios, removidos ao fim | 0 (35 PASS e 2 NOT RUN no Passo 16) |
 | `bash kit-gates/verificar.sh . "npm run gates"` | raiz | Kit oficial (19 violações) | `git status` limpo, gates aprovados, dependências | Planta e desfaz arquivos na própria cópia | 0 só se tudo `barrada` |
 | `npm run db:migrate`, `npm run seed`, `npm run worker`, `npm run dev` | `api/` | Subida manual (uma cópia só, portas padrão) | `api/.env` | Processos não gerenciados por `npm run down`; `npm run up` se recusa a subir com eles no ar | — (alternativa; prefira `npm run up`) |
 
@@ -82,6 +83,8 @@ Ordem: leia a mensagem (`ERRO [etapa]` traz esperado, encontrado e correção) �
 | `ERRO [pré-requisitos]` | Node, Docker ou Compose ausente/antigo; daemon parado | A própria mensagem | Corrigir o pré-requisito; nada foi criado | Instalar coisa global sem pedido |
 | `[PORTAS] … -> …` | Porta gravada ocupada por outro programa | Saída da subida | Usar os endereços novos (a cópia mudou sozinha) | Matar o dono da porta |
 | `porta N (definida em BALCAO_…_PORT) ocupada` | Porta fixada por variável | `env | grep BALCAO_` | Outra porta ou remover a variável | — |
+| `respondida por outro processo` (subida) ou `FAILED … porta N respondida por outro processo` (status) | Outro programa tomou a porta da cópia | `npm run status` | `npm run up` (realoca e mantém o resto) | Encerrar o dono da porta |
+| `ERRO [trava]: outra operação … nesta cópia` | `up`/`down` desta cópia em andamento | O PID e o comando citados (devem estar dentro desta pasta) | Esperar terminar | Encerrar comando de outra cópia |
 | `há processos desta cópia sem registro do harness` | API/worker/front iniciados à mão | `npm run status` | Encerrar no terminal que os iniciou; `npm run up` | `kill -9` |
 | Chamado parado em "Em triagem" | Worker caiu | `npm run status` (`DEGRADED`), `.balcao/logs/worker.log` | `npm run up` reinicia só o que caiu | — |
 | Erro de CORS | Front aberto por `127.0.0.1` ou porta de outra cópia | Endereço na barra | Abrir pelo endereço impresso (`localhost`) | Mudar `CORS_ORIGIN` no código |

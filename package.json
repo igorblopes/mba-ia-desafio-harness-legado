@@ -12,6 +12,7 @@
     "status": "node harness/env/status.mjs",
     "test:env": "node harness/env/tests/lifecycle.mjs",
     "test:isolation": "node harness/env/tests/isolation.mjs",
+    "test:isolation:adversarial": "node harness/env/tests/isolation-adversarial.mjs",
     "gates": "node harness/gates/run.mjs",
     "test:gates": "node --test harness/gates/tests/unit.test.mjs harness/gates/tests/integration.test.mjs harness/gates/tests/copies.test.mjs",
     "test:mandatory": "node --test --test-concurrency=1 harness/gates/tests/mandatory.test.mjs",

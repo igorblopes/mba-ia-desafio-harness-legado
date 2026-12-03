@@ -8,7 +8,7 @@ import { dbStatus, orphanInstances, ownedProjects, projectOwner } from './lib/co
 import { capture } from './lib/exec.mjs'
 import { readInstanceState } from './lib/instance.mjs'
 import { EXIT, OpError, out, printError } from './lib/output.mjs'
-import { SERVICES, ownership, probes, readRecord, unmanagedProcesses } from './lib/processes.mjs'
+import { SERVICES, ownership, portListener, probes, readRecord, unmanagedProcesses } from './lib/processes.mjs'
 
 async function main() {
   const argv = process.argv.slice(2)
@@ -67,7 +67,13 @@ async function main() {
     if (name === 'worker') components[name] = { state: 'READY', ...base, detail: 'processo vivo' }
     else {
       const p = await probes[name]({ ...config, ports: { ...(config.ports || {}), [name]: rec.port } })
-      components[name] = p.ok ? { state: 'READY', ...base } : { state: 'RUNNING', ...base, detail: p.detail }
+      // resposta de outro processo na porta não conta como esta cópia pronta (DEF-ISO-01)
+      const who = p.ok ? portListener(rec.port, rec.pid) : null
+      components[name] = p.ok && who !== 'other'
+        ? { state: 'READY', ...base }
+        : p.ok
+          ? { state: 'FAILED', ...base, detail: `porta ${rec.port} respondida por outro processo` }
+          : { state: 'RUNNING', ...base, detail: p.detail }
     }
   }
   const states = Object.values(components).map((c) => c.state)

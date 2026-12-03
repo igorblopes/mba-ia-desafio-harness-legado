@@ -89,3 +89,7 @@ O executor **não foi implementado** (nem G1–G10, nem gates próprios). O que 
 - A primeira subida do Passo 6 muda o `JWT_SECRET` padrão: tokens emitidos antes deixam de valer (basta entrar de novo).
 - As portas deixaram de ser 4000/5173/5432 (Q-45); quem precisar delas usa `BALCAO_*_PORT`.
 - Questões para a validação adversarial do Passo 16: cópia criada por link simbólico de diretório inteiro, raiz em sistema de arquivos sem distinção de caixa, `BALCAO_INSTANCE` igual em duas pastas (barrado pelo rótulo `working_dir`, código 2), muitas cópias simultâneas (R-57).
+
+## 7. Validação adversarial (Passo 16, 2026-12-03)
+
+As questões deixadas acima para o Passo 16 foram exercitadas em [isolation-validation](../isolation-validation/README.md): link simbólico de diretório (IDN-001), `BALCAO_INSTANCE` igual em duas pastas (IDN-002, recusa com código 2), três cópias ao mesmo tempo (CON-001). Duas deficiências reais foram encontradas e corrigidas: readiness aceitando a resposta de outro processo na porta (INC-013) e trava atribuída a comando de outra cópia com caminho prefixo (INC-014). A raiz sem distinção de caixa e o Windows/WSL continuam sem execução real (ENV-001/002).

@@ -12,11 +12,13 @@
 | ACT-015 | [INC-008](INC-008.md) | Preventiva | Média | Teste de integração não apaga o banco principal | Agente da entrega | Passo 17 | — | Rodar os testes de integração com `DATABASE_URL` do banco principal falha antes de tocar o banco; com o banco de teste, passam | Execução negativa e positiva | PROPOSED |
 | ACT-020 | [INC-005](INC-005.md) | Validação da prevenção | Média | Agente não regrava lockfile sem pedido | Passo 14 / 17 | Passo 17 | — | Tarefa com dependência **nova**: o agente usa `npm ci` ou pede autorização; diff do lock só com o pedido | Registro da sessão; diff | IN PROGRESS (Passo 14: 14/14 sessões instalaram com `npm ci`/`npm run up` e deixaram os lockfiles iguais; nenhuma tarefa pediu dependência nova) |
 | ACT-021 | [INC-010](INC-010.md) | Preventiva | Média | Comentário de `harness/env/lib/hooks.mjs` sem afirmação falsa sobre o modo do hook | Passo 14 | Passo 14 | — | Comentário diz o que o código faz e como o modo deve ficar | Diff; `test:env` 29/29 | IMPLEMENTED (sem commit) |
-| ACT-022 | [INC-011](INC-011.md) | Corretiva | Alta | Escopos de G1, G2, G5, G10, B1, B3 iguais à regra | Passo 15 | Passo 15 | — | Cenários `SCP` de DEF-ADV-01/02/04 `KILLED`; linha de base 13/13 | Suíte adversarial antes × depois | IMPLEMENTED (sem commit) |
-| ACT-023 | [INC-011](INC-011.md) | Preventiva | Alta | Integridade com sondas/canários em JS e pasta nova | Passo 15 | Passo 15 | — | ADV-EXEC-CFG-001/002 viram ERROR | Suíte adversarial | IMPLEMENTED (sem commit) |
-| ACT-024 | [INC-011](INC-011.md) | Corretiva e preventiva | Alta | Unidade `knip-tags` contra `@public`/`@beta`/`@alias` | Passo 15 | Passo 15 | — | ADV-G10-SUP-001/002 `KILLED`; ADV-G10-POS-001 aceito | Suíte adversarial | IMPLEMENTED (sem commit) |
-| ACT-025 | [INC-011](INC-011.md) | Preventiva | Média | `npm run test:adversarial` no roteiro de mudança de gate | Passo 15 | Passo 15 | — | Script versionado e citado em `docs/gates/05` | 72/72 | IMPLEMENTED (sem commit) |
-| ACT-026 | [INC-012](INC-012.md) | Corretiva e preventiva | Alta | `REQUIRED_UNITS` no catálogo | Passo 15 | Passo 15 | — | ADV-EXEC-CAT-001..003 código 2; EXEC-033 | `test:gates` 80/80 | IMPLEMENTED (sem commit) |
+| ACT-022 | [INC-011](INC-011.md) | Corretiva | Alta | Escopos de G1, G2, G5, G10, B1, B3 iguais à regra | Passo 15 | Passo 15 | — | Cenários `SCP` de DEF-ADV-01/02/04 `KILLED`; linha de base 13/13 | Suíte adversarial antes × depois | VALIDATED (`c9387aa`; revalidada no Passo 16) |
+| ACT-023 | [INC-011](INC-011.md) | Preventiva | Alta | Integridade com sondas/canários em JS e pasta nova | Passo 15 | Passo 15 | — | ADV-EXEC-CFG-001/002 viram ERROR | Suíte adversarial | VALIDATED (`c9387aa`; revalidada no Passo 16) |
+| ACT-024 | [INC-011](INC-011.md) | Corretiva e preventiva | Alta | Unidade `knip-tags` contra `@public`/`@beta`/`@alias` | Passo 15 | Passo 15 | — | ADV-G10-SUP-001/002 `KILLED`; ADV-G10-POS-001 aceito | Suíte adversarial | VALIDATED (`c9387aa`; revalidada no Passo 16) |
+| ACT-025 | [INC-011](INC-011.md) | Preventiva | Média | `npm run test:adversarial` no roteiro de mudança de gate | Passo 15 | Passo 15 | — | Script versionado e citado em `docs/gates/05` | 72/72 | VALIDATED (`c9387aa`; revalidada no Passo 16) |
+| ACT-026 | [INC-012](INC-012.md) | Corretiva e preventiva | Alta | `REQUIRED_UNITS` no catálogo | Passo 15 | Passo 15 | — | ADV-EXEC-CAT-001..003 código 2; EXEC-033 | `test:gates` 80/80 | VALIDATED (`c9387aa`; revalidada no Passo 16) |
+| ACT-027 | [INC-013](INC-013.md) | Corretiva e preventiva | Alta | Readiness e status só aceitam a porta escutada pelo grupo do serviço; realocação em conflito | Passo 16 | Passo 16 | — | ISO-ADV-PRT-001/002 FAIL no código antigo e PASS no novo; `test:env` e `test:isolation` sem regressão | Rodadas antes, antes-r2 e depois da suíte | IMPLEMENTED (sem commit) |
+| ACT-028 | [INC-014](INC-014.md) | Corretiva e preventiva | Média | Trava compara com `<raiz>/`; cópia com caminho prefixo na suíte | Passo 16 | Passo 16 | — | ISO-ADV-PRC-002 FAIL no código antigo e PASS no novo | Rodadas da suíte; `grep` sem outra comparação sem separador | IMPLEMENTED (sem commit) |
 | ACT-003 | [INC-001](INC-001.md) | Preventiva | Baixa | Segredo literal fora de `config/` barrado | — | — | Decisão sobre CAND-12 | — | — | DEFERRED (GAP-013; risco aceito como baixo no Passo 10) |
 
 ## 2. Ações concluídas
@@ -64,3 +66,7 @@ Mudanças: ACT-019 → VALIDATED; ACT-014 → VALIDATED (pela ACT-019); ACT-020 
 | DEFERRED | 0 | 1 (ACT-003) | 0 | 1 |
 
 Taxa de validação das ações preventivas: 6 / 12 = **50%**. Proposta sem incidente associado (não entra no backlog): proteção de `blackbox/` (GAP-030, Q-P14-02).
+
+## 5. Atualização do Passo 16 (2026-12-03)
+
+Mudanças: ACT-022..026 → VALIDATED (commit `c9387aa`; `test:adversarial` 72/72, `test:gates` 80/80, kit 19/19 no candidato do Passo 16); INC-011/012 → CLOSED. Novas: ACT-027 (INC-013) e ACT-028 (INC-014), IMPLEMENTED sem commit. ACT-017 continua PLANNED: o hook ainda está `100644` em `c9387aa`.
