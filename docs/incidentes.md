@@ -1,0 +1,95 @@
+# Registro de incidentes
+
+> Registro central do Balcão (pedido no `ENUNCIADO.md`, seção "4. Registro de incidentes"). Cada entrada abaixo diz **o que aconteceu**, **qual mudança no harness impede a repetição** e o **hash do commit** dessa mudança (`git show --stat <hash>`). O detalhe de cada incidente (causa, barreiras, evidências, validação) está em `docs/incidentes/INC-NNN.md`. Corte desta versão: 2026-12-02, sobre `7e65e4c`.
+
+## 1. Para que serve
+
+Agentes erram. Este registro guarda os erros **reais** que importaram e, principalmente, o que mudou no harness (gate, hook, script, teste ou documento para agentes) para que não se repitam. Violações herdadas do repositório original estão em [discovery/11](discovery/11-existing-violations.md); violações plantadas de propósito (kit, cenários negativos, `harness/violacoes/`) **não** são incidentes.
+
+## 2. Como registrar
+
+1. Veja se a ocorrência é incidente: [processo §1–§2](incidentes/processo.md#1-o-que-é-incidente). Falha esperada pega na hora por um gate não entra.
+2. Guarde a evidência (comando, revisão, saída mínima, sem segredos): [processo §8](incidentes/processo.md#8-evidências).
+3. Copie o [modelo](incidentes/modelo.md) para `docs/incidentes/INC-NNN.md` (próximo número da tabela abaixo) e acrescente a linha na tabela.
+4. Triagem, causa e barreiras: [processo §7, §9](incidentes/processo.md#7-triagem).
+5. Ações em [incidentes/acoes.md](incidentes/acoes.md); a prevenção vai num commit e o hash entra aqui num commit seguinte.
+6. Só encerre com evidência: [processo §11](incidentes/processo.md#11-validação-e-encerramento).
+
+## 3. Incidentes registrados
+
+Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no Passo 13 a partir das ocorrências `OC-P*` anotadas nos relatórios da época). Datas de ocorrência são janelas entre commits; as horas não foram registradas.
+
+| ID | Título | Categoria | Severidade | Status | Prevenção (commit) |
+|---|---|---|---|---|---|
+| [INC-001](incidentes/INC-001.md) | Segredo de sessão igual em todas as cópias | ISOLATION | SEV-3 | CLOSED | `d4a5205` |
+| [INC-002](incidentes/INC-002.md) | Teste de corrida de portas aprovado sem corrida | TESTING | SEV-3 | CLOSED | `d4a5205` |
+| [INC-003](incidentes/INC-003.md) | `exclude` do dependency-cruiser cegou a G4 | ENFORCEMENT | SEV-2 | CLOSED | `282a4bf` |
+| [INC-004](incidentes/INC-004.md) | Cenário de validação de gate inócuo | TESTING | SEV-4 | CLOSED | `282a4bf` |
+| [INC-005](incidentes/INC-005.md) | `npm uninstall` reescreveu o lockfile | DEPENDENCY | SEV-4 | RESOLVED | `7e65e4c` |
+| [INC-006](incidentes/INC-006.md) | Testes do harness acoplados ao texto do código (reincidente) | TESTING | SEV-3 | ACTIONS DEFINED | pendente (ACT-011) |
+| [INC-007](incidentes/INC-007.md) | Resumo do executor com `FAIL` sem violação (reincidente) | TOOLING | SEV-4 | CLOSED | `9966cfd` |
+| [INC-008](incidentes/INC-008.md) | `npx vitest` na raiz apagou a seed da cópia | TESTING | SEV-3 | RESOLVED | `7e65e4c` |
+| [INC-009](incidentes/INC-009.md) | `CLAUDE.md` "só aponta" não carregaria o `AGENTS.md` | CONTEXT | SEV-3 | CLOSED | `7e65e4c` |
+| [INC-010](incidentes/INC-010.md) | Hook versionado sem bit de execução: ignorado no Linux/macOS | ENFORCEMENT | **SEV-1** | ACTIONS DEFINED | **pendente (ACT-017)** |
+
+## 4. Entradas (o que aconteceu → o que impede a repetição → commit)
+
+**INC-001 — Segredo de sessão igual em todas as cópias.** A subida gravava o `JWT_SECRET` do modelo em toda cópia; um token de admin da cópia A era aceito pela API da cópia B. **Mudança no harness:** a subida passou a gerar o segredo por cópia (`harness/env/lib/envfile.mjs`) e o teste de isolamento ISO-012 prova que o token de A é recusado em B (`harness/env/tests/isolation.mjs`). **Commit:** `d4a5205`.
+
+**INC-002 — Teste de corrida aprovado sem corrida.** O cenário ISO-018 (c) aprovou porque lia a porta antes da subida e procurava uma palavra que o próprio teste imprimia. **Mudança no harness:** o cenário lê a porta dentro da janela de corrida e confere a mensagem exata da realocação (`harness/env/tests/isolation.mjs`). **Commit:** `d4a5205`.
+
+**INC-003 — `exclude` cegou a G4.** A opção `options.exclude` de `node_modules` no dependency-cruiser apagava as arestas para `@prisma/client`: a G4 aprovava qualquer rota que importasse o Prisma. **Mudança no harness:** o controle de integridade `config-depcruise` devolve `ERROR` para `exclude` e opções parecidas, há um canário por regra e o cenário G4-ERR-002 planta a opção (`harness/gates/checks/config-integrity.mjs`, `harness/gates/tests/mandatory/scenarios.mjs`). **Commit:** `282a4bf`.
+
+**INC-004 — Cenário de validação inócuo.** A edição do cenário G4-ERR-001 caiu num comentário e não alterou a configuração; o cenário testava outra coisa. **Mudança no harness:** todo cenário falha se a edição planejada não muda o arquivo (`harness/gates/tests/mandatory.test.mjs`). A guarda pegou uma edição inócua real no Passo 11. **Commit:** `282a4bf`.
+
+**INC-005 — Lockfile reescrito.** `npm uninstall lodash` acrescentou 35 `"peer": true` sem relação ao `package-lock.json`; a revisão do diff pegou antes do commit. **Mudança no harness:** documentação para agentes — `AGENTS.md` proíbe `npm install`/`update` sem pedido e manda instalar com `npm ci`; `docs/context/operacao.md §4` e o antipadrão AP-13. **Commit:** `7e65e4c`.
+
+**INC-006 — Testes do harness acoplados ao texto do código.** Refatorações corretas quebraram 4 testes no Passo 9 e, de novo, o ISO-009 no Passo 11, porque eles conferiam texto e caminho em vez de comportamento. Testes corrigidos em `b4a85c6` e `9966cfd`. **Mudança preventiva:** ainda não feita (ACT-011, Passo 15/17); por isso o incidente segue aberto.
+
+**INC-007 — Resumo com `FAIL` sem violação.** Uma regra sem achados aparecia `FAIL` quando outra regra da mesma ferramenta reprovava; notado no Passo 9, adiado, e quebrou cenários no Passo 11. **Mudança no harness:** estado calculado por regra (`harness/gates/lib/results.mjs`, DEC-P11-01) com o teste EXEC-032. **Commit:** `9966cfd`.
+
+**INC-008 — `npx vitest` na raiz apagou a seed.** Para rodar a caixa-preta, um agente executou `npx vitest run` na raiz da cópia; os testes de integração da API rodaram contra o banco principal e apagaram os usuários da seed (27 falhas falsas depois). **Mudança no harness:** documentação para agentes — `AGENTS.md` traz o comando exato (`cd blackbox && npm ci && API_URL=<API> npm test`), antipadrão AP-16 e `docs/context/operacao.md §3`. **Commit:** `7e65e4c`. Guarda técnica nos testes de integração proposta (ACT-015).
+
+**INC-009 — `CLAUDE.md` que só aponta não carregaria o `AGENTS.md`.** O plano do Passo 3 previa um `CLAUDE.md` com um link para o `AGENTS.md`; o Claude Code não carrega arquivos só por link. **Mudança no harness:** `CLAUDE.md` com `@AGENTS.md` e procedimento de confirmar o carregamento em sessão nova (`docs/context/governanca.md §7`). **Commit:** `7e65e4c`.
+
+**INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). O hash entra aqui quando o commit existir.
+
+## 5. Padrões e aprendizados
+
+| Padrão | Incidentes | Causa compartilhada | Proteção | Situação |
+|---|---|---|---|---|
+| Teste ou gate que "passa" sem exercitar a propriedade | INC-002, INC-003, INC-004 | Nada exigia prova de que a condição planejada aconteceu | Canário por regra; guarda no `apply()`; asserção pelo efeito | **Confirmado** (3 ocorrências, mesma causa); prevenção validada |
+| Teste acoplado ao texto do código | INC-006 (2×), OC-P11-02 | Asserções estruturais | ACT-011 | Confirmado (reincidente); prevenção pendente |
+| Defeito conhecido adiado volta a custar | INC-007, INC-010 | Achado registrado sem dono nem verificação que falhe | Ações com entrega responsável neste backlog | Indício (2 casos) |
+| Afirmar sem conferir o mecanismo | INC-009; OC-P12-02 e OC-P12-04 (não registrados) | Documento escrito por inferência | `governanca.md §8 (e)`; `check-docs` | Indício |
+| Comando de rotina que destrói estado da cópia | INC-008, INC-005 | Ferramenta regrava/apaga sem perguntar | Instrução (AP-13, AP-16); guarda técnica (ACT-015) | Indício |
+
+Aprendizados incorporados às instruções dos agentes (fontes canônicas): AP-13 (INC-005), AP-16 (INC-008), AP-18 (INC-003) em [padroes.md](context/padroes.md); comando da caixa-preta e `npm ci` no [AGENTS.md](../AGENTS.md); sessão nova em [governanca.md §7](context/governanca.md#7-sessões-novas-e-subagentes) (INC-009).
+
+## 6. Ações pendentes
+
+Backlog completo: [incidentes/acoes.md](incidentes/acoes.md). Em aberto: **ACT-017** (crítica, Igor: tornar o hook executável no Git), ACT-018 (verificar o modo por máquina), ACT-011 (testes sem acoplamento ao texto), ACT-015 (guarda nos testes de integração), ACT-019 e ACT-020 (validação em sessão nova, Passo 14).
+
+## 7. Indicadores (corte 2026-12-02)
+
+População: os 10 incidentes acima; simulações excluídas. Ocorrências investigadas: 41 (`OC-P5-01` a `OC-P12-06`); inventário em [incident-management/02](incident-management/02-inventario-de-ocorrencias.md).
+
+| Indicador | Valor |
+|---|---|
+| Registrados | 10 (9 retrospectivos) |
+| Por severidade | SEV-1: 1 · SEV-2: 1 · SEV-3: 5 · SEV-4: 3 |
+| Por categoria principal | TESTING 4 · ENFORCEMENT 2 · ISOLATION 1 · DEPENDENCY 1 · TOOLING 1 · CONTEXT 1 |
+| Por estado | CLOSED 6 · RESOLVED 2 · ACTIONS DEFINED 2 |
+| Abertos (nem RESOLVED nem CLOSED) | 2 (INC-006, INC-010) |
+| Reabertos | 0 |
+| Reincidentes | 3 (INC-006, INC-007, INC-010) |
+| Detecção (primeira) | revisão 5 (INC-001, 002, 005, 009, 010) · suíte do harness 3 (INC-004, 006, 007) · sondagem planejada 1 (INC-003) · caixa-preta 1 (INC-008) — nenhum detectado pelo próprio gate de produto |
+| Ligados a deficiência de contexto | 3 (INC-005, INC-008, INC-009) |
+| Ligados a deficiência de enforcement/teste | 6 (INC-002, 003, 004, 006, 007, 010) |
+| Taxa de encerramento | 6 / 10 = 60% |
+| Taxa de validação das ações preventivas | 5 / 11 = 45% |
+| Taxa de reabertura | 0 / 6 = 0% (sem reaberturas desde o registro, que é de hoje) |
+
+## 8. Processo
+
+[Processo de gerenciamento](incidentes/processo.md) (definição, critérios, taxonomia, severidade, ciclo de vida, causa, ações, encerramento, reabertura, retroalimentação) · [modelo](incidentes/modelo.md) · [ações](incidentes/acoes.md) · decisão: [ADR-014](architecture/adr/ADR-014-incidentes-e-evidencias.md) · registro do Passo 13: [incident-management/](incident-management/01-requisitos-e-fontes.md).

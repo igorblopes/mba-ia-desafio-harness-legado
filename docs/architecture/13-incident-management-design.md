@@ -1,5 +1,7 @@
 # 13 — Arquitetura de Registro de Incidentes
 
+> **Implementado no Passo 13 com ajustes** ([ADR-014 §Implementação](adr/ADR-014-incidentes-e-evidencias.md#implementação-passo-13-2026-12-02)). Vigente: registro em [docs/incidentes.md](../incidentes.md), processo em [docs/incidentes/processo.md](../incidentes/processo.md). Este documento é o plano do Passo 3 (histórico); a frase "nenhum incidente é registrado nesta etapa" vale só para o Passo 3.
+
 > Requisitos: RG-06 (arquivo que registra **pelo menos três erros reais** de agentes), RG-07 (o que aconteceu, qual mudança no harness impede a repetição e **hash do commit** dessa mudança), RE-07 (README linka o registro), REC-07/REC-08, DP-08, Q-24, Q-25 ([requirements/06](../requirements/06-open-questions.md)). Decisão: [ADR-014](adr/ADR-014-incidentes-e-evidencias.md). Implementação: Passo 13.
 > **Nenhum incidente é registrado nesta etapa.** O registro nasce vazio e só recebe ocorrências reais.
 

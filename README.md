@@ -162,6 +162,14 @@ O `CLAUDE.md` original mandava rodar comandos que não existem (`npm run migrate
 
 Diagnóstico, decisões e o que mudou instrução por instrução: [`docs/context-engineering/`](docs/context-engineering/README.md) e [ADR-017](docs/architecture/adr/ADR-017-arquitetura-de-contexto-para-agentes.md). Depois de mudar as instruções, abra uma sessão nova do agente: a sessão aberta continua com a versão antiga.
 
+## Registro de incidentes
+
+**[docs/incidentes.md](docs/incidentes.md)** registra os erros reais dos agentes durante a construção do harness: o que aconteceu, qual mudança no harness (gate, hook, script, teste ou documento para agentes) impede a repetição e o hash do commit dessa mudança (`git show --stat <hash>`). Hoje são 10 incidentes, 8 com a prevenção já commitada; o INC-010 (hook versionado sem bit de execução) está aberto.
+
+- Detalhe de cada incidente (causa, proteções que falharam, evidência, validação): `docs/incidentes/INC-NNN.md`.
+- Ações corretivas e preventivas e seu estado: [docs/incidentes/acoes.md](docs/incidentes/acoes.md).
+- Como registrar e investigar um incidente novo, quando encerrar e como os aprendizados voltam para o `AGENTS.md`, os gates e os testes: [docs/incidentes/processo.md](docs/incidentes/processo.md) e o [modelo](docs/incidentes/modelo.md).
+
 ## Problemas comuns
 
 - **`ERRO [pré-requisitos]`**: a mensagem diz o que era esperado, o que foi encontrado e como resolver. Nada foi criado.

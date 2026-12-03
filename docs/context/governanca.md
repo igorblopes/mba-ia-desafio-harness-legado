@@ -115,8 +115,28 @@ Relato, proporcional à tarefa (uma linha por seção numa mudança simples):
 | Contrato do executor | [gates/02](../gates/02-gate-execution-contract.md), [gates/04](../gates/04-result-and-exit-code-policy.md) | — |
 | Erro recorrente de agente | Padrão ou antipadrão em [padroes.md](padroes.md), ou instrução no contexto da área; se o erro pode ser barrado por máquina, proposta de gate | — |
 | Limitação ou risco novo | [requirements/07](../requirements/07-risk-register.md) | — |
-| Incidente confirmado | Registro de incidentes (Passo 13) e a medida preventiva | — |
+| Incidente confirmado | [docs/incidentes.md](../incidentes.md) + registro em `docs/incidentes/`, ação em [acoes.md](../incidentes/acoes.md) e a fonte canônica afetada pela prevenção | Copiar o relatório do incidente para o `AGENTS.md` |
 
 Regras: (a) o detalhe fica na fonte canônica ([README §3](README.md#3-fontes-canônicas)); os outros só apontam; (b) instrução obsoleta é removida ou movida para o histórico com a data, nunca deixada "corrigida por cima"; (c) `AGENTS.md` ≤ 60 linhas (brief); o que não couber vai para `docs/context/`; (d) todo comando e caminho citado em `AGENTS.md` e `docs/context/` precisa existir: rode `node harness/validation/check-docs.mjs` (aponta caminho inexistente, script npm inexistente, link quebrado e o limite de linhas); (e) contradição encontrada entre documento e código: registre e trate o código como evidência do estado, não como certo por existir; (f) quem muda o código muda a documentação afetada no mesmo commit; (g) depois de mudar `AGENTS.md`, `CLAUDE.md` ou `docs/context/`, siga o procedimento de sessão nova (§7).
 
-Aprendizados: corrigir o código resolve a ocorrência; se o erro veio de contexto que faltou ou enganou, a correção inclui a instrução (contexto da área ou `padroes.md`); se veio de regra que não pegou, a proposta é evoluir o gate. O registro formal de incidentes é do Passo 13.
+Aprendizados: corrigir o código resolve a ocorrência; se o erro veio de contexto que faltou ou enganou, a correção inclui a instrução (contexto da área ou `padroes.md`); se veio de regra que não pegou, a proposta é evoluir o gate. O registro formal é o de §9.
+
+## 9. Incidentes
+
+Processo completo: [docs/incidentes/processo.md](../incidentes/processo.md). Registro: [docs/incidentes.md](../incidentes.md).
+
+| Situação | O que fazer |
+|---|---|
+| Gate, teste ou revisão pegou na hora um erro seu | Fluxo normal (§2). Não é incidente |
+| Violação plantada (kit, cenário negativo, `harness/violacoes/`, simulação) | Resultado do teste. Nunca é incidente |
+| Falha não planejada que mostra uma proteção falhando (gate aprovando o que devia barrar, teste aprovando sem testar), dado de cópia apagado, outra cópia afetada, instrução que levou ao erro, erro que já tinha sido tratado voltando | Incidente: siga os passos abaixo |
+
+1. **Pare o impacto** primeiro (ex.: refazer a seed desta cópia), sem tocar outra cópia.
+2. **Guarde a evidência** antes de corrigir: `git rev-parse HEAD`, `git status --short`, o comando exato, a pasta, o código de saída e só as linhas que mostram a falha. Nada de segredo, `.env` ou token.
+3. **Procure** no índice um incidente igual (atualize-o) ou parecido (ligue os dois).
+4. **Registre** copiando o [modelo](../incidentes/modelo.md) com o próximo `INC-NNN`; o que não sabe fica "desconhecido".
+5. **Investigue** causa e barreiras ([processo §9](../incidentes/processo.md#9-análise-de-causa-e-de-barreiras)): a pergunta é que condição deixou passar, não quem errou.
+6. **Corrija** dentro do escopo da tarefa. Mudança em gate, hook, teste do harness, configuração ou arquitetura é proposta como ação (`ACT-NNN`) e segue §4 (autonomia).
+7. **Proponha a prevenção** proporcional ([processo §10](../incidentes/processo.md#10-ações-mitigação-correção-e-prevenção)); instrução nova vai para a fonte canônica da área, não para o `AGENTS.md`, salvo regra geral.
+8. **Valide** e só então mude o estado; o hash do commit da prevenção entra no registro num commit seguinte. Instrução nova só vale depois de sessão nova (§7).
+9. **Relate** o incidente na seção Pendências do relato (§6).

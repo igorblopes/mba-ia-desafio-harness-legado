@@ -44,4 +44,8 @@ Contas da seed (públicas, só para desenvolvimento): `admin@balcao.dev` / `Admi
 4. Concluído é: gates com código 0, testes pertinentes rodados, `git status` só com o que você quis mudar e um relato do que rodou e do que ficou pendente ([docs/context/governanca.md](docs/context/governanca.md)).
 5. Pedido conflita com uma regra acima? Diga qual e pare antes de mudar o código.
 
+## Incidentes
+
+Falha não planejada que revelou defeito de gate, teste, instrução, isolamento ou operação (não a que um gate pegou na hora, nem violação plantada em teste): guarde a evidência (comando, revisão, saída), registre em `docs/incidentes.md` seguindo `docs/incidentes/processo.md`, corrija dentro do escopo e proponha a prevenção. Não encerre incidente sem evidência.
+
 Mudou este arquivo? Sessões e subagentes já abertos continuam com a versão antiga: abra uma sessão nova.

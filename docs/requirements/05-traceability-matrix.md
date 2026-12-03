@@ -442,3 +442,24 @@ O harness completo **não** está homologado: falta a conformidade (Passo 9) e a
 | GAP-016 (lockfile reescrito) | — | CTX-012 | `AGENTS.md`, operacao.md §4, AP-13 | ADR-007 | Subida recusa lock alterado | TRATADO (subida) + DOCUMENTADO |
 | R-81 / OC-P11-04 (`npx vitest` na raiz) | — | CTX-011 | operacao.md §3, api.md §4, AP-16 | operacao.md | — | TRATADO DOCUMENTALMENTE |
 | Incidentes (RG-06..08) | — | — | — | — | — | NÃO TRATADO (Passo 13) |
+
+## 14. Atualizações do Passo 13 (registro de incidentes)
+
+> 2026-12-02. Detalhe: [docs/incidentes.md](../incidentes.md), [incident-management/](../incident-management/01-requisitos-e-fontes.md). Seções anteriores preservadas. Registrar um incidente não atende requisito nenhum por si; o status abaixo é do requisito.
+
+Cadeia rastreável: ocorrência (`OC-P*`) → incidente (`INC-*`) → causa ([03 §1](../incident-management/03-analise-consolidada.md#1-causas)) → gap/risco → ação (`ACT-*`) → commit → validação → estado.
+
+| Requisito | Incidente | Causa | Ação | Evidência | Status |
+|---|---|---|---|---|---|
+| RG-06 (≥ 3 erros reais registrados) | INC-001..010 | — | — | `docs/incidentes.md` §3 (10 entradas; 9 retrospectivas a partir de `OC-P*`) | ATENDIDO (revisão do Igor pendente, Q-P13-01) |
+| RG-07 (o que aconteceu, mudança, hash) | INC-001..010 | — | — | `docs/incidentes.md` §4 | ATENDIDO para 8 entradas; INC-006 e INC-010 com hash pendente |
+| RG-08 (hash existe e mexe no harness) | INC-001..005, 007..009 | — | — | `git show --stat` de `d4a5205`, `282a4bf`, `9966cfd`, `7e65e4c` (EVD-P13-020) | ATENDIDO (4 commits distintos; depende de não reescrever a `main`, R-11) |
+| RE-07 (README com link) | — | — | — | README §Registro de incidentes | ATENDIDO |
+| Hook bloqueia commit (Fluxo 7, CA do hook) | **INC-010** | Modo `100644` no índice | ACT-017, ACT-018 | EVD-P13-010 | **NÃO ATENDIDO no HEAD `7e65e4c`** (era tido como atendido desde o P11) |
+| RF-17/RO-05 (isolamento de sessão) | INC-001 | Segredo comum | ACT-001, ACT-002 | ISO-012 | ATENDIDO |
+| G4 (rota sem Prisma) | INC-003 | `exclude` | ACT-005..007 | G4-ERR-002 | ATENDIDO |
+| Dica `npm ci` | INC-005 | `npm uninstall` | ACT-009, ACT-020 | `AGENTS.md` | DOCUMENTADO; comportamento no P14 |
+| Caixa-preta contra a cópia (Fluxo 4) | INC-008 | Vitest na raiz | ACT-013..015, ACT-019 | 51/51 (EVD-P11-142) | ATENDIDO; prevenção documental |
+| RG-05 (`CLAUDE.md` aponta e carrega) | INC-009 | Link sem import | ACT-016 | EVD-P12-020 | ATENDIDO |
+| Dica: sessão nova após mudar instruções | — | — | processo §14 | `AGENTS.md` (última linha), governanca.md §7 e §9 | DOCUMENTADO; comportamento no P14 |
+| Validação dos próprios testes do harness | INC-002, 004, 006 | Teste sem prova da condição; acoplamento ao texto | ACT-004, 008, 010, 011 | suítes | PARCIAL (ACT-011 pendente) |

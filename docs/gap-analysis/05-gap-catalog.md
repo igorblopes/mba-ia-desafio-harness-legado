@@ -92,3 +92,24 @@ Gaps documentais e de governança. Classificação do roteiro do Passo 12; nenhu
 | GAP-014, GAP-015 (`jobs/` e `domain/` sem regra) | Marcados como **convenção** em `arquitetura.md §3` | — | PARCIALMENTE TRATADO (documental; regra adiada) |
 | GAP-005 (G3 não barra `skip`/`todo`) | `gates.md` G3: não afrouxar teste | — | NÃO TRATADO no enforcement (Q-P10-02) |
 | GAP-025 (Windows/WSL) | Pré-requisitos em `operacao.md` | — | BLOQUEADO (Q-27, Q-41) |
+
+## Atualização do Passo 13 (2026-12-02)
+
+Relação com os incidentes ([incident-management/03 §5](../incident-management/03-analise-consolidada.md#5-relação-com-os-gaps-644)).
+
+| Gap | Incidente | Efeito | Status |
+|---|---|---|---|
+| GAP-013 (segredo literal) | INC-001 | Confirma como plausível; ACT-003 adiada | Adiado |
+| GAP-016 (lockfile) | INC-005 | Confirmado | Tratado (subida) + documentado |
+| GAP-018 (resumo por unidade) | INC-007 | Confirmado e corrigido (P11) | Tratado |
+| GAP-019 (testes acoplados ao texto) | INC-006 | **Reincidente** | Aberto (ACT-011) |
+| GAP-020 (instruções) | INC-009 | Confirmado e tratado | Tratado |
+| GAP-021 (hook) | INC-010 | Hook existe mas é ignorado no Linux/macOS | **Parcial** (volta a pendência obrigatória até ACT-017) |
+| GAP-027 (integridade das regras novas) | INC-003 | Origem confirmada | Tratado (P11) |
+
+Gaps novos:
+
+| ID | Categoria | Propriedade desprotegida | Evidência | Natureza | Impacto | Prob. recorrência | Severidade | Proteção atual | Tratamento | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GAP-028 | GOVERNANCE / OPERATIONAL | Hook versionado como executável (`100755`) | INC-010; EVD-P13-010 | CONF | Alto (Fluxo 7 eliminatório) | Alta (commits pelo Windows) | Alta | Aviso em `npm run up` | ACT-017 (corretiva) + ACT-018 (verificação que falha) | Aberto |
+| GAP-029 | TESTING / OPERATIONAL | Testes de integração só usam o banco de teste | INC-008; `api/test/integration/helpers.ts` | CONF | Médio (apaga dados da cópia) | Baixa-média | Média | Instrução (AP-16) | ACT-015 (Passo 17) | Aberto |

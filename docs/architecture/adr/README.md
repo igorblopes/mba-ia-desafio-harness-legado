@@ -18,7 +18,7 @@
 | [ADR-011](ADR-011-hook-pre-commit.md) | Hook de pre-commit | Proposto (2026-12-01) |
 | [ADR-012](ADR-012-validacao-dos-gates.md) | Validação dos gates (kit e bateria adversarial) | Proposto (2026-12-01) |
 | [ADR-013](ADR-013-governanca-e-documentacao-para-agentes.md) | Governança e documentação para agentes | Proposto (2026-12-01) |
-| [ADR-014](ADR-014-incidentes-e-evidencias.md) | Incidentes e evidências | Proposto (2026-12-01) |
+| [ADR-014](ADR-014-incidentes-e-evidencias.md) | Incidentes e evidências | Proposto (2026-12-01); implementado no Passo 13 com ajustes registrados no próprio ADR (detalhe em `docs/incidentes/`, severidade, ciclo de vida, `ACT-*`) |
 | [ADR-015](ADR-015-camadas-da-api-composicao-e-erros-de-dominio.md) | Camadas da API: raiz de composição, erros de domínio e configuração | Proposto (2026-12-02); implementado e validado no Passo 9 |
 
 Ciclo de vida: Proposto → Aceito (após validação registrada em `docs/evidence/`) → Substituído (por ADR novo que o referencia). Um ADR aceito não é editado; muda-se com um novo.

@@ -12,6 +12,7 @@
 | Copiar um jeito certo de implementar, ou saber o que já deu errado | [padroes.md](padroes.md) | [remediation/03](../remediation/03-root-cause-analysis.md) |
 | Subir, derrubar, diagnosticar o ambiente, portas, banco, várias cópias, dependências, lockfiles, Git, kit | [operacao.md](operacao.md) | [isolation/10](../isolation/10-isolation-summary.md), [infrastructure/06](../infrastructure/06-troubleshooting.md) |
 | Uma linha `G<n> <arquivo>` ou `B<n> <arquivo>`, um `ERROR`/código 2, ou mudar uma ferramenta de gate | [gates.md](gates.md) | `docs/specifications/gates/<ID>.md` (troque `<ID>` pela regra, ex.: [G4.md](../specifications/gates/G4.md)), [gates/02](../gates/02-gate-execution-contract.md), [gates/07](../gates/07-gate-extension-guide.md) |
+| Algo deu errado de um jeito que não devia (gate ou teste falso, dado apagado, instrução errada, erro repetido) | [governanca.md §9](governanca.md#9-incidentes) | [docs/incidentes.md](../incidentes.md), [incidentes/processo.md](../incidentes/processo.md) |
 | Decidir se pode fazer algo sozinho, como validar, quando parar, como relatar, subagentes, sessões novas, atualizar estas instruções | [governanca.md](governanca.md) | [architecture/12](../architecture/12-agent-governance-design.md) |
 | Mudar uma decisão de arquitetura ou do harness | [architecture/adr/README.md](../architecture/adr/README.md) | [requirements/02](../requirements/02-requirements-catalog.md) |
 | Saber o que o desafio exige | [`ENUNCIADO.md`](../../ENUNCIADO.md) (fonte de verdade) | [requirements/02](../requirements/02-requirements-catalog.md), [requirements/03](../requirements/03-mandatory-gates.md) |
@@ -47,7 +48,8 @@ Cada assunto tem um dono. Os outros documentos resumem e apontam para ele.
 | Fluxo do agente, autonomia, conclusão | [governanca.md](governanca.md) | `AGENTS.md` |
 | Padrões e antipadrões | [padroes.md](padroes.md) | contextos |
 | Riscos, questões em aberto, rastreabilidade | [requirements/07](../requirements/07-risk-register.md), [requirements/06](../requirements/06-open-questions.md), [requirements/05](../requirements/05-traceability-matrix.md) | — |
-| Ocorrências e aprendizados até o Passo 12 | [context-engineering/06](../context-engineering/06-instruction-change-log.md) (o registro de incidentes do brief vem no Passo 13) | — |
+| Incidentes, causas e ações | [docs/incidentes.md](../incidentes.md) e [incidentes/processo.md](../incidentes/processo.md) | [padroes.md](padroes.md) (antipadrões com a origem) |
+| Ocorrências e aprendizados até o Passo 12 (histórico) | [context-engineering/06](../context-engineering/06-instruction-change-log.md); classificação em [incident-management/02](../incident-management/02-inventario-de-ocorrencias.md) | — |
 
 ## 4. Como os agentes carregam este material
 

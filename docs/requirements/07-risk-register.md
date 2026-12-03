@@ -271,3 +271,25 @@ Riscos novos:
 | R-86 | Agente declarar conclusão sem rodar `npm run gates` integral ou os testes da área | 6.56 | Média | Médio | Média | Definition of Done no nível 0; relato com comandos; hook barra G1/G2/G4–G9/B1–B3 no commit | P14 | Aberto |
 | R-87 | Agente alterar configuração de gate para passar | 6.56 | Baixa | Alto | Média | Proibição no nível 0; `config-*` devolve `ERROR` em enfraquecimento conhecido; kit | P15 (adversarial) | Mitigado parcialmente |
 | R-88 | Agentes que não são o Claude Code (Codex, Cursor, Gemini CLI) não carregarem o `AGENTS.md` como esperado | Compatibilidade | Baixa | Médio | Baixa | `AGENTS.md` em texto comum, sem sintaxe específica | Não testado; fora do uso atual | Aberto |
+
+## Atualização do Passo 13 (2026-12-02)
+
+| ID | Estado anterior | Tratamento | Evidência | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|
+| R-11 (hashes inválidos) | Aberto | Hashes conferidos com `git show --stat` (4 commits, todos com arquivos de harness) | EVD-P13-020 | Reescrita futura da `main` | P18–P20 (não reescrever histórico) | Mitigado |
+| R-36 (menos de três incidentes reais) | Aberto | 10 incidentes reais a partir das ocorrências da época; 8 com hash | `docs/incidentes.md` | — | — | **Eliminado** |
+| R-80 (hook sem bit de execução) | Aberto | **Materializado** → INC-010 (SEV-1); reproduzido sobre `7e65e4c` | EVD-P13-010 | Fluxo 7 falha até ACT-017 | Igor (ACT-017); P17 (ACT-018) | **Materializado / aberto** |
+| R-81 (`npx vitest` na raiz) | Mitigado (documental) | INC-008; ACT-015 proposta (guarda técnica) | — | Só instrução | P14 (ACT-019); P17 (ACT-015) | Mitigado (documental) |
+| R-69 (testes acoplados a caminhos) | Aberto | INC-006 (reincidente) | — | Alta chance de nova quebra | P15/P17 (ACT-011) | Aberto |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-89 | Achado de um passo virar pendência sem dono e não ser aplicado (ex.: OC-P12-06 → `7e65e4c` sem a correção) | INC-007, INC-010 | Alto | Toda ação com entrega responsável e critério de aceite em `docs/incidentes/acoes.md`; relatório de cada passo lista as ações críticas | Depende de o backlog ser lido | Todos os passos | Aberto |
+| R-90 | Subnotificação: só entram ocorrências que o próprio agente percebeu e anotou | Passo 10 sem `OC-*`; Passos 1–4 sem convenção | Médio | Instrução no `AGENTS.md` §Incidentes e governanca.md §9; Passo 14 observa | Erros despercebidos não aparecem | P14 | Aberto |
+| R-91 | Incidente encerrado artificialmente (ex.: "passa nos gates hoje") | Processo §11 | Médio | RESOLVED exige hash; CLOSED exige prevenção validada ou risco aceito; prevenção só por instrução fica RESOLVED | Julgamento humano | Todos | Mitigado |
+| R-92 | Confundir teste negativo ou simulação com incidente real (inflar ou poluir o registro) | Processo §1 | Médio | Tabela de tipos; `SIM-*` só no registro do passo | — | Todos | Mitigado |
+| R-93 | Evidência exposta no fork público (segredo, caminho pessoal, conteúdo de sessão) | Processo §8 | Alto | Regras de sanitização; varredura feita neste passo ([incident-management/04](../incident-management/04-validacao-do-processo.md)) | Novos registros dependem da revisão | Todos | Mitigado |
+| R-94 | Burocracia: processo pesado demais faz o agente não registrar | Processo §4 | Médio | Profundidade por severidade; SEV-4 com 8 seções | — | P14 | Aberto |
+| R-95 | Evidências brutas fora do repositório se perdem (pacotes dos passos) | 01 §2 | Baixo | Registros citam documentos versionados e commits; logs são complemento | Logs antigos irrecuperáveis | — | Aceito |

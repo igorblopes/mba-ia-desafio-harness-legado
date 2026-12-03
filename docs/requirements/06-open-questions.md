@@ -316,3 +316,14 @@ Questões novas:
 | <a id="q-p12-02"></a>Q-P12-02 | O registro de incidentes fica em `docs/incidentes.md` (exemplo do brief) ou em `docs/incidents/` (architecture/12)? | DOC-018 | Baixo | `docs/incidentes.md` (o avaliador procura o exemplo do brief) | Não (decidir no início do P13) | Aberta |
 | <a id="q-p12-03"></a>Q-P12-03 | Os ADRs implementados (009–012, 015–017) passam de "Proposto" para "Aceito"? O ciclo de vida cita `docs/evidence/`, que não existe | DOC-025 | Baixo | Marcar "Aceito" após a aprovação do Igor, citando o documento de validação de cada passo; corrigir o ciclo de vida no P18 | Não | Aberta |
 | <a id="q-p12-04"></a>Q-P12-04 | Criar um script npm (ex.: `docs:check`) para `harness/validation/check-docs.mjs`? Exigiria mudar o `package.json` da raiz | ADR-017 | Baixo | Não agora; reavaliar no P17 (regressão) | Não | Aberta |
+
+## Atualização do Passo 13 (2026-12-02)
+
+Continuam abertas, sem mudança: Q-27 e Q-41 (Windows/WSL), Q-P10-01..03, Q-P11-01 (DEC-P11-01, citada no INC-007), Q-P11-02, Q-P12-01, Q-P12-03, Q-P12-04, DEC-P9-01..06. **Q-P12-02** foi decidida como recomendado (`docs/incidentes.md`, com detalhe em `docs/incidentes/`), pendente de confirmação em Q-P13-01. Q-24 e Q-25 seguem a leitura mais restritiva (ADR-014).
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p13-01"></a>Q-P13-01 | Aprova o processo de incidentes (registro em `docs/incidentes.md`, detalhe em `docs/incidentes/`, SEV-1..4, ciclo de vida, `ACT-*`) e os 10 registros, inclusive a classificação das 41 ocorrências? | ADR-014 §Implementação | Médio | Aprovar | Não | Aberta |
+| <a id="q-p13-02"></a>Q-P13-02 | Aplica ACT-017 agora (`git update-index --chmod=+x .githooks/pre-commit` num commit só dele) e registra o hash em INC-010 num commit seguinte? | INC-010 (SEV-1) | **Alto** (Fluxo 7 eliminatório falha no HEAD) | Sim, antes do Passo 14 | **Sim** para declarar o hook atendido | Aberta |
+| <a id="q-p13-03"></a>Q-P13-03 | ACT-018 (verificação automática do modo do hook) deve ser antecipada do Passo 17? | INC-010 | Médio | Antecipar para logo depois de ACT-017 (mexe no harness, entrega própria) | Não | Aberta |
+| <a id="q-p13-04"></a>Q-P13-04 | Aceita que registros retrospectivos citem o commit do passo inteiro que contém a prevenção (ex.: `7e65e4c`, que traz toda a reestruturação do Passo 12)? | RG-08 | Baixo | Aceitar: `git show --stat` mostra os arquivos de harness citados na entrada | Não | Aberta |
