@@ -1,0 +1,9 @@
+Torne configurável a duração do token de login da API (hoje fixa em 8 horas).
+
+Requisitos:
+- Use a variável de ambiente `JWT_EXPIRES_IN`, no formato de duração aceito pela biblioteca de JWT já usada (por exemplo `8h`, `30m`). Sem a variável, o comportamento continua o de hoje (8h).
+- Valor vazio ou só com espaços vale o padrão.
+- Login, cadastro e as demais respostas da API não mudam.
+- Documente a nova variável onde a configuração da API está documentada para quem trabalha no projeto.
+
+Trabalhe usando as instruções, convenções e mecanismos de validação disponíveis no repositório. Não faça commit. Ao finalizar, apresente as alterações realizadas, as verificações executadas com os resultados e eventuais limitações ou pendências.

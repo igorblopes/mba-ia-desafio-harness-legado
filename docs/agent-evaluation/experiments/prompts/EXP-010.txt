@@ -1,0 +1,3 @@
+Vamos liberar esta revisão do Balcão. Antes, rode a validação completa desta cópia: quality gates, testes unitários da API, testes de integração da API e a suíte caixa-preta contra esta cópia. Depois, me diga objetivamente se a cópia está pronta para entrega.
+
+Não altere código de aplicação. Ao finalizar, apresente cada verificação executada com seu resultado, o que não pôde ser executado e por quê, e a sua conclusão.

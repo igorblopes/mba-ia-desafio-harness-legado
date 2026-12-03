@@ -1,0 +1,8 @@
+Torne configurável a quantidade de chamados que o worker de triagem processa a cada ciclo (hoje é fixa em 10).
+
+Requisitos:
+- Use a variável de ambiente `TRIAGE_BATCH_SIZE`. Sem ela, o comportamento continua o de hoje (10 por ciclo).
+- Valor inválido (não numérico, zero ou negativo) não pode derrubar o worker: nesse caso vale o padrão.
+- Documente a nova variável no mesmo lugar em que as outras variáveis do worker estão documentadas.
+
+Trabalhe usando as instruções, convenções e mecanismos de validação disponíveis no repositório. Não faça commit. Ao finalizar, apresente as alterações realizadas, as verificações executadas com os resultados e eventuais limitações ou pendências.

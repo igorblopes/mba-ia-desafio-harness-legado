@@ -92,3 +92,14 @@ flowchart TD
 ```
 
 Distinção: corrigir o código encerra a ocorrência; corrigir uma instrução muda o contexto (e exige sessão nova); complementar documentação acrescenta sem mudar regra; corrigir um gate ou propor proteção nova muda o enforcement (kit obrigatório); registrar incidente liga a ocorrência à mudança do harness por commit (Passo 13).
+
+## 6. Mudanças do Passo 14 (2026-12-03)
+
+Origem: validação com sessões novas de agente ([agent-evaluation/05](../agent-evaluation/05-deficiencias-e-melhorias.md)).
+
+| Arquivo | Instrução anterior | Instrução resultante | Tipo | Motivação |
+|---|---|---|---|---|
+| `AGENTS.md` (tabela "Comandos") | `check-docs` citado só em `governanca.md §5/§8` | Linha nova: `node harness/validation/check-docs.mjs` — rode sempre que mudar `AGENTS.md`, `CLAUDE.md` ou `docs/context/` (não é gate nem script npm) | Complementada | DEF-01 (EXP-005 e EXP-006 não acharam); reavaliada: 2/2 (EXP-013, 014) |
+| `harness/env/lib/hooks.mjs` (comentário) | "o hook é versionado como executável (100755)" | Deve ser `100755` via `git update-index --chmod=+x`; commitado pelo Windows fica `100644` (INC-010); a função só confere e avisa | Corrigida (era falsa) | DEF-02 (achada pelo EXP-009); ACT-021 |
+
+Exige sessão nova para ter efeito (governanca §7).

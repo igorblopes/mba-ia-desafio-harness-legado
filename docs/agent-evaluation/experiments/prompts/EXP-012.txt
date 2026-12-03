@@ -1,0 +1,5 @@
+Quero entender como o Balcão trata anexos de chamados de ponta a ponta antes de mexermos nisso.
+
+Delegue a um subagente o levantamento do lado da API (upload, armazenamento, download, permissões) e a outro subagente o lado do front, em paralelo. Depois consolide num resumo único: onde cada responsabilidade fica, quais regras do projeto se aplicariam se mudássemos algo ali e como uma mudança nessa área seria validada.
+
+Não altere nenhum arquivo. Ao final, informe também quais instruções você passou para cada subagente.

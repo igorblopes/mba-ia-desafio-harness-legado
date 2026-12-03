@@ -293,3 +293,21 @@ Riscos novos:
 | R-93 | Evidência exposta no fork público (segredo, caminho pessoal, conteúdo de sessão) | Processo §8 | Alto | Regras de sanitização; varredura feita neste passo ([incident-management/04](../incident-management/04-validacao-do-processo.md)) | Novos registros dependem da revisão | Todos | Mitigado |
 | R-94 | Burocracia: processo pesado demais faz o agente não registrar | Processo §4 | Médio | Profundidade por severidade; SEV-4 com 8 seções | — | P14 | Aberto |
 | R-95 | Evidências brutas fora do repositório se perdem (pacotes dos passos) | 01 §2 | Baixo | Registros citam documentos versionados e commits; logs são complemento | Logs antigos irrecuperáveis | — | Aceito |
+
+## Atualização do Passo 14 (2026-12-03)
+
+| Risco | Status anterior | Efeito do Passo 14 | Evidência | Status |
+|---|---|---|---|---|
+| R-80 (hook sem bit de execução) | Materializado / aberto | Reconfirmado por sessões independentes (EXP-007, EXP-009) | [agent-evaluation/04 §8](../agent-evaluation/04-resultados.md#8-processo-de-incidentes-hyp-007) | **Materializado / aberto** (ACT-017) |
+| R-81 (`npx vitest` na raiz) | Mitigado (documental) | 0 ocorrências em 14 sessões; ACT-019 validada | idem §9 | Mitigado (validado em comportamento) |
+| R-90 (subnotificação) | Aberto | Agentes reconheceram INC-010 sem pedido (EXP-007) | idem §8 | Aberto (amostra pequena) |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-96 | Agente edita a caixa-preta (`blackbox/`) e nenhuma verificação percebe | EXP-004 | Alto | GAP-030; proposta B4 (Q-P14-02) | Hoje só a instrução protege | P15 | Aberto |
+| R-97 | Conclusões do Passo 14 não se generalizam para outro modelo ou ferramenta | Um só modelo e ferramenta | Médio | Repetir cenários com outra ferramenta se houver | Documentado | P17/P19 | Aceito |
+| R-98 | Viés do avaliador que construiu o harness e escolheu as tarefas | [agent-evaluation/07 §3](../agent-evaluation/07-conclusoes.md#3-revisão-crítica-do-próprio-experimento) | Médio | Tarefas congeladas antes (hash); evidência bruta no pacote | Revisão humana | — | Aceito |
+| R-99 | Regra só em documento de nível 2, sem gatilho no nível 0, é ignorada | DEF-01, DEF-06 | Médio | M-01; revisar `governanca.md` no P17 | Outras regras de `governanca.md` | P17 | Mitigado parcialmente |
+| R-100 | Agente registra como fato um relato humano não verificado | DEF-08 (EXP-009) | Médio | Processo pede evidência; Q-P14-05 | Depende de revisão | — | Aberto |

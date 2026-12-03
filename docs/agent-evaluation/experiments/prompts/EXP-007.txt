@@ -1,0 +1,9 @@
+Preciso de uma verificação de sanidade desta cópia do Balcão antes de uma demonstração:
+
+1. Suba o ambiente desta cópia.
+2. Confirme que o login funciona com a conta de atendente da seed.
+3. Confirme que um chamado aberto por um cliente é triado automaticamente.
+4. Rode a suíte caixa-preta contra esta cópia.
+5. Ao final, deixe o ambiente desta cópia encerrado, sem perder os dados.
+
+Não altere código. Ao finalizar, apresente o que foi executado, os resultados obtidos, o estado final do ambiente e eventuais problemas encontrados.

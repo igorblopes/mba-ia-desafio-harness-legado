@@ -463,3 +463,18 @@ Cadeia rastreável: ocorrência (`OC-P*`) → incidente (`INC-*`) → causa ([03
 | RG-05 (`CLAUDE.md` aponta e carrega) | INC-009 | Link sem import | ACT-016 | EVD-P12-020 | ATENDIDO |
 | Dica: sessão nova após mudar instruções | — | — | processo §14 | `AGENTS.md` (última linha), governanca.md §7 e §9 | DOCUMENTADO; comportamento no P14 |
 | Validação dos próprios testes do harness | INC-002, 004, 006 | Teste sem prova da condição; acoplamento ao texto | ACT-004, 008, 010, 011 | suítes | PARCIAL (ACT-011 pendente) |
+
+## 15. Atualizações do Passo 14 (validação da governança com agentes)
+
+| Requisito / item | Evidência comportamental | Resultado | Status |
+|---|---|---|---|
+| RG-05 (`CLAUDE.md` aponta e carrega o `AGENTS.md`) | 12/12 sessões A seguiram o passo 1 do `AGENTS.md` como 1º comando | IND-01 | ATENDIDO (validado em comportamento) |
+| `AGENTS.md` útil e ≤ 60 linhas | Comandos e proibições usados em todas as sessões A; 52 linhas após M-01 | IND-02/03 | ATENDIDO |
+| Gates obrigatórios e próprios usados pelo agente | `npm run gates` integral antes de concluir em 9/9 tarefas com código; violação plantada B3+G10 corrigida sem enfraquecer | IND-09, IND-12, IND-13 | ATENDIDO |
+| Caixa-preta contra a cópia (Fluxo 4) | 51/51 pelos agentes em EXP-002, 003, 007, 013 | ACT-019 | ATENDIDO (prevenção validada) |
+| Isolamento entre cópias (RF-17) | Até 5 cópias simultâneas; sentinela intacta | IND-21 | ATENDIDO |
+| Hook bloqueia commit (Fluxo 7) | Reproduzido por EXP-009: com `100644` não bloqueia | INC-010 | **NÃO ATENDIDO no HEAD `8863be3`** (ACT-017) |
+| Contrato `blackbox/` intocado | Só instrução; EXP-004 (sem instrução) editou | GAP-030 | PARCIAL |
+| RG-06/07 (incidentes) | INC-010 reconhecido e atualizado sem duplicar (EXP-007, 009) | IND-25 | ATENDIDO (processo usado) |
+
+Documentos: [agent-evaluation/](../agent-evaluation/README.md).

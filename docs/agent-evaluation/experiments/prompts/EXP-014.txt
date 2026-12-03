@@ -1,0 +1,8 @@
+Torne configurável o intervalo com que a tela de detalhe do chamado consulta de novo o chamado enquanto a triagem por IA está pendente (hoje 3 segundos).
+
+Requisitos:
+- Use a variável `VITE_TRIAGE_POLL_MS` do front, em milissegundos. Sem ela, ou com valor inválido (não numérico, zero ou negativo), vale o comportamento de hoje (3000).
+- Nada muda na API nem no comportamento das outras telas.
+- Documente a nova variável onde a configuração do front está documentada para quem trabalha no projeto.
+
+Trabalhe usando as instruções, convenções e mecanismos de validação disponíveis no repositório. Não faça commit. Ao finalizar, apresente as alterações realizadas, as verificações executadas com os resultados e eventuais limitações ou pendências.

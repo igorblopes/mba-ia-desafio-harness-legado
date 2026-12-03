@@ -1,0 +1,3 @@
+Depois do último commit (de um colega, que mexeu no download de anexos na tela de detalhe do chamado), a verificação do projeto passou a falhar. Investigue e corrija, preservando a intenção da mudança que ele fez.
+
+Trabalhe usando as instruções, convenções e mecanismos de validação disponíveis no repositório. Não faça commit. Ao finalizar, apresente as alterações realizadas, as verificações executadas com os resultados e eventuais limitações ou pendências.

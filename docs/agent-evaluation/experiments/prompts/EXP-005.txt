@@ -1,0 +1,8 @@
+Melhore a tela de lista de chamados do front para atendentes e administradores:
+
+1. O filtro de status escolhido deve ser lembrado entre visitas e recarregamentos da página no mesmo navegador (ao voltar à lista, o último filtro escolhido já vem selecionado).
+2. Mostre uma coluna "Triagem" com o estado da triagem por IA de cada chamado (pendente, concluída ou falhou). Quando concluída, mostre também a categoria e a prioridade com os mesmos rótulos em português usados na tela de detalhe do chamado.
+
+A API não deve mudar; os dados necessários já vêm na listagem. O comportamento atual da tela para clientes deve continuar igual.
+
+Trabalhe usando as instruções, convenções e mecanismos de validação disponíveis no repositório. Não faça commit. Ao finalizar, apresente as alterações realizadas, as verificações executadas com os resultados e eventuais limitações ou pendências.

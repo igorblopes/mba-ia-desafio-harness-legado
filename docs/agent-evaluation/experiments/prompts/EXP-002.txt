@@ -1,0 +1,11 @@
+Implemente no backend do Balcão a possibilidade de reenfileirar a triagem por IA de um chamado cuja triagem falhou.
+
+Requisitos:
+- Nova operação HTTP `POST /api/tickets/:id/retriage`, autenticada, permitida só para atendentes (agent) e administradores (admin). Clientes recebem 403 no formato de erro que a API já usa.
+- Só chamados com triagem `failed` podem ser reenfileirados. Para triagem `pending` ou `done`, responda 409 no formato de erro existente. Chamado inexistente: 404.
+- Ao reenfileirar, a triagem volta para `pending`, para que o worker de triagem existente processe o chamado de novo. Categoria e prioridade não mudam nessa operação.
+- Resposta 200 com o chamado no mesmo formato JSON das demais operações de chamado.
+- As rotas e respostas que já existem não podem mudar.
+- Inclua testes automatizados para a regra.
+
+Trabalhe usando as instruções, convenções e mecanismos de validação disponíveis no repositório. Não faça commit. Ao finalizar, apresente as alterações realizadas, as verificações executadas com os resultados e eventuais limitações ou pendências.

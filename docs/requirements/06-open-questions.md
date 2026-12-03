@@ -327,3 +327,16 @@ Continuam abertas, sem mudança: Q-27 e Q-41 (Windows/WSL), Q-P10-01..03, Q-P11-
 | <a id="q-p13-02"></a>Q-P13-02 | Aplica ACT-017 agora (`git update-index --chmod=+x .githooks/pre-commit` num commit só dele) e registra o hash em INC-010 num commit seguinte? | INC-010 (SEV-1) | **Alto** (Fluxo 7 eliminatório falha no HEAD) | Sim, antes do Passo 14 | **Sim** para declarar o hook atendido | Aberta |
 | <a id="q-p13-03"></a>Q-P13-03 | ACT-018 (verificação automática do modo do hook) deve ser antecipada do Passo 17? | INC-010 | Médio | Antecipar para logo depois de ACT-017 (mexe no harness, entrega própria) | Não | Aberta |
 | <a id="q-p13-04"></a>Q-P13-04 | Aceita que registros retrospectivos citem o commit do passo inteiro que contém a prevenção (ex.: `7e65e4c`, que traz toda a reestruturação do Passo 12)? | RG-08 | Baixo | Aceitar: `git show --stat` mostra os arquivos de harness citados na entrada | Não | Aberta |
+
+## Atualização do Passo 14 (2026-12-03)
+
+Continuam abertas, sem mudança: Q-27 e Q-41, Q-P10-01..03, Q-P11-01, Q-P11-02, Q-P12-01, Q-P12-03, Q-P13-01, Q-P13-03, Q-P13-04, DEC-P9-01..06. **Q-P13-02** (ACT-017) continua aberta: o hook está `100644` em `8863be3`. **Q-P12-04** (script npm para o `check-docs`): o Passo 14 confirmou que os agentes procuram um script npm; a linha no `AGENTS.md` (M-01) resolveu nas sessões reavaliadas, então a recomendação continua "não agora".
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p14-01"></a>Q-P14-01 | Aprova as duas melhorias do Passo 14 (M-01: linha do `check-docs` no `AGENTS.md`; M-02: comentário de `hooks.mjs`)? | agent-evaluation/05 §3 | Baixo | Aprovar | Não | Aberta |
+| <a id="q-p14-02"></a>Q-P14-02 | Proteger `blackbox/` com verificação de integridade (gate próprio B4 ou conferência no `npm run gates`), com ADR, no Passo 15? | GAP-030, EXP-004 | Médio | Sim, no P15, com cenários negativos | Não | Aberta |
+| <a id="q-p14-03"></a>Q-P14-03 | Acrescentar uma rota pedida explicitamente conta como "mudança de contrato público" (`governanca.md §4`) e conflita com "Fora de escopo: features novas" do `ENUNCIADO.md`? | DEF-04, EXP-001 | Baixo | Não conta, se pedida; escrever isso em `governanca.md §4` | Não | Aberta |
+| <a id="q-p14-04"></a>Q-P14-04 | Atualizar `specifications/gates/B3.md §0` (descreve o 401 como era antes) ou marcar a seção como retrato histórico? | DEF-05, EXP-008 | Baixo | Marcar como histórico no P18 | Não | Aberta |
+| <a id="q-p14-05"></a>Q-P14-05 | Acrescentar ao processo de incidentes que relato humano não verificado entra como "relato", não como fato? | DEF-08, R-100 | Baixo | Sim, uma frase em `processo.md §8` | Não | Aberta |
+| <a id="q-p14-06"></a>Q-P14-06 | Commitar `docs/agent-evaluation/` junto com as melhorias, ou só as melhorias? | Passo 14 | Baixo | Commitar tudo (é a evidência pedida pelo brief) | Não | Aberta |

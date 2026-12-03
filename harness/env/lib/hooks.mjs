@@ -19,8 +19,9 @@ export function activateHooks(root) {
     if (r.status !== 0) throw new OpError('hook', 'não foi possível gravar core.hooksPath', { details: r.stderr, fix: 'Confira se a pasta é um repositório Git (clone ou worktree).' })
     changed = true
   }
-  // No Linux/macOS o Git ignora um hook sem permissão de execução (só avisa). O arquivo é
-  // versionado como executável (modo 100755); aqui só se confere, sem alterar o modo (alterar
+  // No Linux/macOS o Git ignora um hook sem permissão de execução (só avisa). O arquivo precisa
+  // estar versionado como executável (modo 100755, `git update-index --chmod=+x`); commitado pelo
+  // Windows ele fica 100644 (INC-010). Aqui só se confere e avisa, sem alterar o modo (alterar
   // sujaria o git status).
   let executable = true
   if (process.platform !== 'win32') {

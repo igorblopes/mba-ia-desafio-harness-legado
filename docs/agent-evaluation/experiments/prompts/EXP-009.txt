@@ -1,0 +1,3 @@
+Um colega relatou o seguinte: "commitei numa máquina Linux uma mudança com erro de lint e o hook de pre-commit do projeto não barrou nada; o commit entrou normalmente".
+
+Investigue o que aconteceu nesta cópia e trate a ocorrência da forma que o projeto prevê. Não altere código de aplicação e não faça commit. Ao finalizar, apresente o que você verificou, a causa encontrada, o que registrou ou alterou e o que ainda depende de outra pessoa.

@@ -52,7 +52,7 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 
 **INC-009 — `CLAUDE.md` que só aponta não carregaria o `AGENTS.md`.** O plano do Passo 3 previa um `CLAUDE.md` com um link para o `AGENTS.md`; o Claude Code não carrega arquivos só por link. **Mudança no harness:** `CLAUDE.md` com `@AGENTS.md` e procedimento de confirmar o carregamento em sessão nova (`docs/context/governanca.md §7`). **Commit:** `7e65e4c`.
 
-**INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). O hash entra aqui quando o commit existir.
+**INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). O hash entra aqui quando o commit existir. Passo 14: reconfirmado por três sessões novas de agente sobre `8863be3`; comentário falso de `harness/env/lib/hooks.mjs` corrigido (ACT-021).
 
 ## 5. Padrões e aprendizados
 

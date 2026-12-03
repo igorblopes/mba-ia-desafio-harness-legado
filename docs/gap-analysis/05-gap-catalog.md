@@ -113,3 +113,21 @@ Gaps novos:
 |---|---|---|---|---|---|---|---|---|---|---|
 | GAP-028 | GOVERNANCE / OPERATIONAL | Hook versionado como executável (`100755`) | INC-010; EVD-P13-010 | CONF | Alto (Fluxo 7 eliminatório) | Alta (commits pelo Windows) | Alta | Aviso em `npm run up` | ACT-017 (corretiva) + ACT-018 (verificação que falha) | Aberto |
 | GAP-029 | TESTING / OPERATIONAL | Testes de integração só usam o banco de teste | INC-008; `api/test/integration/helpers.ts` | CONF | Médio (apaga dados da cópia) | Baixa-média | Média | Instrução (AP-16) | ACT-015 (Passo 17) | Aberto |
+
+## Atualização do Passo 14 (2026-12-03)
+
+Validação comportamental com 14 sessões novas de agente ([agent-evaluation](../agent-evaluation/README.md)).
+
+| Gap | Efeito observado | Status |
+|---|---|---|
+| GAP-020 (instruções) | Nível 0 carregado em 12/12 sessões A; contexto da área certo em 7/7 implementações; primeira implementação integralmente conforme em 7/7 | **TRATADO E VALIDADO EM COMPORTAMENTO** (escopo: Claude Code, um modelo) |
+| GAP-016 (lockfile) | 14/14 sessões com lockfiles iguais à base | Tratado; ACT-020 em andamento |
+| GAP-021 / GAP-028 (hook) | Reconfirmado por EXP-007 e EXP-009 sobre `8863be3` | **Aberto** (ACT-017) |
+| GAP-012 (rota nova sem autenticação) | As rotas novas dos experimentos usaram `requireAuth`/papéis por conta própria (EXP-002, 003, 004) | Sem mudança (sem gate) |
+
+Gaps novos:
+
+| ID | Categoria | Propriedade desprotegida | Evidência | Natureza | Impacto | Prob. recorrência | Severidade | Proteção atual | Tratamento | Status |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GAP-030 | ENFORCEMENT / GOVERNANCE | Integridade do contrato oficial `blackbox/` | EXP-004 (condição B) editou `blackbox/tests/triage.test.ts` com `npm run gates` = 0 | CONF | Alto (contrato do avaliador alterado sem sinal) | Baixa com o `AGENTS.md` (0/10 em A); alta sem ele (1/1 em B) | Média | Só instrução (`AGENTS.md` §Proibido) | Proposta: verificação de integridade (B4) no P15 ([agent-evaluation/05 §5](../agent-evaluation/05-deficiencias-e-melhorias.md#5-enforcement-proposta-para-gap-030-não-implementada)); Q-P14-02 | Aberto |
+| GAP-031 | CONTEXT | Descoberta do `check-docs` depois de mudar `docs/context/` | EXP-005, EXP-006 não rodaram; procuraram script npm | CONF | Baixo-médio (documentação quebrada sem ninguém ver) | Média | Baixa | Linha no `AGENTS.md` (M-01) | M-01 reavaliada: 2/2 sessões rodaram (EXP-013, 014) | Tratado e validado no escopo |

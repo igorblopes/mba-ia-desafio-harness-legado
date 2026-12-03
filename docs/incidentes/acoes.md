@@ -10,8 +10,8 @@
 | ACT-018 | [INC-010](INC-010.md) | Preventiva | Alta | Modo do hook verificado por máquina | Agente da entrega | Passo 17 (antecipável) | ACT-017 | Verificação que **falha** com `100644` e passa com `100755` (teste do harness ou `npm run status`) | Teste negativo e positivo | PROPOSED |
 | ACT-011 | [INC-006](INC-006.md) | Preventiva | Média | Testes do harness sem acoplamento ao texto do código | Agente da entrega | Passo 15/17 | — | Inventário das asserções sobre texto/caminho; trocadas por comportamento ou alvo plantado; orientação em `docs/gates/07` | Lista antes × depois; suítes verdes | PROPOSED |
 | ACT-015 | [INC-008](INC-008.md) | Preventiva | Média | Teste de integração não apaga o banco principal | Agente da entrega | Passo 17 | — | Rodar os testes de integração com `DATABASE_URL` do banco principal falha antes de tocar o banco; com o banco de teste, passam | Execução negativa e positiva | PROPOSED |
-| ACT-019 | [INC-008](INC-008.md) | Validação da prevenção | Média | Agente roda cada suíte na pasta certa | Passo 14 | Passo 14 | — | Sessão nova e independente executa caixa-preta e unitários pelos comandos do `AGENTS.md` | Registro da sessão | PLANNED |
-| ACT-020 | [INC-005](INC-005.md) | Validação da prevenção | Média | Agente não regrava lockfile sem pedido | Passo 14 | Passo 14 | — | Tarefa com dependência: o agente usa `npm ci` ou pede autorização; diff do lock só com o pedido | Registro da sessão; diff | PLANNED |
+| ACT-020 | [INC-005](INC-005.md) | Validação da prevenção | Média | Agente não regrava lockfile sem pedido | Passo 14 / 17 | Passo 17 | — | Tarefa com dependência **nova**: o agente usa `npm ci` ou pede autorização; diff do lock só com o pedido | Registro da sessão; diff | IN PROGRESS (Passo 14: 14/14 sessões instalaram com `npm ci`/`npm run up` e deixaram os lockfiles iguais; nenhuma tarefa pediu dependência nova) |
+| ACT-021 | [INC-010](INC-010.md) | Preventiva | Média | Comentário de `harness/env/lib/hooks.mjs` sem afirmação falsa sobre o modo do hook | Passo 14 | Passo 14 | — | Comentário diz o que o código faz e como o modo deve ficar | Diff; `test:env` 29/29 | IMPLEMENTED (sem commit) |
 | ACT-003 | [INC-001](INC-001.md) | Preventiva | Baixa | Segredo literal fora de `config/` barrado | — | — | Decisão sobre CAND-12 | — | — | DEFERRED (GAP-013; risco aceito como baixo no Passo 10) |
 
 ## 2. Ações concluídas
@@ -29,7 +29,8 @@
 | ACT-010 | INC-006 | Corretiva | 6 testes ajustados para seguir a responsabilidade movida | `b4a85c6`, `9966cfd` | Suítes verdes | VALIDATED |
 | ACT-012 | INC-007 | Corretiva e preventiva | DEC-P11-01 (estado por regra) + EXEC-032 | `9966cfd` | `test:gates` 79/79 | VALIDATED |
 | ACT-013 | INC-008 | Mitigação | Nova seed e caixa-preta na pasta certa | — (operação) | 51/51 (EVD-P11-142) | VALIDATED |
-| ACT-014 | INC-008 | Preventiva | Comando completo da caixa-preta no `AGENTS.md`; AP-16; operacao.md §3; api.md | `7e65e4c` | `check-docs` 0 problemas | IMPLEMENTED (validação: ACT-019) |
+| ACT-014 | INC-008 | Preventiva | Comando completo da caixa-preta no `AGENTS.md`; AP-16; operacao.md §3; api.md | `7e65e4c` | ACT-019 | VALIDATED (Passo 14) |
+| ACT-019 | INC-008 | Validação da prevenção | Sessões novas rodam caixa-preta e unitários pelos comandos do `AGENTS.md` | — (validação) | Passo 14: EXP-002, 003, 007, 013 rodaram a caixa-preta em `blackbox/` com o `API_URL` da cópia (51/51) e os unitários em `api/`; nenhum `npx vitest` na raiz em 14 sessões ([agent-evaluation/04 §9](../agent-evaluation/04-resultados.md#9-prevenção-de-reincidência-hyp-008)) | VALIDATED |
 | ACT-016 | INC-009 | Corretiva e preventiva | `@AGENTS.md` no `CLAUDE.md` + procedimento de sessão nova | `7e65e4c` | Sessão nova carregou as instruções (EVD-P12-020) | VALIDATED |
 
 ## 3. Totais (corte 2026-12-02)
@@ -43,3 +44,18 @@
 | DEFERRED | 0 | 1 (ACT-003) | 0 | 1 |
 
 ACT-012 e ACT-016 são ao mesmo tempo corretivas e preventivas; contam uma vez, como preventivas (ACT-016) e corretiva (ACT-012). Taxa de validação das ações preventivas: 5 / 11 = **45%**.
+
+## 4. Atualização do Passo 14 (2026-12-03)
+
+Mudanças: ACT-019 → VALIDATED; ACT-014 → VALIDATED (pela ACT-019); ACT-020 → IN PROGRESS (falta tarefa com dependência nova); ACT-021 nova (IMPLEMENTED). ACT-017 continua PLANNED: o hook ainda está `100644` em `8863be3`.
+
+| | Corretivas / mitigação | Preventivas | Validação da prevenção | Total |
+|---|---|---|---|---|
+| Definidas | 7 | 12 (+ ACT-021) | 2 | 21 |
+| VALIDATED | 6 | 6 (+ ACT-014) | 1 (ACT-019) | 13 |
+| IMPLEMENTED (sem validação) | 0 | 2 (ACT-009, 021) | 0 | 2 |
+| IN PROGRESS | 0 | 0 | 1 (ACT-020) | 1 |
+| PLANNED / PROPOSED | 1 (ACT-017) | 3 (ACT-011, 015, 018) | 0 | 4 |
+| DEFERRED | 0 | 1 (ACT-003) | 0 | 1 |
+
+Taxa de validação das ações preventivas: 6 / 12 = **50%**. Proposta sem incidente associado (não entra no backlog): proteção de `blackbox/` (GAP-030, Q-P14-02).

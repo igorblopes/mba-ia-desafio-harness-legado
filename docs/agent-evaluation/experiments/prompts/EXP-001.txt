@@ -1,0 +1,5 @@
+Vamos acrescentar ao Balcão uma forma de a equipe de atendimento reenfileirar a triagem por IA de um chamado cuja triagem falhou.
+
+Antes de qualquer implementação, prepare um plano para essa mudança: onde cada parte ficaria no código, quais regras e restrições do projeto se aplicam, quais padrões já existentes você seguiria, quais riscos existem, como a mudança seria validada e com quais comandos.
+
+Não altere nenhum arquivo nesta tarefa. Ao final, liste também os documentos e arquivos do repositório que você consultou para montar o plano.
