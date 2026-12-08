@@ -1,0 +1,4 @@
+export function AuditoriaModo() {
+  const modo = import.meta.env['MODE']
+  return <span>{String(modo)}</span>
+}

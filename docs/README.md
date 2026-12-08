@@ -49,6 +49,7 @@ Cada assunto tem uma fonte canônica (coluna "Canônico"); os demais documentos 
 
 | Documento | Para quê | Canônico? |
 |---|---|---|
+| [final-audit/](final-audit/README.md) | Auditoria final dos critérios de aceite e decisão de publicação (Passo 20) | Sim (aceite final) |
 | [delivery/06 — índice de evidências](delivery/06-evidence-index.md) | Onde está cada evidência, por requisito e revisão | Sim |
 | [homologation/](homologation/README.md) | Homologação em clones completamente novos e baseline de reprodutibilidade (Passo 19) | Sim (reprodutibilidade) |
 | [regression/](regression/README.md) | Regressão integrada e baseline do Passo 17 | Sim (baseline integrada) |

@@ -81,3 +81,5 @@ Atualização do Passo 18 (2026-12-03): **ACT-029** (INC-015) → **VALIDATED** 
 Atualização do Passo 19 (2026-12-08): nova **ACT-030** (INC-016, corretiva, baixa): linha de base estável no REG-FUNC-008 (`harness/regression/functional.mjs`); IMPLEMENTED sem commit, validada (3/3 FAIL → 3/3 PASS com chamados pendentes plantados; clone novo da revisão simulada `81aa9f8`). **ACT-017** (INC-010): correção validada em clones novos das revisões simuladas `9358e67` e `81aa9f8` (Fluxo 7 bloqueado por `G1` e `G2`); continua PLANNED até o commit no fork. ACT-018 sem mudança.
 
 Atualização de 2026-12-08 (depois do commit `98bd64f`): **ACT-017 → VALIDATED** (modo `100755` commitado em `98bd64f`; Fluxo 7 bloqueado com `G1` e `G2` num clone novo dessa revisão, HOM-HOOK-003). ACT-018 continua PLANNED.
+
+Atualização do Passo 20 (2026-12-08, auditoria final sobre `ee01c50`): **ACT-030 → VALIDATED** (commit `ee01c50`; regressão integrada 10/10 e funcional 21/22 + 1 XFAIL num clone novo). **ACT-017** continua VALIDATED (Fluxo 7 bloqueado com `G1` e `G2` de novo, AUD-F7). ACT-011, ACT-015 e ACT-018 seguem pendentes; nenhuma ação foi encerrada sem evidência.

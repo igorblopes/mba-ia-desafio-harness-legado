@@ -1,6 +1,6 @@
 # Registro de incidentes
 
-> Registro central do Balcão (pedido no `ENUNCIADO.md`, seção "4. Registro de incidentes"). Cada entrada abaixo diz **o que aconteceu**, **qual mudança no harness impede a repetição** e o **hash do commit** dessa mudança (`git show --stat <hash>`). O detalhe de cada incidente (causa, barreiras, evidências, validação) está em `docs/incidentes/INC-NNN.md`. Corte original: 2026-12-02, sobre `7e65e4c`; tabela e entradas atualizadas até o Passo 18 (2026-12-03, sobre `11c9c48`).
+> Registro central do Balcão (pedido no `ENUNCIADO.md`, seção "4. Registro de incidentes"). Cada entrada abaixo diz **o que aconteceu**, **qual mudança no harness impede a repetição** e o **hash do commit** dessa mudança (`git show --stat <hash>`). O detalhe de cada incidente (causa, barreiras, evidências, validação) está em `docs/incidentes/INC-NNN.md`. Corte original: 2026-12-02, sobre `7e65e4c`; tabela e entradas atualizadas até o Passo 18 (2026-12-03, sobre `11c9c48`); INC-010 e INC-016 revistos na auditoria final (Passo 20, 2026-12-08, sobre `ee01c50`).
 
 ## 1. Para que serve
 
@@ -36,7 +36,7 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 | [INC-013](incidentes/INC-013.md) | Subida anunciava READY com o front (ou a API) de outro processo na porta | ISOLATION | SEV-3 | CLOSED | `c77b700` |
 | [INC-014](incidentes/INC-014.md) | Trava da cópia atribuída a um comando de outra cópia (prefixo de caminho) | ISOLATION | SEV-4 | CLOSED | `c77b700` |
 | [INC-015](incidentes/INC-015.md) | Cenário de artefatos do isolamento reprovava por pasta deixada pela subida manual documentada | TESTING | SEV-4 | CLOSED | `11c9c48` |
-| [INC-016](incidentes/INC-016.md) | Cenário de estatísticas da regressão reprovava com chamado pendente de triagem | TESTING | SEV-4 | VALIDATING | pendente (ACT-030) |
+| [INC-016](incidentes/INC-016.md) | Cenário de estatísticas da regressão reprovava com chamado pendente de triagem | TESTING | SEV-4 | RESOLVED | `ee01c50` |
 
 ## 4. Entradas (o que aconteceu → o que impede a repetição → commit)
 
@@ -58,7 +58,7 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 
 **INC-009 — `CLAUDE.md` que só aponta não carregaria o `AGENTS.md`.** O plano do Passo 3 previa um `CLAUDE.md` com um link para o `AGENTS.md`; o Claude Code não carrega arquivos só por link. **Mudança no harness:** `CLAUDE.md` com `@AGENTS.md` e procedimento de confirmar o carregamento em sessão nova (`docs/context/governanca.md §7`). **Commit:** `7e65e4c`.
 
-**INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). Commitada em `98bd64f` (2026-12-08); Fluxo 7 bloqueado num clone novo (HOM-HOOK-003). Passo 14: reconfirmado por três sessões novas de agente sobre `8863be3`; comentário falso de `harness/env/lib/hooks.mjs` corrigido (ACT-021).
+**INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** hook versionado com modo `100755` (`git update-index --chmod=+x .githooks/pre-commit`, ACT-017); Fluxo 7 bloqueado num clone novo (HOM-HOOK-003) e de novo na auditoria final (Passo 20, AUD-F7). Verificação automática do modo ainda pendente (ACT-018). **Commit:** `98bd64f`. Passo 14: reconfirmado por três sessões novas de agente sobre `8863be3`; comentário falso de `harness/env/lib/hooks.mjs` corrigido (ACT-021).
 
 **INC-011 — Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip.** A validação adversarial do Passo 15 plantou `.js`/`.jsx`/`.mjs`/`.cjs`, um `.d.ts` próprio, arquivos em pastas novas e exports com `/** @public */`: G1, G2, G5, G10, B1 e B3 davam código 0. Nenhum código real usava essas classes. **Mudança no harness:** escopos iguais à regra (`eslint.config.mjs`, `api/knip.json`, `web/knip.json`), unidade `knip-tags`, `harness/gates/checks/tsc.mjs`, sondas e canários novos em `config-integrity.mjs` e a suíte `npm run test:adversarial`. **Commit:** `c9387aa` (CLOSED no Passo 16). A mutação plantada não é o incidente; o incidente é o escopo errado que ela revelou.
 
@@ -70,7 +70,7 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 
 **INC-015 — Falso FAIL do ISO-ADV-ART-001.** O cenário exigia que `/tmp/balcao` não existisse no fim da suíte; essa é a pasta padrão de anexos da subida manual documentada no README. Depois de uma subida manual legítima (vazia), a suíte reprovou sem defeito. Mesma classe de INC-002/INC-004 (oráculo que não isola a propriedade). **Mudança no harness:** comparação com o estado de antes da suíte, validada com controle positivo e negativo. **Commit:** `11c9c48` (CLOSED no Passo 18: suíte completa com `/tmp/balcao` preexistente, ISO-ADV-ART-001 PASS).
 
-**INC-016 — Falso FAIL do REG-FUNC-008.** Na homologação em clone novo (Passo 19), a regressão funcional reprovou "sem triagem +2" porque um chamado de outro cenário, pendente na leitura da linha de base, foi triado no meio do teste. Reproduzido 3/3 com chamados pendentes plantados. Mesma classe de INC-002/004/015. **Mudança no harness:** linha de base lida só depois de estabilizar por mais de um ciclo do worker. **Commit:** pendente (validado em clone novo da revisão simulada `81aa9f8`).
+**INC-016 — Falso FAIL do REG-FUNC-008.** Na homologação em clone novo (Passo 19), a regressão funcional reprovou "sem triagem +2" porque um chamado de outro cenário, pendente na leitura da linha de base, foi triado no meio do teste. Reproduzido 3/3 com chamados pendentes plantados. Mesma classe de INC-002/004/015. **Mudança no harness:** linha de base lida só depois de estabilizar por mais de um ciclo do worker. **Commit:** `ee01c50` (`harness/regression/functional.mjs`; antes validado em clone novo de uma revisão simulada local, nunca publicada).
 
 ## 5. Padrões e aprendizados
 

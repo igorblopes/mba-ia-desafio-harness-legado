@@ -1,0 +1,3 @@
+export async function carregaRepoAuditado(): Promise<unknown> {
+  return import('../repositories/health-repository')
+}

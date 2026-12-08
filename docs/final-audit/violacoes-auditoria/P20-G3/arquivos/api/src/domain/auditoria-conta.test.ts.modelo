@@ -1,0 +1,7 @@
+import { describe, expect, it } from 'vitest'
+
+describe('auditoria', () => {
+  it('soma errada de propósito', () => {
+    expect([1, 2].reduce((a, b) => a + b, 0)).toEqual(4)
+  })
+})

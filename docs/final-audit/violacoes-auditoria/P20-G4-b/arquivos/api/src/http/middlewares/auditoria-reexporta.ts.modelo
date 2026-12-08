@@ -1,0 +1,1 @@
+export { userRepository as repoAuditado } from '../../repositories/user-repository'

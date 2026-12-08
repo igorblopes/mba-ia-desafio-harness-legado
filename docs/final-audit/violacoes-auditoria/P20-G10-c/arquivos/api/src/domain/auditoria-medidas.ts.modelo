@@ -1,0 +1,5 @@
+export function metadeAuditada(n: number): number {
+  return n / 2
+}
+
+export type MedidaNaoUsada = { valor: number }

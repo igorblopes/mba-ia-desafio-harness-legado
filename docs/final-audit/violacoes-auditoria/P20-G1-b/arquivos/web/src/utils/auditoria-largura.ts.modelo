@@ -1,0 +1,1 @@
+export const larguraAuditada: number = '10px'

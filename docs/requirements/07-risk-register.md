@@ -405,3 +405,16 @@ Atualização de 2026-12-08 (depois do commit `98bd64f`):
 | Risco | Antes | Mudança | Evidência | Depois |
 |---|---|---|---|---|
 | R-80 (hook `100644`) | Materializado / aberto (bloqueio obrigatório) | Bit de execução commitado em `98bd64f`; Fluxo 7 bloqueado num clone novo dessa revisão | HOM-HOOK-003 | Mitigado (resta a verificação automática do modo, ACT-018) |
+
+## Atualização do Passo 20 (2026-12-08)
+
+| Risco | Antes | Mudança | Evidência | Depois |
+|---|---|---|---|---|
+| R-116 (SHA publicado ≠ homologado) | Aberto | `ee01c50` (SHA real) auditado num clone novo; o commit do Passo 20 só acrescenta documentação e é reconferido no clone público | [final-audit/05 §4](../final-audit/05-nao-conformidades-seguranca-e-publicacao.md#4-revisão-candidata-e-revisão-publicada) | Mitigado |
+| R-118 (texto do hook no README) | Aberto | Corrigido em `98bd64f`; README revisto de novo no Passo 20 | final-audit/04 §1 | Fechado |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-120 | `api/test/integration/ticket-repository.test.ts` (herdado de `e515681`) pode falhar quando chamados criados em sequência têm o mesmo `createdAt` (a listagem ordena só por `createdAt`) | Passo 19: 1/6 FAIL; Passo 20: 30/30 PASS ([final-audit/03 §5](../final-audit/03-operacao-isolamento-e-funcional.md#5-teste-de-integração-intermitente-candidato-a-inc-017)) | Baixo | Não é incidente (nenhum agente introduziu; testes de integração fora dos critérios); corrigir a ordenação mudaria o comportamento da API | Falso FAIL ocasional na camada `integration` do `test:regression` | — | Aceito |

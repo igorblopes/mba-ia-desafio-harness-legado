@@ -1,0 +1,4 @@
+export function calculaAuditoria(): number {
+  let acumulado = 10
+  return 3
+}

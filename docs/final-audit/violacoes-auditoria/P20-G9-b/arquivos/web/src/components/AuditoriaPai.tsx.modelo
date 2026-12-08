@@ -1,0 +1,7 @@
+import { AuditoriaFilho } from './AuditoriaFilho'
+
+export const rotuloPai = 'pai'
+
+export function AuditoriaPai() {
+  return <AuditoriaFilho />
+}

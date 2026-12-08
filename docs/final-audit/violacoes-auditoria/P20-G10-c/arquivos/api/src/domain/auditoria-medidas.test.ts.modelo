@@ -1,0 +1,8 @@
+import { describe, expect, it } from 'vitest'
+import { metadeAuditada } from './auditoria-medidas'
+
+describe('metade', () => {
+  it('divide', () => {
+    expect(metadeAuditada(4)).toBe(2)
+  })
+})

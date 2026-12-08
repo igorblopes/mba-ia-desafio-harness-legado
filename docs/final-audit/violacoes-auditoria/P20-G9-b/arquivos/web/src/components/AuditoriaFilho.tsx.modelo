@@ -1,0 +1,5 @@
+import { rotuloPai } from './AuditoriaPai'
+
+export function AuditoriaFilho() {
+  return <i>{rotuloPai}</i>
+}

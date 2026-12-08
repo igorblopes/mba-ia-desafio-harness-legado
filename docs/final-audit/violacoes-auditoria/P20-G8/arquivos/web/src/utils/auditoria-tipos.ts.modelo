@@ -1,0 +1,3 @@
+import type { TicketStatus } from '../../../api/src/domain/ticket'
+
+export type StatusAuditado = TicketStatus

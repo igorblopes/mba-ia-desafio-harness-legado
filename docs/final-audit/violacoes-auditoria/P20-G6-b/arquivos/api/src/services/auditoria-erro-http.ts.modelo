@@ -1,0 +1,5 @@
+import { HttpError } from '../http/errors'
+
+export function falhaAuditada(): never {
+  throw new HttpError(400, 'X', 'auditoria')
+}

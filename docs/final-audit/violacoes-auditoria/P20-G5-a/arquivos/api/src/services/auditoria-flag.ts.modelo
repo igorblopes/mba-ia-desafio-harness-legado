@@ -1,0 +1,3 @@
+const { NODE_ENV: modoAuditado } = process.env
+
+export const emProducaoAuditado = modoAuditado === 'production'
