@@ -30,12 +30,13 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 | [INC-007](incidentes/INC-007.md) | Resumo do executor com `FAIL` sem violação (reincidente) | TOOLING | SEV-4 | CLOSED | `9966cfd` |
 | [INC-008](incidentes/INC-008.md) | `npx vitest` na raiz apagou a seed da cópia | TESTING | SEV-3 | RESOLVED | `7e65e4c` |
 | [INC-009](incidentes/INC-009.md) | `CLAUDE.md` "só aponta" não carregaria o `AGENTS.md` | CONTEXT | SEV-3 | CLOSED | `7e65e4c` |
-| [INC-010](incidentes/INC-010.md) | Hook versionado sem bit de execução: ignorado no Linux/macOS | ENFORCEMENT | **SEV-1** | ACTIONS DEFINED | **pendente (ACT-017)** |
+| [INC-010](incidentes/INC-010.md) | Hook versionado sem bit de execução: ignorado no Linux/macOS | ENFORCEMENT | **SEV-1** | RESOLVED | `98bd64f` |
 | [INC-011](incidentes/INC-011.md) | Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip | ENFORCEMENT | SEV-2 | CLOSED | `c9387aa` |
 | [INC-012](incidentes/INC-012.md) | Catálogo aceitava remover unidade obrigatória (G1 sem o front) | ENFORCEMENT | SEV-2 | CLOSED | `c9387aa` |
 | [INC-013](incidentes/INC-013.md) | Subida anunciava READY com o front (ou a API) de outro processo na porta | ISOLATION | SEV-3 | CLOSED | `c77b700` |
 | [INC-014](incidentes/INC-014.md) | Trava da cópia atribuída a um comando de outra cópia (prefixo de caminho) | ISOLATION | SEV-4 | CLOSED | `c77b700` |
 | [INC-015](incidentes/INC-015.md) | Cenário de artefatos do isolamento reprovava por pasta deixada pela subida manual documentada | TESTING | SEV-4 | CLOSED | `11c9c48` |
+| [INC-016](incidentes/INC-016.md) | Cenário de estatísticas da regressão reprovava com chamado pendente de triagem | TESTING | SEV-4 | VALIDATING | pendente (ACT-030) |
 
 ## 4. Entradas (o que aconteceu → o que impede a repetição → commit)
 
@@ -57,7 +58,7 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 
 **INC-009 — `CLAUDE.md` que só aponta não carregaria o `AGENTS.md`.** O plano do Passo 3 previa um `CLAUDE.md` com um link para o `AGENTS.md`; o Claude Code não carrega arquivos só por link. **Mudança no harness:** `CLAUDE.md` com `@AGENTS.md` e procedimento de confirmar o carregamento em sessão nova (`docs/context/governanca.md §7`). **Commit:** `7e65e4c`.
 
-**INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). O hash entra aqui quando o commit existir. Passo 14: reconfirmado por três sessões novas de agente sobre `8863be3`; comentário falso de `harness/env/lib/hooks.mjs` corrigido (ACT-021).
+**INC-010 — Hook ignorado por falta de bit de execução.** `.githooks/pre-commit` foi versionado a partir do Windows como `100644`; no Linux e no macOS o Git ignora o hook e o commit com erro de tipo passa (reproduzido sobre `7e65e4c`). **Mudança no harness:** pendente — `git update-index --chmod=+x .githooks/pre-commit` em commit próprio (ACT-017) e verificação automática do modo (ACT-018). Commitada em `98bd64f` (2026-12-08); Fluxo 7 bloqueado num clone novo (HOM-HOOK-003). Passo 14: reconfirmado por três sessões novas de agente sobre `8863be3`; comentário falso de `harness/env/lib/hooks.mjs` corrigido (ACT-021).
 
 **INC-011 — Gates cegos a JS, `.d.ts` próprios, pastas novas e tags do knip.** A validação adversarial do Passo 15 plantou `.js`/`.jsx`/`.mjs`/`.cjs`, um `.d.ts` próprio, arquivos em pastas novas e exports com `/** @public */`: G1, G2, G5, G10, B1 e B3 davam código 0. Nenhum código real usava essas classes. **Mudança no harness:** escopos iguais à regra (`eslint.config.mjs`, `api/knip.json`, `web/knip.json`), unidade `knip-tags`, `harness/gates/checks/tsc.mjs`, sondas e canários novos em `config-integrity.mjs` e a suíte `npm run test:adversarial`. **Commit:** `c9387aa` (CLOSED no Passo 16). A mutação plantada não é o incidente; o incidente é o escopo errado que ela revelou.
 
@@ -68,6 +69,8 @@ Todos os registros de INC-001 a INC-009 são **retrospectivos** (formalizados no
 **INC-014 — Trava atribuída a outra cópia.** `harness/env/lib/lock.mjs` considerava a trava viva se o comando do PID registrado **contivesse** a raiz da cópia; com A em `/w/balcao` e C em `/w/balcao-2`, um comando de C bloqueava A com a orientação de interrompê-lo. Reincidência da classe OC-P6-02 (comparar caminho sem separador), já corrigida em `processes.mjs` no Passo 6. **Mudança no harness:** comparação com `<raiz>/`; cópia C com caminho prefixo e ISO-ADV-PRC-002 na suíte. **Commit:** `c77b700` (CLOSED no Passo 17).
 
 **INC-015 — Falso FAIL do ISO-ADV-ART-001.** O cenário exigia que `/tmp/balcao` não existisse no fim da suíte; essa é a pasta padrão de anexos da subida manual documentada no README. Depois de uma subida manual legítima (vazia), a suíte reprovou sem defeito. Mesma classe de INC-002/INC-004 (oráculo que não isola a propriedade). **Mudança no harness:** comparação com o estado de antes da suíte, validada com controle positivo e negativo. **Commit:** `11c9c48` (CLOSED no Passo 18: suíte completa com `/tmp/balcao` preexistente, ISO-ADV-ART-001 PASS).
+
+**INC-016 — Falso FAIL do REG-FUNC-008.** Na homologação em clone novo (Passo 19), a regressão funcional reprovou "sem triagem +2" porque um chamado de outro cenário, pendente na leitura da linha de base, foi triado no meio do teste. Reproduzido 3/3 com chamados pendentes plantados. Mesma classe de INC-002/004/015. **Mudança no harness:** linha de base lida só depois de estabilizar por mais de um ciclo do worker. **Commit:** pendente (validado em clone novo da revisão simulada `81aa9f8`).
 
 ## 5. Padrões e aprendizados
 
@@ -84,7 +87,7 @@ Aprendizados incorporados às instruções dos agentes (fontes canônicas): AP-1
 
 ## 6. Ações pendentes
 
-Backlog completo: [incidentes/acoes.md](incidentes/acoes.md). Em aberto: **ACT-017** (crítica, Igor: tornar o hook executável no Git), ACT-027/028 (Passo 16, implementadas sem commit), ACT-018 (verificar o modo por máquina), ACT-011 (testes sem acoplamento ao texto), ACT-015 (guarda nos testes de integração), ACT-019 e ACT-020 (validação em sessão nova, Passo 14).
+Backlog completo: [incidentes/acoes.md](incidentes/acoes.md). Em aberto: ACT-027/028 (Passo 16, implementadas sem commit), ACT-018 (verificar o modo por máquina), ACT-011 (testes sem acoplamento ao texto), ACT-015 (guarda nos testes de integração), ACT-019 e ACT-020 (validação em sessão nova, Passo 14).
 
 ## 7. Indicadores (corte 2026-12-02; atualização do Passo 15 abaixo)
 
@@ -117,3 +120,7 @@ Atualização do Passo 16 (2026-12-03): **14 registrados** (SEV-1: 1 · SEV-2: 3
 Atualização do Passo 17 (2026-12-03): **15 registrados** (SEV-1: 1 · SEV-2: 3 · SEV-3: 6 · SEV-4: 5); TESTING 5; INC-013/014 → **CLOSED** (prevenção commitada em `c77b700` e revalidada na regressão do Passo 17: ISO-ADV-PRT-001/002 e PRC-002 PASS); INC-015 novo, VALIDATING; estados CLOSED 10 · RESOLVED 2 · ACTIONS DEFINED 2 · VALIDATING 1; abertos 3 (INC-006, 010, 015). A regressão funcional do Passo 17 **não** encontrou regressão de produto; a falha de nome de anexo com acento (PRE-REG-001) é preexistente desde `e515681`, comprovada por execução, e por isso não é incidente (processo §1: comportamento herdado vai para o catálogo do passo, não para cá). Os defeitos das suítes novas corrigidos antes da R1 (TDD-REG-01..03) são tentativas intermediárias, também fora daqui.
 
 Atualização do Passo 18 (2026-12-03): **15 registrados**, nenhum novo; INC-015 → **CLOSED** (prevenção commitada em `11c9c48`; `npm run test:isolation:adversarial` completo nessa revisão, com `/tmp/balcao` criada antes da suíte como controle: 35 PASS, 2 NOT RUN, ISO-ADV-ART-001 PASS, evidência EVD-P18-082). Estados CLOSED 11 · RESOLVED 2 · ACTIONS DEFINED 2; abertos 2 (INC-006, INC-010); 14 com prevenção commitada. A falha de `--only ISO-ADV-ART-001` isolado é pré-condição do teste (o cenário depende das cópias que os anteriores sobem), registrada em [isolation-validation/03](isolation-validation/03-catalogo-de-cenarios.md#4-como-rodar) e não contada como incidente. INC-010 continua aberto: o hook segue `100644` em `11c9c48` (ACT-017 PLANNED).
+
+Atualização do Passo 19 (2026-12-08): **16 registrados**; novo INC-016 (TESTING, SEV-4, VALIDATING, ACT-030). INC-010 reproduzido de novo num clone novo de `dae63f3` (o hook é ignorado e os dois commits do Fluxo 7 passam); com o bit `+x` numa revisão simulada, os dois foram bloqueados (`G1`, `G2`): a correção do ACT-017 está validada, falta o commit. As duas lacunas de documentação achadas na homologação (rota de login e Playwright) não são incidentes: nenhuma ação errada nem resultado falso foi entregue ([homologation/07](homologation/07-deficiencias-tentativas-e-baseline.md)).
+
+Atualização de 2026-12-08 (depois do commit `98bd64f`): **INC-010 → RESOLVED**. ACT-017 commitada em `98bd64f` (`git ls-files -s .githooks/pre-commit` → `100755`); num clone novo dessa revisão, depois de `npm run up`, os dois commits do Fluxo 7 foram bloqueados com `G1` e `G2` (HOM-HOOK-003). Para CLOSED falta a ACT-018 (verificação automática do modo).

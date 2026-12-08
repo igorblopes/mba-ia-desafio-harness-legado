@@ -32,7 +32,7 @@ Total de requisitos documentais explícitos: **19**; atendidos: **19**; pendente
 
 | Requisito | Situação real | Como o README trata |
 |---|---|---|
-| Hook bloqueia commit com erro de tipo e com variável sem uso num clone novo, depois da subida (Fluxo 7) | **NÃO ATENDIDO** na revisão `11c9c48`: `.githooks/pre-commit` com modo `100644`, ignorado pelo Git (EVD-P18-040). Com o bit de execução, bloqueia os dois (mesma evidência) | Bloqueio explícito no topo, em §1, §5.4, §12 e §13; não aparece como atendido |
+| Hook bloqueia commit com erro de tipo e com variável sem uso num clone novo, depois da subida (Fluxo 7) | **NÃO ATENDIDO** na revisão `11c9c48`: `.githooks/pre-commit` com modo `100644`, ignorado pelo Git (EVD-P18-040). Com o bit de execução, bloqueia os dois (mesma evidência) | Bloqueio explícito no topo, em §1, §5.4, §12 e §13; não aparece como atendido. **Atualização 2026-12-08:** ATENDIDO desde `98bd64f` (bit commitado; dois commits bloqueados num clone novo, HOM-HOOK-003) |
 
 ## 3. Informações complementares de engenharia (não exigidas pelo enunciado)
 

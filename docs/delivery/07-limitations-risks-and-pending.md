@@ -6,7 +6,7 @@
 
 | Item | Critério afetado | Evidência | O que falta | Quem |
 |---|---|---|---|---|
-| `.githooks/pre-commit` versionado com modo `100644` (INC-010, ACT-017, R-80) | Fluxo 7 e critério "Num clone novo, depois da subida, o hook bloqueia um commit com erro de tipo e outro com variável sem uso" — **NÃO ATENDIDO** | EVD-P18-040: hook ignorado pelo Git; com `+x`, os dois commits bloqueados | `git update-index --chmod=+x .githooks/pre-commit` num commit próprio; depois registrar o hash no INC-010 e reexecutar o Fluxo 7 num clone novo | Mantenedor do fork (decisão de commit) |
+| `.githooks/pre-commit` versionado com modo `100644` (INC-010, ACT-017, R-80) | Fluxo 7 e critério "Num clone novo, depois da subida, o hook bloqueia um commit com erro de tipo e outro com variável sem uso" — **NÃO ATENDIDO** | EVD-P18-040: hook ignorado pelo Git; com `+x`, os dois commits bloqueados | `git update-index --chmod=+x .githooks/pre-commit` num commit próprio; depois registrar o hash no INC-010 e reexecutar o Fluxo 7 num clone novo | Mantenedor do fork. **Resolvido em `98bd64f`** (HOM-HOOK-003) |
 
 Não é uma limitação aceitável: enquanto o modo não mudar, a entrega fica incompleta pelo próprio critério do enunciado ("Se qualquer verificação dos passos 1 a 9 falhar, a entrega está incompleta").
 
@@ -45,8 +45,8 @@ Não é uma limitação aceitável: enquanto o modo não mudar, a entrega fica i
 
 | Situação | Itens |
 |---|---|
-| Requisito obrigatório não atendido | Hook `100644` (§1) |
-| Pendência técnica | ACT-017 (commit do modo), ACT-018 (verificação automática do modo), ACT-011 (INC-006), ACT-015 |
+| Requisito obrigatório não atendido | Nenhum desde `98bd64f` (o hook `100644` do §1 foi corrigido) |
+| Pendência técnica | ACT-018 (verificação automática do modo), ACT-011 (INC-006), ACT-015 |
 | Pendência documental | Commit do Passo 18; status formal dos ADRs (Q-P12-03) |
 | Limitação conhecida | §2 |
 | Risco mitigado | Isolamento (P16), robustez dos gates (P15), regressão (P17), READY falso (INC-013), trava por prefixo (INC-014) |

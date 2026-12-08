@@ -446,7 +446,18 @@ S('REG-FUNC-007', 'Sugestão de resposta em modo fake', 'C-12, F-12, FB-15, DP-1
 
 S('REG-FUNC-008', 'Estatísticas refletem a operação', 'C-14, F-14, FB-18', async (c) => {
   const [cu, ag, ad] = [await login('customer'), await login('agent'), await login('admin')]
-  const s0 = (await req('/api/stats', { token: ad.token })).body
+  // INC-016: chamados de cenários anteriores (ou de outra pessoa usando a cópia) ainda pendentes de triagem
+  // seriam triados entre s0 e s1 e reduziriam o "sem triagem". Lê s0 só quando a contagem estabiliza
+  // por mais de um ciclo do worker (TRIAGE_INTERVAL_MS padrão 2000 ms).
+  const readStats = async () => (await req('/api/stats', { token: ad.token })).body
+  let s0 = await readStats()
+  for (const t0 = Date.now(); Date.now() - t0 < 30000; ) {
+    await sleep(2500)
+    const again = await readStats()
+    const same = again.byCategory.untriaged === s0.byCategory.untriaged && again.byPriority.untriaged === s0.byPriority.untriaged
+    s0 = again
+    if (same) break
+  }
   c.eq('chaves e ordem', [Object.keys(s0), Object.keys(s0.byStatus), Object.keys(s0.byCategory), Object.keys(s0.byPriority)], [['byStatus', 'byCategory', 'byPriority'], ['open', 'in_progress', 'resolved'], ['billing', 'technical', 'account', 'other', 'untriaged'], ['low', 'medium', 'high', 'urgent', 'untriaged']])
   const sum = (o) => Object.values(o).reduce((x, y) => x + y, 0)
   c.eq('totais batem entre agrupamentos', [sum(s0.byStatus), sum(s0.byCategory)], [sum(s0.byPriority), sum(s0.byPriority)])

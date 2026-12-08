@@ -65,7 +65,7 @@ Não existem: `npm run migrate`, `npm run dev` na raiz, `npm test` na raiz, past
 - Faça staging seletivo (`git add <arquivo>`), revise `git diff --staged` e o hook roda no commit. Nunca `--no-verify`.
 - Para desfazer algo **que você criou nesta tarefa**, aja só nesse arquivo (`rm <arquivo>` para arquivo novo seu; `git checkout -- <arquivo>` só se o arquivo estava limpo antes de você mexer). Nada de `git reset --hard`, `git clean -fd`, `git checkout -- .` ou `git stash` como "recuperação".
 - Commit e push só quando o humano pedir. Publicação do fork é etapa própria do projeto.
-- Hook: no Windows, versione com `git update-index --chmod=+x .githooks/pre-commit` (R-80). Na revisão `11c9c48` o arquivo ainda está com modo `100644` e o Git o ignora no Linux/macOS (INC-010, ACT-017): a subida avisa, e o commit que corrige o modo cabe ao humano.
+- Hook: no Windows, versione com `git update-index --chmod=+x .githooks/pre-commit` (R-80). Desde `98bd64f` o arquivo é versionado com modo `100755` (INC-010, ACT-017); se a subida avisar que falta o bit, a cópia perdeu o modo.
 
 ## 7. Segurança
 

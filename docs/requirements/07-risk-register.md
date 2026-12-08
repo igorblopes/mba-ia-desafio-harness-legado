@@ -381,3 +381,27 @@ Riscos novos:
 |---|---|---|---|---|---|---|---|
 | R-114 | Os números "último resultado" do README e de `docs/context/operacao.md` desatualizam a cada mudança de código | Passo 18 corrigiu vários números antigos | Baixo | Cada número cita o passo em que foi obtido; o índice de evidências diz a revisão | Leitor confiar num número de revisão antiga | Passo 19/20 revalidam | Aceito |
 | R-115 | A experiência do avaliador foi revisada só pelo autor da documentação | [delivery/05](../delivery/05-documentation-validation.md) | Médio | Passo 19 segue só o README num clone completamente novo | Passo faltante ou ambíguo descoberto tarde | Passo 19 | Aberto |
+
+## Atualização do Passo 19 (2026-12-08)
+
+| Risco | Situação anterior | O que o Passo 19 fez | Evidência | Situação |
+|---|---|---|---|---|
+| R-80 (hook `100644`) | Materializado / aberto | Reproduzido num clone novo do fork; correção validada em clones de revisões simuladas | HOM-HOOK-001/002 | Materializado / aberto (bloqueio obrigatório) |
+| R-111 (Playwright fora do repositório) | Aceito | Lacuna documental confirmada (DEF-HOM-02) e corrigida no README; camada 5/5 com o pacote visível | HOM-FUNC-004 | Mitigado (opcional continua) |
+| R-113 (intermitência nas suítes longas) | Aceito | Nenhum `UND_ERR_SOCKET` na regressão completa; a falha intermitente observada era do oráculo (INC-016) | `regression-full` | Aceito |
+| R-115 (experiência do avaliador revisada só pelo autor) | Aberto | Duas sessões novas de agente seguiram só o repositório; 1 lacuna → 0 | sessões A e E | Mitigado |
+
+Riscos novos:
+
+| ID | Risco | Evidência | Impacto | Tratamento | Risco residual | Entrega | Status |
+|---|---|---|---|---|---|---|---|
+| R-116 | O SHA que vai para a `main` não é o homologado (`81aa9f8` é simulado) | homologation/07 §8 | Médio | Reconferência proporcional (subida, gates, kit, Fluxo 7) num clone novo do SHA real | Diferença não percebida entre a revisão simulada e o commit real | Passo 20 | Aberto |
+| R-117 | Homologação só num container Linux; a máquina do avaliador pode diferir (Docker Desktop, macOS) | homologation/01 §4 | Médio | Declarado no README §2.1 e §13 | Falha específica de plataforma | — | Aceito (limitação) |
+| R-118 | Texto do README sobre o hook fica falso quando o bit for commitado | DEF-HOM-05 | Baixo | Atualizar no mesmo commit (lista em homologation/07 §7) | README contraditório | Commit do ACT-017 | Aberto |
+| R-119 | Download do navegador do Playwright depende de rede e CDN | HOM-FUNC-005 (403 neste ambiente) | Baixo | Camada opcional; `NOT RUN` nunca é aprovação | Camada de navegador sem execução | — | Aceito |
+
+Atualização de 2026-12-08 (depois do commit `98bd64f`):
+
+| Risco | Antes | Mudança | Evidência | Depois |
+|---|---|---|---|---|
+| R-80 (hook `100644`) | Materializado / aberto (bloqueio obrigatório) | Bit de execução commitado em `98bd64f`; Fluxo 7 bloqueado num clone novo dessa revisão | HOM-HOOK-003 | Mitigado (resta a verificação automática do modo, ACT-018) |

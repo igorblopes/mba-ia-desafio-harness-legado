@@ -8,7 +8,7 @@ O **Balcão** é uma central de chamados: clientes abrem chamados, uma IA faz a 
 
 Este fork instala sobre o Balcão um **harness de engenharia**, pedido pelo desafio descrito em [`ENUNCIADO.md`](ENUNCIADO.md) (fonte de verdade dos requisitos): um ambiente que sobe e desce com um comando, cópias (worktrees) que rodam ao mesmo tempo sem dividir nada, um comando de gates que barra as dez invariantes do desafio e três regras próprias, um hook de pre-commit, instruções enxutas para agentes e um registro de incidentes. O código do Balcão foi refatorado para respeitar as regras sem mudar o comportamento da API.
 
-> **Estado desta documentação** (Passo 18, 2026-12-03). Revisão de referência: `11c9c48` (`main`) mais as alterações de documentação do Passo 18. Tudo o que aparece como validado foi executado em **Linux** (Ubuntu 24.04, Node 22.23.5, npm 10.9.9, Docker 29.9.3, Compose v5.7.1). **Windows/WSL, Docker Desktop e macOS não foram testados.** O hook de pre-commit passou a ser versionado com bit de execução (ACT-017, [§5.4](#54-hook-de-pre-commit)), o que resolve a pendência que reprovava o Fluxo 7. A homologação num clone completamente novo e a auditoria final ainda não foram feitas.
+> **Estado desta documentação** (Passo 19, 2026-12-08). Revisão de referência: `98bd64f` (`main`: documentação do Passo 18 e bit de execução do hook) mais as correções da homologação em clone novo do Passo 19 ([docs/homologation](docs/homologation/README.md)). Tudo o que aparece como validado foi executado em **Linux** (Ubuntu 24.04, Node 22.23.5, npm 10.9.9, Docker 29.9.3, Compose v5.7.1). **Windows/WSL, Docker Desktop e macOS não foram testados.** O hook de pre-commit é versionado com bit de execução desde `98bd64f` (ACT-017, [§5.4](#54-hook-de-pre-commit)); num clone novo dessa revisão ele bloqueou os dois commits do Fluxo 7. A homologação em clones completamente novos do fork (Passo 19) aprovou o restante; a auditoria final ainda não foi feita.
 
 ## Sumário
 
@@ -35,9 +35,9 @@ Este fork instala sobre o Balcão um **harness de engenharia**, pedido pelo desa
 | Cópias simultâneas sem dividir porta, banco, anexos nem worker | Identidade pelo caminho da pasta; um Postgres por cópia | Implementado e validado (Linux) | `test:isolation` 26 cenários; `test:isolation:adversarial` 35 PASS e 2 NOT RUN (Windows); [isolation-validation](docs/isolation-validation/README.md) |
 | Comando único de gates G1–G10 + B1–B3 | `npm run gates` (`harness/gates/`) | Implementado e validado | `kit-gates/` 19/19; `test:mandatory` 131/131; `test:custom` 68/68; `test:adversarial` 72/72 |
 | Código conforme às regras | 55 linhas de violação antigas corrigidas no código, sem supressão | Validado | `npm run gates` APROVADO, código 0; [remediation](docs/remediation/12-remediation-summary.md) |
-| Hook de pre-commit (tipo e lint) | `.githooks/pre-commit`, ativado por `npm run up` | Implementado; versionado com modo `100755` (ACT-017) | [INC-010](docs/incidentes/INC-010.md), [§5.4](#54-hook-de-pre-commit) |
+| Hook de pre-commit (tipo e lint) | `.githooks/pre-commit`, ativado por `npm run up` | Implementado; versionado com modo `100755` desde `98bd64f` (ACT-017) | [INC-010](docs/incidentes/INC-010.md), [§5.4](#54-hook-de-pre-commit) |
 | Instruções para agentes | [`AGENTS.md`](AGENTS.md) (53 linhas) + [`docs/context/`](docs/context/README.md) | Implementado; avaliado com sessões novas de agente | [agent-evaluation](docs/agent-evaluation/README.md) |
-| Registro de incidentes | [`docs/incidentes.md`](docs/incidentes.md) (15 incidentes) | Implementado | [§10](#10-registro-de-incidentes) |
+| Registro de incidentes | [`docs/incidentes.md`](docs/incidentes.md) (16 incidentes) | Implementado | [§10](#10-registro-de-incidentes) |
 | API funcionando como antes | Caixa-preta e regressão comparada com o original `e515681` no ar | Validado (0 regressões; 1 defeito herdado) | [regression](docs/regression/README.md) |
 
 O que o harness **não** garante: os gates verificam estrutura (tipos, lint, imports, uso de arquivos), não a semântica do código; o isolamento é feito por nomes, portas e dono de processo e de container, não por sandbox do sistema operacional; os agentes foram avaliados com um único modelo e tarefas curtas. Detalhe em [§13](#13-limitações-e-pendências).
@@ -53,7 +53,7 @@ O que o harness **não** garante: os gates verificam estrutura (tipos, lint, imp
 | npm | O que vem com o Node 22. Validado: 10.9.9 | `npm ci` e scripts | Sim |
 | Git | Com `git worktree`. Validado: o do Ubuntu 24.04 | Identidade da cópia, hook, kit | Sim |
 | Docker com `docker compose` v2 | Daemon acessível sem `sudo`. Validado: Docker 29.9.3, Compose v5.7.1 | Um Postgres 16 por cópia | Sim |
-| Playwright e Chromium | Os já instalados na máquina | Só a camada de navegador de `npm run test:regression` (sem eles, essa camada fica `NOT RUN`) | Não |
+| Playwright e Chromium | Os já instalados na máquina; o pacote `playwright` precisa ser encontrado pelo Node a partir da raiz da cópia, da pasta atual ou do seu `HOME` (por exemplo `cd ~ && npm install playwright && npx playwright install chromium`). Instalação global (`npm install -g`) não é encontrada | Só a camada de navegador de `npm run test:regression` (sem eles, essa camada fica `NOT RUN`) | Não |
 
 Nada mais precisa ser instalado globalmente: as ferramentas de gate (TypeScript, ESLint, typescript-eslint, dependency-cruiser, knip, Vitest) estão nos `package-lock.json` e entram pela subida. A subida confere os pré-requisitos antes de criar qualquer recurso e diz o que falta (código 2).
 
@@ -151,6 +151,8 @@ Não há interface administrativa separada: o admin usa o próprio front (tela d
 | cliente | `cliente@balcao.dev` | `Cliente@123` |
 
 São as contas do Balcão original (`api/prisma/seed.ts`), credenciais públicas só de desenvolvimento, criadas pela subida. Login real pela API no Passo 18: as três responderam 200 com os papéis `admin`, `agent` e `customer`; senha errada respondeu 401 `invalid_credentials`. A seed também cria três chamados de exemplo, e rodá-la de novo não duplica nada.
+
+Para testar uma conta pela API: `curl -X POST <API>/api/auth/login -H "content-type: application/json" -d '{"email":"cliente@balcao.dev","password":"Cliente@123"}'`. A resposta traz `token` (use como `Authorization: Bearer <token>`) e `user.role`. As demais rotas estão em `api/src/http/routes/` e o contrato completo é a suíte `blackbox/`.
 
 ### 2.7. Rodar os gates
 
@@ -327,7 +329,7 @@ Contrato completo: [gates/02](docs/gates/02-gate-execution-contract.md) e [gates
 
 `npm run up` ativa o hook (`git config core.hooksPath .githooks`; vale para o clone e para todas as worktrees). A cada `git commit`, [`.githooks/pre-commit`](.githooks/pre-commit) roda `node harness/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,B1,B2,B3` — **G1 (tipo)** e **G2 (lint, que pega variável sem uso)** inclusive — e bloqueia o commit se algo falhar. G3 (testes) e G10 (código sem uso, que acusaria trabalho em andamento) ficam para `npm run gates`. O hook analisa a árvore de trabalho inteira.
 
-> **Bit de execução (ACT-017, [INC-010](docs/incidentes/INC-010.md)).** Até a revisão `dae63f3` o arquivo estava versionado com modo `100644`; no Linux e no macOS o Git ignorava o hook (`hint: The '.githooks/pre-commit' hook was ignored because it's not set as executable`) e o commit com erro de tipo passava. A partir do commit do ACT-017 o modo é `100755`. Numa revisão simulada com só essa mudança, os dois commits do Fluxo 7 (erro de tipo e variável sem uso) foram bloqueados com `G1` e `G2` num clone novo (Passo 19). Se a subida avisar `AVISO: .githooks/pre-commit sem permissão de execução`, a cópia perdeu o modo (veja §12).
+> **Bit de execução (ACT-017, [INC-010](docs/incidentes/INC-010.md)).** Até `dae63f3` o arquivo estava versionado com modo `100644`; no Linux e no macOS o Git ignorava o hook (`hint: The '.githooks/pre-commit' hook was ignored because it's not set as executable`) e o commit com erro de tipo passava. Desde `98bd64f` o modo é `100755`: num clone novo dessa revisão, depois de `npm run up`, os dois commits do Fluxo 7 (erro de tipo e variável sem uso) foram bloqueados com `G1` e `G2` (HOM-HOOK-003, Passo 19). Se a subida avisar `AVISO: .githooks/pre-commit sem permissão de execução`, a cópia perdeu o modo (veja §12).
 
 ## 6. Gates próprios (B1–B3)
 
@@ -431,7 +433,7 @@ Mudança por mudança, com a origem: [context-engineering/06](docs/context-engin
 
 **[Consultar o registro de incidentes: docs/incidentes.md](docs/incidentes.md)**
 
-O registro guarda os erros reais dos agentes durante a construção do harness: o que aconteceu, qual mudança no harness (gate, hook, script, teste ou documento para agentes) impede a repetição e o hash do commit dessa mudança (confira com `git show --stat <hash>`). São **15 incidentes**, 14 com a prevenção já commitada. Seguem abertos o **INC-010** (hook sem bit de execução, SEV-1: correção commitada pelo ACT-017, falta registrar o hash e revalidar) e o INC-006 (teste acoplado ao texto do código, prevenção pendente). O INC-015 foi encerrado no Passo 18, depois da revalidação em `11c9c48`.
+O registro guarda os erros reais dos agentes durante a construção do harness: o que aconteceu, qual mudança no harness (gate, hook, script, teste ou documento para agentes) impede a repetição e o hash do commit dessa mudança (confira com `git show --stat <hash>`). São **16 incidentes**, 15 com a prevenção já commitada. O **INC-010** (hook sem bit de execução, SEV-1) está RESOLVED: correção commitada em `98bd64f` e Fluxo 7 reproduzido com bloqueio num clone novo; falta a verificação automática do modo (ACT-018) para encerrá-lo. Seguem abertos o INC-006 (teste acoplado ao texto do código, prevenção pendente) e o INC-016 (cenário da regressão funcional que reprovava com chamado pendente de triagem, achado na homologação do Passo 19; correção validada e entregue com esta documentação). O INC-015 foi encerrado no Passo 18, depois da revalidação em `11c9c48`.
 
 - Detalhe de cada incidente: `docs/incidentes/INC-NNN.md`; ações e estados: [docs/incidentes/acoes.md](docs/incidentes/acoes.md).
 - Como registrar, investigar e encerrar: [processo](docs/incidentes/processo.md) e [modelo](docs/incidentes/modelo.md). O ciclo é manual: incidente real → causa → mudança no harness → validação → atualização do `AGENTS.md`, dos gates ou dos testes. Exemplo: o INC-011 (gates cegos a arquivos `.js`) virou escopo novo nas configurações, a suíte `test:adversarial` e uma linha nova em "Proibido" no `AGENTS.md`.
@@ -465,7 +467,7 @@ Ao mudar comportamento da API, do worker ou do front: `npm run test:regression`.
 | Sintoma | Causa provável | Como resolver |
 |---|---|---|
 | `ERRO [pré-requisitos]` | Node, npm, Docker, Compose ou daemon ausente ou antigo | A mensagem diz o que era esperado e o que foi encontrado; nada foi criado |
-| `AVISO: .githooks/pre-commit sem permissão de execução` | Cópia sem o bit de execução (revisão anterior ao ACT-017 ou checkout que perdeu o modo) | `git update-index --chmod=+x .githooks/pre-commit && chmod +x .githooks/pre-commit` e commit |
+| `AVISO: .githooks/pre-commit sem permissão de execução` | Cópia sem o bit de execução (revisão anterior a `98bd64f` ou checkout que perdeu o modo) | `git update-index --chmod=+x .githooks/pre-commit && chmod +x .githooks/pre-commit` e commit |
 | `[PORTAS] … -> …` | A porta gravada estava ocupada por outro programa | Nada: a cópia mudou de porta sozinha; use os endereços novos. O harness nunca encerra processos pela porta |
 | `porta N (definida em BALCAO_…_PORT) ocupada` | Porta fixada por variável e em uso | Outra porta, ou remova a variável |
 | `outra operação … está em andamento nesta cópia` | Outro `up`/`down` nesta pasta | Espere ou interrompa-o (o PID citado é desta pasta) |
@@ -489,7 +491,7 @@ Mais casos: [docs/context/operacao.md §8](docs/context/operacao.md#8-diagnósti
 
 | Item | Tipo | Impacto | Situação |
 |---|---|---|---|
-| Hook `100644` (ACT-017, INC-010) | Resolvido no commit do ACT-017 | Revisões anteriores ignoram o hook no Linux/macOS | Reconferir o Fluxo 7 num clone novo do SHA final |
+| Hook `100644` (ACT-017, INC-010) | Resolvido em `98bd64f` | Revisões anteriores ignoram o hook no Linux/macOS | Fluxo 7 reconferido num clone novo (HOM-HOOK-003); verificação automática do modo pendente (ACT-018) |
 | Windows/WSL, Docker Desktop e macOS | Não testados | Portas publicadas pelo Docker Desktop e caminhos sem distinção de caixa não exercitados (ISO-ADV-ENV-001/002 NOT RUN) | O avaliador usa Linux ou macOS; só Linux foi executado |
 | `blackbox/` sem proteção mecânica | Limitação (GAP-030) | Um agente pode editar o contrato sem que um gate perceba (o avaliador usa a cópia do repositório base) | Decisão pendente (Q-P14-02) |
 | Nome de anexo com acento corrompido | Defeito herdado do original (PRE-REG-001) | Nome exibido errado; conteúdo íntegro | Mantido como no original; teste XFAIL; decisão Q-P17-01 |
@@ -499,12 +501,13 @@ Mais casos: [docs/context/operacao.md §8](docs/context/operacao.md#8-diagnósti
 | Avaliação com agentes | Limitação experimental | Um modelo, uma ferramenta, tarefas curtas | Documentado |
 | Modo `openai` | Não exercitado | — | Fora dos critérios do desafio |
 | Intermitência `UND_ERR_SOCKET` nos testes | Teste | Uma nova tentativa automática por suíte longa | Aceito (R-113) |
-| Entrega do Passo 18 | Pendência | As mudanças desta documentação ainda não estão commitadas | Depende de commit; depois, homologação em clone limpo (Passo 19) |
+| Entrega do Passo 19 | Reconferência | As correções da homologação (este README, `harness/regression/functional.mjs`, `docs/homologation/`, INC-016) entram no commit seguinte a `98bd64f` | Reconferir esse SHA num clone novo antes da auditoria (Passo 20) |
 
 Questões abertas para decisão do mantenedor: [requirements/06](docs/requirements/06-open-questions.md) (Q-P14-02, Q-P15-01..04, Q-P16-01..03, Q-P17-01..03 e anteriores). Riscos: [requirements/07](docs/requirements/07-risk-register.md). Consolidação: [docs/delivery/07](docs/delivery/07-limitations-risks-and-pending.md).
 
 ## 14. Documentação complementar
 
 - [docs/README.md](docs/README.md): índice de toda a documentação, por finalidade.
+- [docs/homologation/](docs/homologation/README.md): homologação em clones completamente novos (Passo 19): resultados, deficiências, correções e baseline de reprodutibilidade.
 - [docs/delivery/](docs/delivery/03-evaluator-guide.md): guia do avaliador (o fluxo oficial passo a passo), requisitos de entrega, catálogo consolidado de gates, validação desta documentação, índice de evidências, limitações e preparação da homologação em clone limpo.
 - [`ENUNCIADO.md`](ENUNCIADO.md): o desafio (fonte de verdade). [Matriz de rastreabilidade](docs/requirements/05-traceability-matrix.md). [ADRs](docs/architecture/adr/README.md).

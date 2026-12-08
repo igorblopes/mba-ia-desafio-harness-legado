@@ -6,7 +6,7 @@
 
 | Ação | Incidente | Tipo | Prioridade | Objetivo | Responsável | Entrega | Depende de | Critério de aceite | Evidência exigida | Estado |
 |---|---|---|---|---|---|---|---|---|---|---|
-| ACT-017 | [INC-010](INC-010.md) | Corretiva | **Crítica** | Hook executável na `main` | Igor (commit pelo Windows) | Antes do Passo 14 | — | `git ls-files -s .githooks/pre-commit` mostra `100755`; num clone novo, após `npm run up`, os dois commits do Fluxo 7 são bloqueados | Saída do `git ls-files -s`; log do teste do Fluxo 7; hash registrado em INC-010 | PLANNED |
+| ACT-017 | [INC-010](INC-010.md) | Corretiva | **Crítica** | Hook executável na `main` | Igor (commit pelo Windows) | Antes do Passo 14 | — | `git ls-files -s .githooks/pre-commit` mostra `100755`; num clone novo, após `npm run up`, os dois commits do Fluxo 7 são bloqueados | Saída do `git ls-files -s`; log do teste do Fluxo 7; hash registrado em INC-010 | **VALIDATED** (`98bd64f`) |
 | ACT-018 | [INC-010](INC-010.md) | Preventiva | Alta | Modo do hook verificado por máquina | Agente da entrega | Passo 17 (antecipável) | ACT-017 | Verificação que **falha** com `100644` e passa com `100755` (teste do harness ou `npm run status`) | Teste negativo e positivo | PROPOSED |
 | ACT-011 | [INC-006](INC-006.md) | Preventiva | Média | Testes do harness sem acoplamento ao texto do código | Agente da entrega | Passo 15/17 | — | Inventário das asserções sobre texto/caminho; trocadas por comportamento ou alvo plantado; orientação em `docs/gates/07` | Lista antes × depois; suítes verdes | PROPOSED |
 | ACT-015 | [INC-008](INC-008.md) | Preventiva | Média | Teste de integração não apaga o banco principal | Agente da entrega | Passo 17 | — | Rodar os testes de integração com `DATABASE_URL` do banco principal falha antes de tocar o banco; com o banco de teste, passam | Execução negativa e positiva | PROPOSED |
@@ -77,3 +77,7 @@ Mudanças: ACT-027 (INC-013) e ACT-028 (INC-014) → **VALIDATED** (commit `c77b
 
 
 Atualização do Passo 18 (2026-12-03): **ACT-029** (INC-015) → **VALIDATED** (commit `11c9c48`; suíte adversarial do isolamento completa com `/tmp/balcao` preexistente, ISO-ADV-ART-001 PASS, EVD-P18-082). ACT-017 e ACT-018 (INC-010) continuam PLANNED: o hook segue `100644` em `11c9c48`. ACT-011 (INC-006) sem mudança.
+
+Atualização do Passo 19 (2026-12-08): nova **ACT-030** (INC-016, corretiva, baixa): linha de base estável no REG-FUNC-008 (`harness/regression/functional.mjs`); IMPLEMENTED sem commit, validada (3/3 FAIL → 3/3 PASS com chamados pendentes plantados; clone novo da revisão simulada `81aa9f8`). **ACT-017** (INC-010): correção validada em clones novos das revisões simuladas `9358e67` e `81aa9f8` (Fluxo 7 bloqueado por `G1` e `G2`); continua PLANNED até o commit no fork. ACT-018 sem mudança.
+
+Atualização de 2026-12-08 (depois do commit `98bd64f`): **ACT-017 → VALIDATED** (modo `100755` commitado em `98bd64f`; Fluxo 7 bloqueado com `G1` e `G2` num clone novo dessa revisão, HOM-HOOK-003). ACT-018 continua PLANNED.

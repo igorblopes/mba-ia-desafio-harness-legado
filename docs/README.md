@@ -50,6 +50,7 @@ Cada assunto tem uma fonte canônica (coluna "Canônico"); os demais documentos 
 | Documento | Para quê | Canônico? |
 |---|---|---|
 | [delivery/06 — índice de evidências](delivery/06-evidence-index.md) | Onde está cada evidência, por requisito e revisão | Sim |
+| [homologation/](homologation/README.md) | Homologação em clones completamente novos e baseline de reprodutibilidade (Passo 19) | Sim (reprodutibilidade) |
 | [regression/](regression/README.md) | Regressão integrada e baseline do Passo 17 | Sim (baseline integrada) |
 | [adversarial-validation/](adversarial-validation/README.md) | Validação adversarial dos gates (Passo 15) | Sim |
 | [isolation-validation/](isolation-validation/README.md) | Validação adversarial do isolamento (Passo 16) | Sim |

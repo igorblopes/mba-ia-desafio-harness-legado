@@ -555,3 +555,22 @@ Revisão `11c9c48` + documentação do Passo 18. Cadeia: requisito → decisão 
 | RE-03..07 seções do README | README | — | [delivery/02](../delivery/02-official-delivery-requirements.md) (19/19) | ATENDIDO |
 | RE-01/02 fork público, tudo na `main` | `igorblopes/mba-ia-desafio-harness-legado` | — | `main` = `origin/main` = `11c9c48`; Passo 18 ainda sem commit | PARCIAL (falta commitar o Passo 18 e o ACT-017) |
 | Windows/WSL (Q-27, Q-41) | — | README §2.1, §13 | — | NÃO VERIFICADO |
+
+## Atualização do Passo 19 (2026-12-08)
+
+Cadeia requisito → implementação → procedimento → execução em clone novo. Revisão `dae63f3` clonada do fork; correções validadas nas revisões simuladas `9358e67` e `81aa9f8` (não publicadas). Detalhe em [homologation/](../homologation/README.md).
+
+| Requisito | Implementação | Procedimento documentado | Evidência no clone novo | Status |
+|---|---|---|---|---|
+| RF-01..04 subida, endereços, repetição | `harness/env/up.mjs` | README §2.2–2.4 | HOM-START-A-001/003, B-001 | ATENDIDO (Linux) |
+| RF-05 derrubada só da cópia | `harness/env/down.mjs` | README §2.8 | HOM-STOP-001/002/003 | ATENDIDO (Linux) |
+| RO-01..05 duas cópias | `harness/env/lib/` | README §4 | HOM-FUNC-002, HOM-ISO-GATES-001, HOM-ISO-WT-001 | ATENDIDO (Linux) |
+| RN-01 comportamento preservado | código do produto | README §11 | HOM-FUNC-003 (51/51 ×2), regressão | ATENDIDO |
+| RN-02 contas da seed | `api/prisma/seed.ts` | README §2.6 | sessões independentes, HOM-FUNC-002 | ATENDIDO |
+| RF-08..12 gates G1–G10 | `harness/gates/` | README §5 | HOM-KIT-001, HOM-GATE-004 | ATENDIDO |
+| RF-13 regras próprias e exemplos | B1–B3 | README §6–§7 | HOM-GATE-003/004 | ATENDIDO |
+| RF-14 hook (Fluxo 7) | `.githooks/pre-commit` | README §5.4 | HOM-HOOK-001 (FAIL em `dae63f3`); HOM-HOOK-002 (PASS simulado) | **NÃO ATENDIDO** em `dae63f3` (ACT-017) |
+| RG-01..05 instruções | `AGENTS.md`, `CLAUDE.md`, `docs/context/` | README §9 | sessões independentes; `check-docs` 0 | ATENDIDO |
+| RG-06..08 incidentes | `docs/incidentes.md` | README §10 | HOM-DOC-001 (hashes) | ATENDIDO (16 incidentes) |
+| RE-01/02 fork público, tudo na `main` | GitHub | — | `main` = `dae63f3` | PARCIAL (faltam o commit do bit e o deste passo) |
+| Reprodutibilidade em clone novo (dica do enunciado) | todo o repositório | README §2 | `docs/homologation/` | PARCIAL: 2 dependências ocultas (hook, Playwright), corrigidas na revisão simulada |

@@ -369,3 +369,13 @@ Revisão `11c9c48` (o Igor commitou a entrega do Passo 17 sem alterações, o qu
 | ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
 |---|---|---|---|---|---|---|
 | <a id="q-p18-01"></a>Q-P18-01 | Aprova a documentação final do Passo 18 (README reescrito, `docs/README.md`, `docs/delivery/`, correções em `docs/incidentes.md`, `docs/context/operacao.md` e índices) e a commita? | Passo 18 | Médio | Aprovar e commitar num commit só de documentação; o hook (ACT-017) num commit separado, antes ou depois | Não (o Passo 19 precisa de uma revisão commitada) | Aberta |
+
+## Atualização do Passo 19 (2026-12-08)
+
+Q-P18-01 foi respondida: o Passo 18 foi commitado em `dae63f3` (`main` = `origin/main`). Continuam abertas, sem mudança: Q-P12-03, Q-P14-01..06, Q-P15-01..04, Q-P16-01/02, Q-P17-01 e Q-P17-03. ACT-017 (hook `100644`) continua sem commit; o Passo 19 validou a correção em revisão simulada.
+
+| ID | Pergunta | Origem | Impacto | Recomendação | Bloqueia? | Status |
+|---|---|---|---|---|---|---|
+| <a id="q-p19-01"></a>Q-P19-01 | Aprova e commita (1) o bit de execução do hook com os trechos do README que dependem dele (DEF-HOM-05) e (2) as correções e a documentação do Passo 19? | DEF-HOM-04/05, INC-010, INC-016 | Alto | Dois commits: `fix(hook)` com `git update-index --chmod=+x .githooks/pre-commit` + README/INC-010/ACT-017; depois `docs/test(homologation)` com os arquivos do Passo 19. Em seguida, reconferir num clone novo do SHA final | **Sim** (Fluxo 7 eliminatório) | **Respondida** (2026-12-08): dois commits; o primeiro é `98bd64f` |
+
+Q-P19-01 foi respondida em 2026-12-08: dois commits. O primeiro, `98bd64f`, versiona o bit de execução do hook com os trechos do README que dependem dele; o segundo traz os arquivos do Passo 19. Q-P13-02 (ACT-017) fica atendida pelo mesmo commit.

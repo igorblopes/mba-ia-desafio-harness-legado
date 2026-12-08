@@ -50,3 +50,23 @@ Ambiente: container Linux (Ubuntu 24.04.5), Node 22.23.5, npm 10.9.9, Docker 29.
 | Correções (por violação) | RE-08 | `282a4bf` → `b4a85c6` | 37 IDs resolvidos | [remediation/02](../remediation/02-violations-backlog.md) |
 
 A revisão `11c9c48` é exatamente `c77b700` + os arquivos do Passo 17 (o Igor commitou a entrega do Passo 17 sem mudanças), então a baseline integrada do Passo 17 se aplica a ela; o Passo 18 reconfirmou as partes executadas acima.
+
+## 3. Evidências da homologação em clone novo (Passo 19)
+
+Identificadores `HOM-*` (logs fora do repositório, no pacote do Passo 19), por requisito e revisão. Detalhe em [homologation/](../homologation/README.md).
+
+| Requisito | Evidência | Revisão | Resultado |
+|---|---|---|---|
+| Revisão candidata e origem | HOM-REV-000/001, HOM-CLONE-A/B-001 | `dae63f3` (GitHub) | `dae63f3` = `11c9c48` + Passo 18; clones reais sem herança |
+| RF-01..04 subida, endereços, repetição | HOM-START-A-001/003, HOM-START-B-001 | `dae63f3` | READY; repetida sem duplicar; recuperação depois de reiniciar o host |
+| Instalação e lockfiles | HOM-INSTALL-001, HOM-START-B-001, HOM-STOP-003 | `dae63f3` | `npm ci`; 4 lockfiles intactos; cache vazio funciona |
+| RN-02 contas da seed | HOM-START-A-001 (sessão independente), HOM-FUNC-002 | `dae63f3` | 3 contas, 3 papéis, pela API e pela tela |
+| Fluxo 3 (triagem, anexo, separação) | HOM-FUNC-002 | `dae63f3` | Triado em 3,3 s; anexo só em A |
+| Caixa-preta do base contra as duas | HOM-FUNC-003 | `dae63f3` + base `e515681` | 51/51 ×2 |
+| RF-08..12 gates e kit | HOM-ISO-GATES-001, HOM-KIT-001, HOM-GATE-002/004 | `dae63f3`, `9358e67` | 13/13; kit 19/19; 7 inéditas barradas |
+| RF-13 exemplos B1–B3 | HOM-GATE-003/004 | `dae63f3`, `9358e67` | 6/6 manual e automático |
+| RF-14 hook (Fluxo 7) | HOM-HOOK-001 / HOM-HOOK-002, HOM-REV-005 | `dae63f3` / simuladas | FAIL / PASS |
+| RF-14 hook (Fluxo 7), revisão real | HOM-HOOK-003 | `98bd64f` | PASS (G1 e G2 bloqueiam) |
+| RO-01..05 duas cópias, encerramento | HOM-STOP-001/002/003, HOM-ISO-WT-001 | `dae63f3`, `81aa9f8` | Independentes nos dois sentidos |
+| Regressão integrada | `suites/regression-full`, `suites/test-*`, `clone-e-regression` | `dae63f3`, `81aa9f8` | 13 PASS, 1 FAIL do teste (INC-016), 1 NOT RUN → 10/10 em `81aa9f8` |
+| RG-01..08 instruções e incidentes | HOM-DOC-001/002, sessões independentes A e E | `dae63f3`, `81aa9f8` | `check-docs` 0; links 0 inválidos; 1 lacuna → 0 |
