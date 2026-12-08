@@ -8,7 +8,7 @@ O **Balcão** é uma central de chamados: clientes abrem chamados, uma IA faz a 
 
 Este fork instala sobre o Balcão um **harness de engenharia**, pedido pelo desafio descrito em [`ENUNCIADO.md`](ENUNCIADO.md) (fonte de verdade dos requisitos): um ambiente que sobe e desce com um comando, cópias (worktrees) que rodam ao mesmo tempo sem dividir nada, um comando de gates que barra as dez invariantes do desafio e três regras próprias, um hook de pre-commit, instruções enxutas para agentes e um registro de incidentes. O código do Balcão foi refatorado para respeitar as regras sem mudar o comportamento da API.
 
-> **Estado desta documentação** (Passo 18, 2026-12-03). Revisão de referência: `11c9c48` (`main`) mais as alterações de documentação do Passo 18. Tudo o que aparece como validado foi executado em **Linux** (Ubuntu 24.04, Node 22.23.5, npm 10.9.9, Docker 29.9.3, Compose v5.7.1). **Windows/WSL, Docker Desktop e macOS não foram testados.** Há **uma pendência que reprova um critério oficial**: o hook de pre-commit está versionado sem bit de execução e o Git o ignora no Linux/macOS ([§5.4](#54-hook-de-pre-commit)). A homologação num clone completamente novo e a auditoria final ainda não foram feitas.
+> **Estado desta documentação** (Passo 18, 2026-12-03). Revisão de referência: `11c9c48` (`main`) mais as alterações de documentação do Passo 18. Tudo o que aparece como validado foi executado em **Linux** (Ubuntu 24.04, Node 22.23.5, npm 10.9.9, Docker 29.9.3, Compose v5.7.1). **Windows/WSL, Docker Desktop e macOS não foram testados.** O hook de pre-commit passou a ser versionado com bit de execução (ACT-017, [§5.4](#54-hook-de-pre-commit)), o que resolve a pendência que reprovava o Fluxo 7. A homologação num clone completamente novo e a auditoria final ainda não foram feitas.
 
 ## Sumário
 
@@ -35,7 +35,7 @@ Este fork instala sobre o Balcão um **harness de engenharia**, pedido pelo desa
 | Cópias simultâneas sem dividir porta, banco, anexos nem worker | Identidade pelo caminho da pasta; um Postgres por cópia | Implementado e validado (Linux) | `test:isolation` 26 cenários; `test:isolation:adversarial` 35 PASS e 2 NOT RUN (Windows); [isolation-validation](docs/isolation-validation/README.md) |
 | Comando único de gates G1–G10 + B1–B3 | `npm run gates` (`harness/gates/`) | Implementado e validado | `kit-gates/` 19/19; `test:mandatory` 131/131; `test:custom` 68/68; `test:adversarial` 72/72 |
 | Código conforme às regras | 55 linhas de violação antigas corrigidas no código, sem supressão | Validado | `npm run gates` APROVADO, código 0; [remediation](docs/remediation/12-remediation-summary.md) |
-| Hook de pre-commit (tipo e lint) | `.githooks/pre-commit`, ativado por `npm run up` | **Implementado; ignorado pelo Git no Linux/macOS enquanto o arquivo estiver versionado com modo `100644`** | [INC-010](docs/incidentes/INC-010.md), [§5.4](#54-hook-de-pre-commit) |
+| Hook de pre-commit (tipo e lint) | `.githooks/pre-commit`, ativado por `npm run up` | Implementado; versionado com modo `100755` (ACT-017) | [INC-010](docs/incidentes/INC-010.md), [§5.4](#54-hook-de-pre-commit) |
 | Instruções para agentes | [`AGENTS.md`](AGENTS.md) (53 linhas) + [`docs/context/`](docs/context/README.md) | Implementado; avaliado com sessões novas de agente | [agent-evaluation](docs/agent-evaluation/README.md) |
 | Registro de incidentes | [`docs/incidentes.md`](docs/incidentes.md) (15 incidentes) | Implementado | [§10](#10-registro-de-incidentes) |
 | API funcionando como antes | Caixa-preta e regressão comparada com o original `e515681` no ar | Validado (0 regressões; 1 defeito herdado) | [regression](docs/regression/README.md) |
@@ -327,7 +327,7 @@ Contrato completo: [gates/02](docs/gates/02-gate-execution-contract.md) e [gates
 
 `npm run up` ativa o hook (`git config core.hooksPath .githooks`; vale para o clone e para todas as worktrees). A cada `git commit`, [`.githooks/pre-commit`](.githooks/pre-commit) roda `node harness/gates/run.mjs --only G1,G2,G4,G5,G6,G7,G8,G9,B1,B2,B3` — **G1 (tipo)** e **G2 (lint, que pega variável sem uso)** inclusive — e bloqueia o commit se algo falhar. G3 (testes) e G10 (código sem uso, que acusaria trabalho em andamento) ficam para `npm run gates`. O hook analisa a árvore de trabalho inteira.
 
-> **Pendência que reprova o Fluxo 7 do avaliador (ACT-017, [INC-010](docs/incidentes/INC-010.md)).** Na revisão `11c9c48`, o arquivo está versionado com modo `100644` (sem bit de execução). No Linux e no macOS o Git **ignora** o hook (`hint: The '.githooks/pre-commit' hook was ignored because it's not set as executable`) e o commit com erro de tipo passa; a subida avisa (`AVISO: .githooks/pre-commit sem permissão de execução`). Reproduzido no Passo 18 num clone limpo. Com o bit de execução aplicado só numa cópia descartável, os dois commits do Fluxo 7 (erro de tipo e variável sem uso) foram bloqueados com `G1` e `G2` (EVD-P18-040). Correção, num commit próprio de quem mantém o fork: `git update-index --chmod=+x .githooks/pre-commit`, commit, e o hash registrado no INC-010.
+> **Bit de execução (ACT-017, [INC-010](docs/incidentes/INC-010.md)).** Até a revisão `dae63f3` o arquivo estava versionado com modo `100644`; no Linux e no macOS o Git ignorava o hook (`hint: The '.githooks/pre-commit' hook was ignored because it's not set as executable`) e o commit com erro de tipo passava. A partir do commit do ACT-017 o modo é `100755`. Numa revisão simulada com só essa mudança, os dois commits do Fluxo 7 (erro de tipo e variável sem uso) foram bloqueados com `G1` e `G2` num clone novo (Passo 19). Se a subida avisar `AVISO: .githooks/pre-commit sem permissão de execução`, a cópia perdeu o modo (veja §12).
 
 ## 6. Gates próprios (B1–B3)
 
@@ -431,7 +431,7 @@ Mudança por mudança, com a origem: [context-engineering/06](docs/context-engin
 
 **[Consultar o registro de incidentes: docs/incidentes.md](docs/incidentes.md)**
 
-O registro guarda os erros reais dos agentes durante a construção do harness: o que aconteceu, qual mudança no harness (gate, hook, script, teste ou documento para agentes) impede a repetição e o hash do commit dessa mudança (confira com `git show --stat <hash>`). São **15 incidentes**, 14 com a prevenção já commitada. Seguem abertos o **INC-010** (hook sem bit de execução, SEV-1, depende do commit do ACT-017) e o INC-006 (teste acoplado ao texto do código, prevenção pendente). O INC-015 foi encerrado no Passo 18, depois da revalidação em `11c9c48`.
+O registro guarda os erros reais dos agentes durante a construção do harness: o que aconteceu, qual mudança no harness (gate, hook, script, teste ou documento para agentes) impede a repetição e o hash do commit dessa mudança (confira com `git show --stat <hash>`). São **15 incidentes**, 14 com a prevenção já commitada. Seguem abertos o **INC-010** (hook sem bit de execução, SEV-1: correção commitada pelo ACT-017, falta registrar o hash e revalidar) e o INC-006 (teste acoplado ao texto do código, prevenção pendente). O INC-015 foi encerrado no Passo 18, depois da revalidação em `11c9c48`.
 
 - Detalhe de cada incidente: `docs/incidentes/INC-NNN.md`; ações e estados: [docs/incidentes/acoes.md](docs/incidentes/acoes.md).
 - Como registrar, investigar e encerrar: [processo](docs/incidentes/processo.md) e [modelo](docs/incidentes/modelo.md). O ciclo é manual: incidente real → causa → mudança no harness → validação → atualização do `AGENTS.md`, dos gates ou dos testes. Exemplo: o INC-011 (gates cegos a arquivos `.js`) virou escopo novo nas configurações, a suíte `test:adversarial` e uma linha nova em "Proibido" no `AGENTS.md`.
@@ -465,7 +465,7 @@ Ao mudar comportamento da API, do worker ou do front: `npm run test:regression`.
 | Sintoma | Causa provável | Como resolver |
 |---|---|---|
 | `ERRO [pré-requisitos]` | Node, npm, Docker, Compose ou daemon ausente ou antigo | A mensagem diz o que era esperado e o que foi encontrado; nada foi criado |
-| `AVISO: .githooks/pre-commit sem permissão de execução` | Arquivo versionado com modo `100644` (pendência ACT-017) | `git update-index --chmod=+x .githooks/pre-commit && chmod +x .githooks/pre-commit` e commit |
+| `AVISO: .githooks/pre-commit sem permissão de execução` | Cópia sem o bit de execução (revisão anterior ao ACT-017 ou checkout que perdeu o modo) | `git update-index --chmod=+x .githooks/pre-commit && chmod +x .githooks/pre-commit` e commit |
 | `[PORTAS] … -> …` | A porta gravada estava ocupada por outro programa | Nada: a cópia mudou de porta sozinha; use os endereços novos. O harness nunca encerra processos pela porta |
 | `porta N (definida em BALCAO_…_PORT) ocupada` | Porta fixada por variável e em uso | Outra porta, ou remova a variável |
 | `outra operação … está em andamento nesta cópia` | Outro `up`/`down` nesta pasta | Espere ou interrompa-o (o PID citado é desta pasta) |
@@ -489,7 +489,7 @@ Mais casos: [docs/context/operacao.md §8](docs/context/operacao.md#8-diagnósti
 
 | Item | Tipo | Impacto | Situação |
 |---|---|---|---|
-| Hook `100644` (ACT-017, INC-010) | **Bloqueio de critério oficial** (Fluxo 7) | O hook não roda no Linux/macOS | Correção de uma linha, depende de um commit de quem mantém o fork |
+| Hook `100644` (ACT-017, INC-010) | Resolvido no commit do ACT-017 | Revisões anteriores ignoram o hook no Linux/macOS | Reconferir o Fluxo 7 num clone novo do SHA final |
 | Windows/WSL, Docker Desktop e macOS | Não testados | Portas publicadas pelo Docker Desktop e caminhos sem distinção de caixa não exercitados (ISO-ADV-ENV-001/002 NOT RUN) | O avaliador usa Linux ou macOS; só Linux foi executado |
 | `blackbox/` sem proteção mecânica | Limitação (GAP-030) | Um agente pode editar o contrato sem que um gate perceba (o avaliador usa a cópia do repositório base) | Decisão pendente (Q-P14-02) |
 | Nome de anexo com acento corrompido | Defeito herdado do original (PRE-REG-001) | Nome exibido errado; conteúdo íntegro | Mantido como no original; teste XFAIL; decisão Q-P17-01 |
